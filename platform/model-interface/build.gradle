@@ -3,16 +3,6 @@ plugins {
     id 'maven-publish'
 }
 
-group 'pl.edu.pw.ddm.platform'
-version '0.0.1-SNAPSHOT'
-
-sourceCompatibility = JavaVersion.VERSION_1_8
-
-repositories {
-    mavenLocal()
-    mavenCentral()
-}
-
 publishing {
     publications {
         mavenJava(MavenPublication) {
@@ -22,6 +12,6 @@ publishing {
 }
 
 dependencies {
-    compileOnly 'org.projectlombok:lombok:1.18.12'
-    annotationProcessor 'org.projectlombok:lombok:1.18.12'
+    compileOnly libs.lombok
+    annotationProcessor libs.lombok
 }

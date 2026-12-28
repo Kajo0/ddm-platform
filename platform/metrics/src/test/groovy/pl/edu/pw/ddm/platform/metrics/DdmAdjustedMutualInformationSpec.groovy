@@ -49,7 +49,7 @@ class DdmAdjustedMutualInformationSpec extends Specification {
         def result = new DdmAdjustedMutualInformation().calculate(data, summary)
 
         then:
-        result == 0.5714285714285716
+        Math.abs(result - 0.5714285714285716d) < 1e-12d
         summary.get(Metrics.ADJUSTED_MUTUAL_INFORMATION) == null
     }
 

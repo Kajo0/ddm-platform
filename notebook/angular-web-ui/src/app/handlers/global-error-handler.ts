@@ -12,7 +12,7 @@ export class GlobalErrorHandler implements ErrorHandler {
     console.error('Error from global error handler', error);
 
     if (!(error instanceof HttpErrorResponse)) {
-      error = error.rejection;
+      error = error?.rejection ?? error;
     }
     let message = error?.error?.message || error?.message;
     console.log(error);

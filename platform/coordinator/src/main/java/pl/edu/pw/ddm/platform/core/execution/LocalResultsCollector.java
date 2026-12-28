@@ -1,7 +1,8 @@
 package pl.edu.pw.ddm.platform.core.execution;
 
-import javax.annotation.PostConstruct;
-import javax.annotation.PreDestroy;
+import pl.edu.pw.ddm.platform.core.util.Json;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 import java.io.File;
 import java.io.FilenameFilter;
 import java.io.IOException;
@@ -16,7 +17,6 @@ import java.util.Optional;
 import java.util.Properties;
 import java.util.stream.Collectors;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Preconditions;
 import com.google.common.io.PatternFilenameFilter;
 import lombok.AccessLevel;
@@ -116,7 +116,7 @@ class LocalResultsCollector implements ResultsCollector {
         Path path = Paths.get(resultsPath, executionId, statsFilename);
         Preconditions.checkState(path.toFile().exists(), "Result stats file for execution id: '%s' not exists.", executionId);
 
-        return new ObjectMapper().readValue(path.toFile(), ExecutionStats.class);
+        return Json.FILE.readValue(path.toFile(), ExecutionStats.class);
     }
 
     private NodeResultsPair requestForResults(InstanceAddrDto addressDto, String executionId) {
@@ -175,7 +175,7 @@ class LocalResultsCollector implements ResultsCollector {
         Path path = Paths.get(resultsPath, executionId, statsFilename);
         Files.deleteIfExists(path);
         log.info("Saving file '{}' with execution results stats.", path);
-        String json = new ObjectMapper().writerWithDefaultPrettyPrinter()
+        String json = Json.FILE.writerWithDefaultPrettyPrinter()
                 .writeValueAsString(stats);
         Files.write(path, json.getBytes());
     }
@@ -183,7 +183,7 @@ class LocalResultsCollector implements ResultsCollector {
     private void saveDescription(ExecutionStarter.ExecutionDesc desc) throws IOException {
         // TODO refactor a bit and save as .json
         // TODO save cpu & memory info -> instance config - EDIT: already present with workers and master cpu&memory info in description
-        var objMapper = new ObjectMapper();
+        var objMapper = Json.FILE;
         Properties prop = new Properties();
         prop.setProperty("workers", String.valueOf(instanceFacade.addresses(InstanceFacade.AddressRequest.of(desc.getInstanceId())).size() - 1));
         prop.setProperty("algorithm", objMapper.writeValueAsString(algorithmFacade.description(AlgorithmFacade.DescriptionRequest.of(desc.getAlgorithmId()))));

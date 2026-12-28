@@ -1,9 +1,7 @@
 package pl.edu.pw.ddm.platform.core.execution;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jsr310.JSR310Module;
+import pl.edu.pw.ddm.platform.core.util.Json;
+import tools.jackson.core.JacksonException;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -26,14 +24,6 @@ import java.util.Optional;
 @Service
 @AllArgsConstructor(access = AccessLevel.PACKAGE)
 public class ExecutionFacade {
-
-    private static final ObjectMapper OBJECT_MAPPER;
-
-    static {
-        OBJECT_MAPPER = new ObjectMapper();
-        OBJECT_MAPPER.registerModule(new JSR310Module());
-        OBJECT_MAPPER.configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
-    }
 
     private final InstanceFacade instanceFacade;
     private final DistanceFunctionFacade distanceFunctionFacade;
@@ -89,8 +79,8 @@ public class ExecutionFacade {
     // TODO remove debug
     public String info() {
         try {
-            return OBJECT_MAPPER.writeValueAsString(executionStarter.allExecutionsInfo());
-        } catch (JsonProcessingException e) {
+            return Json.API.writeValueAsString(executionStarter.allExecutionsInfo());
+        } catch (JacksonException e) {
             return executionStarter.allExecutionsInfo()
                     .toString();
         }

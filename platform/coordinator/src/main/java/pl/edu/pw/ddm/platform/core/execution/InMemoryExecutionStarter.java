@@ -1,10 +1,10 @@
 package pl.edu.pw.ddm.platform.core.execution;
 
+import pl.edu.pw.ddm.platform.core.util.Json;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.SneakyThrows;
@@ -110,7 +110,7 @@ class InMemoryExecutionStarter implements ExecutionStarter {
 
     @SneakyThrows
     private String toJsonParams(Map<String, String> params) {
-        return new ObjectMapper().writeValueAsString(params);
+        return Json.FILE.writeValueAsString(params);
     }
 
     private ExecutionAgentStatus requestForStatus(ExecutionDesc currentStatus) {

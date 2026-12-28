@@ -7,7 +7,7 @@ import java.net.URL;
 import java.net.URLClassLoader;
 
 import lombok.Value;
-import org.reflections.Reflections;
+import pl.edu.pw.ddm.platform.core.util.JarReflections;
 import pl.edu.pw.ddm.platform.interfaces.algorithm.AlgorithmConfig;
 import pl.edu.pw.ddm.platform.interfaces.algorithm.DdmPipeline;
 import pl.edu.pw.ddm.platform.interfaces.mining.MiningMethod;
@@ -17,9 +17,7 @@ class ProcessorPackageEvaluator {
     TypePackageDto callForPackageName(File jar) throws IOException, NoSuchMethodException, IllegalAccessException, InvocationTargetException, InstantiationException {
         var url = new URL[]{jar.toURI().toURL()};
         try (URLClassLoader loader = new URLClassLoader(url)) {
-            var clazz = new Reflections(loader)
-                    .getSubTypesOf(MiningMethod.class)
-                    .stream()
+            var clazz = JarReflections.implementations(loader, MiningMethod.class)
                     .findFirst()
                     .orElseThrow(() -> new IllegalArgumentException("Mining method not found in jar: " + jar.getName()))
                     .getConstructor()
@@ -32,9 +30,7 @@ class ProcessorPackageEvaluator {
     DdmPipeline callForAlgorithmConfig(File jar) throws IOException, NoSuchMethodException, IllegalAccessException, InvocationTargetException, InstantiationException {
         var url = new URL[]{jar.toURI().toURL()};
         try (URLClassLoader loader = new URLClassLoader(url)) {
-            var clazz = new Reflections(loader)
-                    .getSubTypesOf(AlgorithmConfig.class)
-                    .stream()
+            var clazz = JarReflections.implementations(loader, AlgorithmConfig.class)
                     .findFirst()
                     .orElseThrow(() -> new IllegalArgumentException("Algorithm config not found in jar: " + jar.getName()))
                     .getConstructor()

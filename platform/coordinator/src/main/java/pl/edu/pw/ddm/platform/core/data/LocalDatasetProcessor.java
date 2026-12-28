@@ -14,8 +14,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import com.google.common.primitives.Doubles;
-import de.lmu.ifi.dbs.elki.data.synthetic.bymodel.GeneratorSingleCluster;
-import de.lmu.ifi.dbs.elki.math.statistics.distribution.NormalDistribution;
+import elki.data.synthetic.bymodel.GeneratorSingleCluster;
+import elki.math.statistics.distribution.NormalDistribution;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.Value;
@@ -93,7 +93,7 @@ class LocalDatasetProcessor {
             var stddev = statistics.getClassStdDevMap()
                     .get(label);
             for (int i = 0; i < some.length; ++i) {
-                gsc.addGenerator(new NormalDistribution(mean[i], stddev[i], rand));
+                gsc.addGenerator(new NormalDistribution(mean[i], stddev[i]), rand);
             }
 
             gsc.generate(amount)

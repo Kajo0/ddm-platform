@@ -1,9 +1,9 @@
 package pl.edu.pw.ddm.platform.core.data;
 
+import pl.edu.pw.ddm.platform.core.util.Json;
 import java.util.Optional;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.NonNull;
@@ -56,8 +56,8 @@ public class DistanceFunctionFacade {
     // TODO remove debug
     public String info() {
         try {
-            return new ObjectMapper().writeValueAsString(distanceFunctionLoader.allDistanceFunctionInfo());
-        } catch (JsonProcessingException e) {
+            return Json.FILE.writeValueAsString(distanceFunctionLoader.allDistanceFunctionInfo());
+        } catch (JacksonException e) {
             return distanceFunctionLoader.allDistanceFunctionInfo()
                     .toString();
         }

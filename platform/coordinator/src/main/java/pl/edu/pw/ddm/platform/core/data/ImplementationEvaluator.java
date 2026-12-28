@@ -7,7 +7,7 @@ import java.net.URL;
 import java.net.URLClassLoader;
 
 import lombok.Value;
-import org.reflections.Reflections;
+import pl.edu.pw.ddm.platform.core.util.JarReflections;
 import pl.edu.pw.ddm.platform.interfaces.data.DistanceFunction;
 import pl.edu.pw.ddm.platform.interfaces.data.strategy.PartitionerStrategy;
 
@@ -16,9 +16,7 @@ class ImplementationEvaluator {
     NamePackageDto callForDistanceFunctionName(File jar) throws IOException, NoSuchMethodException, IllegalAccessException, InvocationTargetException, InstantiationException {
         var url = new URL[]{jar.toURI().toURL()};
         try (URLClassLoader loader = new URLClassLoader(url)) {
-            DistanceFunction clazz = new Reflections(loader)
-                    .getSubTypesOf(DistanceFunction.class)
-                    .stream()
+            DistanceFunction clazz = JarReflections.implementations(loader, DistanceFunction.class)
                     .findFirst()
                     .orElseThrow(() -> new IllegalArgumentException("distance function not found in jar: " + jar.getName()))
                     .getDeclaredConstructor()
@@ -31,9 +29,7 @@ class ImplementationEvaluator {
     NamePackageDto callForPartitionerStrategyName(File jar) throws IOException, NoSuchMethodException, IllegalAccessException, InvocationTargetException, InstantiationException {
         var url = new URL[]{jar.toURI().toURL()};
         try (URLClassLoader loader = new URLClassLoader(url)) {
-            PartitionerStrategy clazz = new Reflections(loader)
-                    .getSubTypesOf(PartitionerStrategy.class)
-                    .stream()
+            PartitionerStrategy clazz = JarReflections.implementations(loader, PartitionerStrategy.class)
                     .findFirst()
                     .orElseThrow(() -> new IllegalArgumentException("partitioner strategy not found in jar: " + jar.getName()))
                     .getDeclaredConstructor()
@@ -46,9 +42,7 @@ class ImplementationEvaluator {
     DistanceFunction callForDistanceFunction(File jar) throws IOException, NoSuchMethodException, IllegalAccessException, InvocationTargetException, InstantiationException {
         var url = new URL[]{jar.toURI().toURL()};
         try (URLClassLoader loader = new URLClassLoader(url)) {
-            return new Reflections(loader)
-                    .getSubTypesOf(DistanceFunction.class)
-                    .stream()
+            return JarReflections.implementations(loader, DistanceFunction.class)
                     .findFirst()
                     .orElseThrow(() -> new IllegalArgumentException("distance function not found in jar: " + jar.getName()))
                     .getConstructor()
@@ -60,9 +54,7 @@ class ImplementationEvaluator {
         // FIXME try to load dynamically transitive classes instead of forcing classloader in jar to load classes
         var url = new URL[]{jar.toURI().toURL()};
         try (URLClassLoader loader = new URLClassLoader(url)) {
-            return new Reflections(loader)
-                    .getSubTypesOf(PartitionerStrategy.class)
-                    .stream()
+            return JarReflections.implementations(loader, PartitionerStrategy.class)
                     .findFirst()
                     .orElseThrow(() -> new IllegalArgumentException("partitioner strategy not found in jar: " + jar.getName()))
                     .getConstructor()

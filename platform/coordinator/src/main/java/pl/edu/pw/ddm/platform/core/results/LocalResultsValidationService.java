@@ -1,6 +1,6 @@
 package pl.edu.pw.ddm.platform.core.results;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import pl.edu.pw.ddm.platform.core.util.Json;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -131,7 +131,7 @@ class LocalResultsValidationService implements ResultsValidationService {
 
         Path path = Paths.get(resultsPath, executionId, validationFilename);
         log.info("Saving file '{}' with execution validation metrics.", path);
-        String json = new ObjectMapper().writerWithDefaultPrettyPrinter()
+        String json = Json.FILE.writerWithDefaultPrettyPrinter()
                 .writeValueAsString(metrics);
         Files.write(path, json.getBytes());
     }
@@ -141,7 +141,7 @@ class LocalResultsValidationService implements ResultsValidationService {
         Path path = Paths.get(resultsPath, executionId, validationFilename);
         if (path.toFile().exists()) {
             log.info("Loading validation metrics file for execution id: '{}'.", executionId);
-            return new ObjectMapper().readValue(path.toFile(), ValidationMetrics.class);
+            return Json.FILE.readValue(path.toFile(), ValidationMetrics.class);
         } else {
             log.info("Validation metrics file for execution id: '{}' not exists.", executionId);
             return new ValidationMetrics();

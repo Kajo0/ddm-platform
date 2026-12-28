@@ -1,6 +1,6 @@
 package pl.edu.pw.ddm.platform.core.instance;
 
-import javax.annotation.PreDestroy;
+import jakarta.annotation.PreDestroy;
 import java.net.ServerSocket;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -8,7 +8,6 @@ import java.util.List;
 
 import com.github.dockerjava.api.model.HostConfig;
 import com.github.dockerjava.api.model.PortBinding;
-import com.github.dockerjava.core.DockerClientBuilder;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -49,8 +48,7 @@ class LocalInstanceCreator implements InstanceCreator {
     public String create(int workers, Integer cpuCores, Integer workerMemoryInGb, Integer masterMemoryInGb,
             Integer diskInGb) {
         var instanceId = IdGenerator.instanceId();
-        var client = DockerClientBuilder.getInstance()
-                .build();
+        var client = DockerClients.create();
 
         // Create network
         var networkName = "platform-network-" + instanceId;
@@ -190,8 +188,7 @@ class LocalInstanceCreator implements InstanceCreator {
             return false;
         }
 
-        var client = DockerClientBuilder.getInstance()
-                .build();
+        var client = DockerClients.create();
         // FIXME first workers, then master
         instance.getNodes()
                 .values()

@@ -1,7 +1,7 @@
 package pl.edu.pw.ddm.platform.core.data;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import pl.edu.pw.ddm.platform.core.util.Json;
+import tools.jackson.core.JacksonException;
 import lombok.Builder;
 import lombok.NonNull;
 import lombok.Value;
@@ -117,8 +117,8 @@ public class DataFacade {
     // TODO remove debug
     public String info() {
         try {
-            return new ObjectMapper().writeValueAsString(dataLoader.allDataInfo());
-        } catch (JsonProcessingException e) {
+            return Json.FILE.writeValueAsString(dataLoader.allDataInfo());
+        } catch (JacksonException e) {
             return dataLoader.allDataInfo()
                     .toString();
         }

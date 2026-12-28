@@ -1,17 +1,17 @@
 package pl.edu.pw.ddm.platform.core.instance;
 
+import pl.edu.pw.ddm.platform.core.util.Json;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Value;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -101,8 +101,8 @@ class InstanceConfig {
         @Override
         public String toString() {
             try {
-                return new ObjectMapper().writeValueAsString(this);
-            } catch (JsonProcessingException e) {
+                return Json.FILE.writeValueAsString(this);
+            } catch (JacksonException e) {
                 return super.toString();
             }
         }
@@ -131,8 +131,8 @@ class InstanceConfig {
         @Override
         public String toString() {
             try {
-                return new ObjectMapper().writeValueAsString(this);
-            } catch (JsonProcessingException e) {
+                return Json.FILE.writeValueAsString(this);
+            } catch (JacksonException e) {
                 return super.toString();
             }
         }
@@ -157,8 +157,8 @@ class InstanceConfig {
         @Override
         public String toString() {
             try {
-                return new ObjectMapper().writeValueAsString(this);
-            } catch (JsonProcessingException e) {
+                return Json.FILE.writeValueAsString(this);
+            } catch (JacksonException e) {
                 return super.toString();
             }
         }

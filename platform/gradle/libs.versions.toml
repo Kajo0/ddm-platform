@@ -15,6 +15,14 @@ slf4j = "2.0.20"
 elki = "0.8.0"
 jfreechart = "1.5.6"
 
+spring-boot = "4.2.1"
+springdoc = "3.3.1"
+mapstruct = "1.7.0"
+lombok-mapstruct = "0.2.0"
+docker-java = "3.7.1"
+commons-csv = "1.14.1"
+reflections = "0.10.2"
+
 [libraries]
 groovy = { module = "org.apache.groovy:groovy", version.ref = "groovy" }
 groovy-nio = { module = "org.apache.groovy:groovy-nio", version.ref = "groovy" }
@@ -36,5 +44,22 @@ elki-all = { module = "io.github.elki-project:elki", version.ref = "elki" }
 elki-generator = { module = "io.github.elki-project:elki-data-generator", version.ref = "elki" }
 jfreechart = { module = "org.jfree:jfreechart", version.ref = "jfreechart" }
 
+spring-boot-actuator = { module = "org.springframework.boot:spring-boot-starter-actuator" }
+spring-boot-webmvc = { module = "org.springframework.boot:spring-boot-starter-webmvc" }
+spring-boot-restclient = { module = "org.springframework.boot:spring-boot-starter-restclient" }
+spring-boot-devtools = { module = "org.springframework.boot:spring-boot-devtools" }
+spring-boot-configuration = { module = "org.springframework.boot:spring-boot-configuration-processor" }
+spring-boot-test = { module = "org.springframework.boot:spring-boot-starter-webmvc-test" }
+spock-spring = { module = "org.spockframework:spock-spring", version.ref = "spock" }
+springdoc = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc" }
+mapstruct = { module = "org.mapstruct:mapstruct", version.ref = "mapstruct" }
+mapstruct-processor = { module = "org.mapstruct:mapstruct-processor", version.ref = "mapstruct" }
+lombok-mapstruct = { module = "org.projectlombok:lombok-mapstruct-binding", version.ref = "lombok-mapstruct" }
+docker-core = { module = "com.github.docker-java:docker-java-core", version.ref = "docker-java" }
+docker-transport = { module = "com.github.docker-java:docker-java-transport-zerodep", version.ref = "docker-java" }
+commons-csv = { module = "org.apache.commons:commons-csv", version.ref = "commons-csv" }
+reflections = { module = "org.reflections:reflections", version.ref = "reflections" }
+
 [plugins]
 shadow = { id = "com.gradleup.shadow", version = "9.6.1" }
+spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }

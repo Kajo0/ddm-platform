@@ -1,15 +1,15 @@
 package pl.edu.pw.ddm.platform.core.coordinator;
 
+import pl.edu.pw.ddm.platform.core.util.Json;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.SneakyThrows;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -102,7 +102,7 @@ class ExecutionCommandController {
         if (StringUtils.isBlank(executionParamsJson)) {
             return Collections.emptyMap();
         } else {
-            return new ObjectMapper().readValue(executionParamsJson, new TypeReference<>() {
+            return Json.FILE.readValue(executionParamsJson, new TypeReference<>() {
             });
         }
     }

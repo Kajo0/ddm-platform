@@ -22,7 +22,7 @@ class StatusProvider {
         log.debug("Checking health for: '{}'.", addr);
         try {
             var response = restTemplate.getForEntity(url, Void.class);
-            log.info("Health of node status by code: '{}'", response.getStatusCodeValue());
+            log.info("Health of node status by code: '{}'", response.getStatusCode().value());
             return response.getStatusCode() == HttpStatus.OK;
         } catch (Exception e) {
             log.error("Health of node status unknown");

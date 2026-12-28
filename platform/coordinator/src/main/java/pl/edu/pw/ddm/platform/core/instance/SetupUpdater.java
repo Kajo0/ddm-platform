@@ -26,7 +26,7 @@ class SetupUpdater {
 
         log.debug("Updating node setup for: '{}' with body: '{}'.", addr, body);
         var response = restTemplate.postForEntity(url, body, Void.class);
-        log.info("Node setup updated with response code: '{}'", response.getStatusCodeValue());
+        log.info("Node setup updated with response code: '{}'", response.getStatusCode().value());
 
         return response.getStatusCode() == HttpStatus.OK;
     }

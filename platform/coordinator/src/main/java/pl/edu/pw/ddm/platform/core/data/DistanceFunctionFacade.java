@@ -41,7 +41,9 @@ public class DistanceFunctionFacade {
             throw new IllegalArgumentException("No distance function with id: " + request.distanceFunctionId);
         }
 
-        return broadcaster.broadcast(addr, distFunc);
+        var result = broadcaster.broadcast(addr, distFunc);
+        instanceFacade.updateDistanceFunctionScatter(request.instanceId, request.distanceFunctionId);
+        return result;
     }
 
     public DistanceFunctionDescDto description(@NonNull DescriptionRequest request) {

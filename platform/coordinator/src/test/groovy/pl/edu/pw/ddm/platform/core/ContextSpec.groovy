@@ -35,4 +35,19 @@ class ContextSpec extends Specification {
         response.body().contains("/coordinator/command/instance/info")
     }
 
+    def "the web ui may use #method"() {
+        given:
+        def request = HttpRequest.newBuilder(URI.create("http://localhost:$port/coordinator/command/data/load/uri"))
+                .method("OPTIONS", HttpRequest.BodyPublishers.noBody())
+                .header("Origin", "http://localhost:4200")
+                .header("Access-Control-Request-Method", method)
+                .build()
+
+        expect:
+        HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString()).statusCode() == 200
+
+        where:
+        method << ["GET", "POST", "PUT"]
+    }
+
 }

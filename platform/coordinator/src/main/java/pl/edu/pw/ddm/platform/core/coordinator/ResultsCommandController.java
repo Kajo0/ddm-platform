@@ -37,6 +37,11 @@ class ResultsCommandController {
                 .getMetrics();
     }
 
+    @GetMapping("metrics/{executionId}")
+    Map<String, Double> savedMetrics(@PathVariable String executionId) {
+        return validationFacade.savedMetrics(executionId);
+    }
+
     @GetMapping("stats/{executionId}")
     ExecutionStatsDto executionStats(@PathVariable String executionId) {
         var req = ExecutionResultsFacade.StatsRequest.of(executionId);

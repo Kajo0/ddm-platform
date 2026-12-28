@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -76,6 +77,11 @@ class LocalResultsValidationService implements ResultsValidationService {
         saveMetrics(summary, executionId);
 
         return summary;
+    }
+
+    @Override
+    public Map<String, Double> savedMetrics(@NonNull String executionId) {
+        return loadMetrics(executionId).getMetrics();
     }
 
     private MetricsSummary clusteringValidation(List<IdLabel> predictions, List<IdLabel> target, String[] metrics) {

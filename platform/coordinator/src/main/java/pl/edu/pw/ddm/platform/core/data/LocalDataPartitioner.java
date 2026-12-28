@@ -21,15 +21,23 @@ import pl.edu.pw.ddm.platform.interfaces.data.strategy.PartitionerStrategy;
 import pl.edu.pw.ddm.platform.strategies.PartitionerStrategies;
 import pl.edu.pw.ddm.platform.strategies.UniformPartitionerStrategy;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 @Slf4j
 @Service
 @AllArgsConstructor(access = AccessLevel.PACKAGE)
 class LocalDataPartitioner implements DataPartitioner {
+
+    private static final int MAX_COUNTED_LABELS = 100;
 
     private final RestTemplate restTemplate;
     private final DistanceFunctionLoader distanceFunctionLoader;
@@ -71,12 +79,12 @@ class LocalDataPartitioner implements DataPartitioner {
 
     @SneakyThrows
     @Override
-    public String scatterTrain(List<InstanceAddrDto> addresses,
-                               DataLoader.DataDesc dataDesc,
-                               String strategy,
-                               String distanceFunction,
-                               String params,
-                               Long seed) {
+    public Map<String, Map<String, Long>> scatterTrain(List<InstanceAddrDto> addresses,
+                                                       DataLoader.DataDesc dataDesc,
+                                                       String strategy,
+                                                       String distanceFunction,
+                                                       String params,
+                                                       Long seed) {
         log.info("Scattering train data '{}' with strategy '{}' and distance func '{}' into nodes '{}' with seed '{}'.",
                 dataDesc,
                 strategy,
@@ -101,20 +109,21 @@ class LocalDataPartitioner implements DataPartitioner {
                 .partition(DataDescMapper.INSTANCE.mapStrategy(dataDesc), strategyParams, fileCreator);
 
         sendDataToNodes(workers, dataDesc, tempFiles, "train");
+        var labelCounts = countLabels(workers, dataDesc, tempFiles);
         fileCreator.cleanup();
         for (Path tempFile : tempFiles) {
             Files.deleteIfExists(tempFile);
         }
 
-        return "ok_process-id";
+        return labelCounts;
     }
 
     @SneakyThrows
     @Override
-    public String scatterTestEqually(List<InstanceAddrDto> addresses,
-                                     DataLoader.DataDesc dataDesc,
-                                     String distanceFunction,
-                                     Long seed) {
+    public Map<String, Map<String, Long>> scatterTestEqually(List<InstanceAddrDto> addresses,
+                                                             DataLoader.DataDesc dataDesc,
+                                                             String distanceFunction,
+                                                             Long seed) {
         log.info("Scattering test data '{}' equally into nodes '{}'.", dataDesc, addresses);
 
         List<InstanceAddrDto> workers = addresses.stream()
@@ -132,12 +141,39 @@ class LocalDataPartitioner implements DataPartitioner {
                 .partition(DataDescMapper.INSTANCE.mapStrategy(dataDesc), strategyParams, fileCreator);
 
         sendDataToNodes(workers, dataDesc, tempFiles, "test");
+        var labelCounts = countLabels(workers, dataDesc, tempFiles);
         fileCreator.cleanup();
         for (Path tempFile : tempFiles) {
             Files.deleteIfExists(tempFile);
         }
 
-        return "ok_process-id";
+        return labelCounts;
+    }
+
+    private Map<String, Map<String, Long>> countLabels(List<InstanceAddrDto> workers,
+                                                       DataLoader.DataDesc dataDesc,
+                                                       List<Path> files) throws IOException {
+        if (dataDesc.getLabelIndex() == null) {
+            return null;
+        }
+
+        Map<String, Map<String, Long>> counts = new LinkedHashMap<>();
+        Set<String> labels = new HashSet<>();
+        for (int i = 0; i < workers.size(); ++i) {
+            Map<String, Long> nodeCounts = new TreeMap<>();
+            try (var reader = Files.newBufferedReader(files.get(i))) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    String label = line.split(dataDesc.getSeparator())[dataDesc.getLabelIndex()].trim();
+                    nodeCounts.merge(label, 1L, Long::sum);
+                    if (labels.add(label) && labels.size() > MAX_COUNTED_LABELS) {
+                        return null;
+                    }
+                }
+            }
+            counts.put(workers.get(i).getId(), nodeCounts);
+        }
+        return counts;
     }
 
     private PartitionerStrategy deductStrategy(String strategy) {

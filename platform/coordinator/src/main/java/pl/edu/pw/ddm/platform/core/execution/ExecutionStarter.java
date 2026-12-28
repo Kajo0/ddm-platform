@@ -13,7 +13,7 @@ import pl.edu.pw.ddm.platform.core.instance.dto.InstanceAddrDto;
 
 interface ExecutionStarter {
 
-    String start(InstanceAddrDto masterAddr, String instanceId, String algorithmId, String trainDataId, String testDataId, String distanceFunctionId, String distanceFunctionName, Integer cpuCores, Integer memoryInGb, Map<String, String> executionParams);
+    String start(InstanceAddrDto masterAddr, String instanceId, String algorithmId, String trainDataId, String testDataId, String distanceFunctionId, String distanceFunctionName, Integer cpuCores, Integer memoryInGb, Map<String, String> executionParams, String trainPartitioning);
 
     String stop(String executionId);
 
@@ -38,6 +38,7 @@ interface ExecutionStarter {
         private final ExecutionStatus status;
         private final String appId;
         private final String executionParams;
+        private final String trainPartitioning;
 
         @Builder.Default
         private LocalDateTime started = LocalDateTime.now();

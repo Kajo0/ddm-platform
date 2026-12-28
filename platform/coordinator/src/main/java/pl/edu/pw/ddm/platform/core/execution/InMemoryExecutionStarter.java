@@ -1,8 +1,8 @@
 package pl.edu.pw.ddm.platform.core.execution;
 
 import java.time.LocalDateTime;
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -25,10 +25,10 @@ class InMemoryExecutionStarter implements ExecutionStarter {
 
     private final RestTemplate restTemplate;
 
-    private final Map<String, ExecutionStarter.ExecutionDesc> executionMap = new HashMap<>();
+    private final Map<String, ExecutionStarter.ExecutionDesc> executionMap = new ConcurrentHashMap<>();
 
     @Override
-    public String start(InstanceAddrDto masterAddr, String instanceId, String algorithmId, String trainDataId, String testDataId, String distanceFunctionId, String distanceFunctionName, Integer cpuCores, Integer memoryInGb, Map<String, String> executionParams) {
+    public String start(InstanceAddrDto masterAddr, String instanceId, String algorithmId, String trainDataId, String testDataId, String distanceFunctionId, String distanceFunctionName, Integer cpuCores, Integer memoryInGb, Map<String, String> executionParams, String trainPartitioning) {
         log.info("Starting algorithm with id '{}' train data with id '{}' test data with id '{}' distance function id '{}' and name '{}' with '{}' cpus and '{}'gb memory on master node '{}'. (execution params: '{}')", algorithmId, trainDataId, testDataId, distanceFunctionId, distanceFunctionName, cpuCores, memoryInGb, masterAddr, executionParams);
 
         // TODO broadcast algorithm if not present there
@@ -67,6 +67,7 @@ class InMemoryExecutionStarter implements ExecutionStarter {
                 .status(ExecutionDesc.ExecutionStatus.INITIALIZING)
                 .started(LocalDateTime.now())
                 .executionParams(jsonParams)
+                .trainPartitioning(trainPartitioning)
                 .build();
         executionMap.put(executionId, desc);
 

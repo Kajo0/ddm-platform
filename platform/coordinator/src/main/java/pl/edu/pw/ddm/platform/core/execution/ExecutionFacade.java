@@ -59,7 +59,8 @@ public class ExecutionFacade {
                 distanceFunctionName,
                 worker.getCpu(),
                 worker.getMemory(),
-                request.executionParams
+                request.executionParams,
+                instanceFacade.dataScatter(InstanceFacade.DataScatterRequest.of(request.instanceId, request.trainDataId))
         );
     }
 

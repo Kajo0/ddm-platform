@@ -1,12 +1,10 @@
 package pl.edu.pw.ddm.platform.core.instance;
 
-import pl.edu.pw.ddm.platform.core.util.Json;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import tools.jackson.core.JacksonException;
 import com.google.common.base.Preconditions;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -21,7 +19,9 @@ import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
 import org.springframework.stereotype.Service;
 import pl.edu.pw.ddm.platform.core.instance.dto.InstanceAddrDto;
+import pl.edu.pw.ddm.platform.core.util.Json;
 import pl.edu.pw.ddm.platform.core.util.ProfileConstants;
+import tools.jackson.core.JacksonException;
 
 @Slf4j
 @Service

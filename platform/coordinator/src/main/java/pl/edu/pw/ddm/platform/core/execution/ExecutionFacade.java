@@ -1,7 +1,9 @@
 package pl.edu.pw.ddm.platform.core.execution;
 
-import pl.edu.pw.ddm.platform.core.util.Json;
-import tools.jackson.core.JacksonException;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -14,11 +16,9 @@ import pl.edu.pw.ddm.platform.core.data.dto.DistanceFunctionDescDto;
 import pl.edu.pw.ddm.platform.core.execution.dto.ExecutionDescDto;
 import pl.edu.pw.ddm.platform.core.instance.InstanceFacade;
 import pl.edu.pw.ddm.platform.core.instance.dto.InstanceAddrDto;
+import pl.edu.pw.ddm.platform.core.util.Json;
 import pl.edu.pw.ddm.platform.interfaces.data.DistanceFunction;
-
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
+import tools.jackson.core.JacksonException;
 
 @Slf4j
 @Service
@@ -31,7 +31,6 @@ public class ExecutionFacade {
 
     public String start(@NonNull StartRequest request) {
         var masterAddr = findMasterAddress(request.instanceId);
-        // TODO for spark impl. should find lowest params but currently all workers has the same if created locally in dockers
         var worker = findAnyWorker(request.instanceId);
 
         String distanceFunctionId = request.executionParams.get("distanceFunctionId");

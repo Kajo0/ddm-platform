@@ -123,6 +123,22 @@ class AppRunnerSpec extends AgentSpec {
         appRunner.stopProgram(id, id)
     }
 
+    def "worker killed during a global stage ends the execution"() {
+        given:
+        def id = run([fail: 'global-sleep'])
+        eventually.eventually { assert status(id)?.stage == 'PROCESSING_GLOBAL' }
+
+        when:
+        processes('WorkerMain').each { it.destroyForcibly() }
+
+        then:
+        eventually.eventually {
+            assert status(id).stage == 'ERROR'
+            assert processes('CentralRunner').empty
+        }
+        status(id).message.contains('worker process exited with code')
+    }
+
     def "driver killed externally leaves status ERROR"() {
         given:
         def id = run([fail: 'sleep'])

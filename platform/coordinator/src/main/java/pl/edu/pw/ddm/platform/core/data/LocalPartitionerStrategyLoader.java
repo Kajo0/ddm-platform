@@ -1,5 +1,16 @@
 package pl.edu.pw.ddm.platform.core.data;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 import lombok.NonNull;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -17,17 +28,6 @@ import pl.edu.pw.ddm.platform.strategies.conceptdrift.ConceptDriftPartitionerStr
 import pl.edu.pw.ddm.platform.strategies.conceptshift.ConceptShiftPartitionerStrategy;
 import pl.edu.pw.ddm.platform.strategies.covariateshift.CovariateShiftPartitionerStrategy;
 import pl.edu.pw.ddm.platform.strategies.mostof.MostOfOnePlusSomePartitionerStrategy;
-
-import jakarta.annotation.PostConstruct;
-import jakarta.annotation.PreDestroy;
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
 
 @Slf4j
 @Service

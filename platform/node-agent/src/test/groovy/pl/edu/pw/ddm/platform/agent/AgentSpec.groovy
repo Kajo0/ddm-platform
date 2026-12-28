@@ -38,6 +38,7 @@ abstract class AgentSpec extends Specification {
     static void properties(DynamicPropertyRegistry registry) {
         registry.add('paths.root') { ROOT.toString() }
         registry.add('apps.runner.path') { System.getProperty('runner.jar') }
+        registry.add('worker.response-timeout') { '5s' }
         registry.add('coordinator.api.host') { 'http://127.0.0.1' }
         registry.add('coordinator.api.port') { COORDINATOR.address.port }
     }

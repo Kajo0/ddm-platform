@@ -4,25 +4,26 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.net.URI;
 import java.nio.file.Path;
-import java.util.stream.IntStream;
-import pl.edu.pw.ddm.platform.runner.transport.HttpWorkerTransport;
-import pl.edu.pw.ddm.platform.runner.transport.StageKind;
-import pl.edu.pw.ddm.platform.runner.transport.StageTask;
-import pl.edu.pw.ddm.platform.runner.transport.WorkerTransport;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.stream.IntStream;
 
+import lombok.SneakyThrows;
 import pl.edu.pw.ddm.platform.interfaces.algorithm.DdmPipeline;
-import pl.edu.pw.ddm.platform.interfaces.mining.MiningMethod;
-import pl.edu.pw.ddm.platform.interfaces.model.GlobalModel;
 import pl.edu.pw.ddm.platform.interfaces.model.LocalModel;
 import pl.edu.pw.ddm.platform.runner.models.GlobalMethodModelWrapper;
 import pl.edu.pw.ddm.platform.runner.models.ModelWrapper;
 import pl.edu.pw.ddm.platform.runner.models.TimeStatistics;
+import pl.edu.pw.ddm.platform.runner.transport.HttpWorkerTransport;
+import pl.edu.pw.ddm.platform.runner.transport.StageKind;
+import pl.edu.pw.ddm.platform.runner.transport.StageTask;
+import pl.edu.pw.ddm.platform.runner.transport.WorkerTransport;
 import pl.edu.pw.ddm.platform.runner.utils.CentralDdmSummarizer;
 import pl.edu.pw.ddm.platform.runner.utils.ExecutionStatisticsPersister;
 import pl.edu.pw.ddm.platform.runner.utils.ExecutionStatusPersister;
-import lombok.SneakyThrows;
 
 public final class CentralRunner {
 
@@ -186,8 +187,8 @@ public final class CentralRunner {
 
     @SneakyThrows
     private ModelWrapper processGlobal(DdmPipeline.ProcessingStage processingStage) {
-        return new GlobalProcessRunner(initParams, processingStage.processor(), processingStage.getStageIndex())
-                .run(lastLocalModels());
+        var runner = new GlobalProcessRunner(initParams, processingStage.processor(), processingStage.getStageIndex());
+        return whileWorkersAlive(() -> runner.run(lastLocalModels()));
     }
 
     private List<ModelWrapper> repeatLocal(DdmPipeline.ProcessingStage processingStage) {
@@ -201,13 +202,32 @@ public final class CentralRunner {
 
     @SneakyThrows
     private ModelWrapper updateGlobal(DdmPipeline.ProcessingStage processingStage) {
-        ModelWrapper model = new GlobalUpdateRunner(initParams, processingStage.processor(), processingStage.getStageIndex())
-                .run(lastLocalModels());
+        var runner = new GlobalUpdateRunner(initParams, processingStage.processor(), processingStage.getStageIndex());
+        ModelWrapper model = whileWorkersAlive(() -> runner.run(lastLocalModels()));
 
         // resend mining method to local nodes
         onEveryNode(StageKind.COLLECT_METHOD, null, model.getMiningMethod());
 
         return ModelWrapper.global(GlobalMethodModelWrapper.of(model.getMiningMethod()), null);
+    }
+
+    private ModelWrapper whileWorkersAlive(Callable<ModelWrapper> stage) throws Throwable {
+        var result = new CompletableFuture<ModelWrapper>();
+        transport.failure().whenComplete((nothing, error) -> result.completeExceptionally(error));
+        Thread.ofPlatform()
+                .daemon()
+                .start(() -> {
+                    try {
+                        result.complete(stage.call());
+                    } catch (Throwable e) {
+                        result.completeExceptionally(e);
+                    }
+                });
+        try {
+            return result.get();
+        } catch (ExecutionException e) {
+            throw e.getCause();
+        }
     }
 
     private List<ModelWrapper> executeMethod() {

@@ -1,15 +1,12 @@
 package pl.edu.pw.ddm.platform.agent.runner;
 
-import jakarta.annotation.PreDestroy;
-import java.util.ArrayList;
-import org.springframework.web.client.RestClientException;
-import pl.edu.pw.ddm.platform.runner.utils.Json;
 import java.io.File;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -18,18 +15,19 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import com.google.common.collect.Iterables;
+import jakarta.annotation.PreDestroy;
 import lombok.Builder;
 import lombok.Data;
 import lombok.Getter;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 import pl.edu.pw.ddm.platform.agent.algorithm.AlgorithmLoader;
 import pl.edu.pw.ddm.platform.agent.algorithm.dto.AlgorithmDesc;
@@ -37,6 +35,7 @@ import pl.edu.pw.ddm.platform.agent.data.DistanceFunctionLoader;
 import pl.edu.pw.ddm.platform.agent.util.IdGenerator;
 import pl.edu.pw.ddm.platform.agent.util.ProfileConstants;
 import pl.edu.pw.ddm.platform.distfunc.EuclideanDistance;
+import pl.edu.pw.ddm.platform.runner.utils.Json;
 
 @Slf4j
 @Service
@@ -60,7 +59,6 @@ public class AppRunner {
     private final LocalExecutionStatusPersister executionStatusPersister;
     private final CoordinatorApiConfig coordinatorApiConfig;
     private final String runnerJarPath;
-    private final List<String> algorithmsJarsPaths;
     private final boolean agentOnMasterNode;
 
     private final String coordinatorBaseUrl;
@@ -83,7 +81,6 @@ public class AppRunner {
         this.executionStatusPersister = executionStatusPersister;
         this.coordinatorApiConfig = coordinatorApiConfig;
         this.runnerJarPath = algorithmsConfig.getRunner().getPath();
-        this.algorithmsJarsPaths = algorithmsConfig.getAlgorithms();
         this.agentOnMasterNode = env.acceptsProfiles(Profiles.of(ProfileConstants.NON_DEVELOPMENT_MASTER_NODE));
 
         this.coordinatorBaseUrl = coordinatorApiConfig.getBaseUrl();

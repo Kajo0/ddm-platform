@@ -4,8 +4,8 @@ public class StageFailedException extends RuntimeException {
 
     private final int nodeIndex;
 
-    public StageFailedException(int nodeIndex, String message) {
-        super("node " + nodeIndex + ": " + message);
+    public StageFailedException(int nodeIndex, String address, String message) {
+        super("node " + nodeIndex + " (" + address + "): " + message);
         this.nodeIndex = nodeIndex;
     }
 

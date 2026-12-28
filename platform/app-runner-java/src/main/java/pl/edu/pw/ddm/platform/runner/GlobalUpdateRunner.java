@@ -1,5 +1,10 @@
 package pl.edu.pw.ddm.platform.runner;
 
+import java.net.InetAddress;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import pl.edu.pw.ddm.platform.interfaces.algorithm.central.GlobalUpdater;
@@ -14,11 +19,6 @@ import pl.edu.pw.ddm.platform.runner.models.ModelWrapper;
 import pl.edu.pw.ddm.platform.runner.models.StringGlobalModel;
 import pl.edu.pw.ddm.platform.runner.utils.AlgorithmProcessorInitializer;
 import pl.edu.pw.ddm.platform.runner.utils.MethodPersister;
-
-import java.net.InetAddress;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
 
 @AllArgsConstructor(access = AccessLevel.PACKAGE)
 class GlobalUpdateRunner {

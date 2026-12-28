@@ -1,9 +1,7 @@
 package pl.edu.pw.ddm.platform.core.algorithm;
 
-import pl.edu.pw.ddm.platform.core.util.Json;
 import java.util.Optional;
 
-import tools.jackson.core.JacksonException;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -14,6 +12,8 @@ import org.springframework.stereotype.Service;
 import pl.edu.pw.ddm.platform.core.algorithm.dto.AlgorithmDescDto;
 import pl.edu.pw.ddm.platform.core.instance.InstanceFacade;
 import pl.edu.pw.ddm.platform.core.instance.dto.InstanceAddrDto;
+import pl.edu.pw.ddm.platform.core.util.Json;
+import tools.jackson.core.JacksonException;
 
 @Slf4j
 @Service

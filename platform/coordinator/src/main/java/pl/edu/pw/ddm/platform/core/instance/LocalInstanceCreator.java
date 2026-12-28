@@ -1,7 +1,7 @@
 package pl.edu.pw.ddm.platform.core.instance;
 
-import jakarta.annotation.PreDestroy;
 import java.net.ServerSocket;
+import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.List;
 import java.util.function.Supplier;
@@ -9,6 +9,7 @@ import java.util.function.Supplier;
 import com.github.dockerjava.api.DockerClient;
 import com.github.dockerjava.api.model.HostConfig;
 import com.github.dockerjava.api.model.PortBinding;
+import jakarta.annotation.PreDestroy;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -227,7 +228,8 @@ class LocalInstanceCreator implements InstanceCreator {
     }
 
     private List<String> prepareEnv() {
-        return List.of("COORDINATOR_HOST=http://host.docker.internal", "COORDINATOR_PORT=" + coordinatorPort);
+        return List.of("COORDINATOR_HOST=http://host.docker.internal", "COORDINATOR_PORT=" + coordinatorPort,
+                "TZ=" + ZoneId.systemDefault().getId());
     }
 
 }

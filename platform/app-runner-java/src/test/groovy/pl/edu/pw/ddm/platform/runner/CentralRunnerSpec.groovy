@@ -4,6 +4,7 @@ import pl.edu.pw.ddm.platform.interfaces.algorithm.central.CentralDdmPipeline
 import pl.edu.pw.ddm.platform.runner.fixture.*
 import spock.lang.Specification
 import spock.lang.TempDir
+import spock.lang.Timeout
 import tools.jackson.databind.json.JsonMapper
 
 import java.nio.file.Files
@@ -81,6 +82,24 @@ class CentralRunnerSpec extends Specification {
         fail         || message
         'throw'      || 'node 1'
         'global-oom' || 'fixture out of memory'
+    }
+
+    @Timeout(20)
+    def "worker lost during a global stage ends the execution"() {
+        given:
+        def pipeline = CentralDdmPipeline.builder().local(CountLocal).global(SumGlobal).lastLocal(CountUpdate)
+        Thread.startDaemon {
+            sleep(1000)
+            transport.failure.completeExceptionally(new IllegalStateException('worker lost'))
+        }
+
+        when:
+        new CentralRunner(Fixtures.args(dir, pipeline, [fail: 'global-sleep']), transport).run()
+
+        then:
+        status().stage == 'ERROR'
+        status().message.contains('worker lost')
+        transport.closed
     }
 
     private File file(String name) {

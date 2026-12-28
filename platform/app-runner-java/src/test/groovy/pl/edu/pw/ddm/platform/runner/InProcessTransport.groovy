@@ -7,10 +7,12 @@ import pl.edu.pw.ddm.platform.runner.transport.WorkerTransport
 import pl.edu.pw.ddm.platform.runner.worker.StageExecutor
 
 import java.nio.file.Path
+import java.util.concurrent.CompletableFuture
 
 class InProcessTransport implements WorkerTransport {
 
     private final Path datasets
+    final CompletableFuture<Void> failure = new CompletableFuture<>()
     boolean closed
 
     InProcessTransport(Path datasets) {
@@ -35,9 +37,14 @@ class InProcessTransport implements WorkerTransport {
             try {
                 new StageExecutor("node-${task.nodeIndex()}").execute(local)
             } catch (Throwable e) {
-                throw new StageFailedException(task.nodeIndex(), e.toString())
+                throw new StageFailedException(task.nodeIndex(), "node-${task.nodeIndex()}", e.toString())
             }
         }
+    }
+
+    @Override
+    CompletableFuture<Void> failure() {
+        failure
     }
 
     @Override

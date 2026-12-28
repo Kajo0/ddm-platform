@@ -1,5 +1,19 @@
 package pl.edu.pw.ddm.platform.algorithm.classification.svm2lvl;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Random;
+import java.util.Set;
+import java.util.stream.Collectors;
+
 import elki.data.synthetic.bymodel.GeneratorSingleCluster;
 import elki.math.statistics.distribution.NormalDistribution;
 import pl.edu.pw.ddm.platform.algorithm.classification.svm2lvl.filterers.ConvexHullLabeledFilter;
@@ -23,20 +37,6 @@ import pl.edu.pw.ddm.platform.interfaces.data.DataProvider;
 import pl.edu.pw.ddm.platform.interfaces.data.DistanceFunction;
 import pl.edu.pw.ddm.platform.interfaces.data.ParamProvider;
 import weka.core.neighboursearch.LinearNNSearch;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Random;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 public class Svm2Lvl implements LocalProcessor<LocalMinMaxModel>,
         GlobalProcessor<LocalMinMaxModel, GlobalMinMaxModel>,

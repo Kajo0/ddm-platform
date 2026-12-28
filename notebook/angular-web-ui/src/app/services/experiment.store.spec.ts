@@ -1,0 +1,103 @@
+import {HttpErrorResponse} from '@angular/common/http';
+import {TestBed} from '@angular/core/testing';
+import {of, throwError} from 'rxjs';
+import {CONFIG} from '../config';
+import {ExperimentStore} from './experiment.store';
+import {RestService} from './rest.service';
+
+describe('ExperimentStore', () => {
+
+  const instance = {id: 'i', nodes: {}, info: {dataScatter: {}, algorithmScatter: [], distanceFunctionScatter: []}};
+  const run = {id: 'r', instanceId: 'i', algorithmId: 'a', trainDataId: 'd', status: 'STARTED', started: '2026-12-28T10:00:00'};
+  const stats = {time: {ddmTotalProcessing: 5}};
+  const fail = () => throwError(() => new HttpErrorResponse({status: 400, error: 'not-ok'}));
+
+  let rest: Record<string, ReturnType<typeof vi.fn>>;
+  let store: ExperimentStore;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    rest = {
+      instanceLoadInfo: vi.fn(() => of({i: instance})),
+      instanceStatus: vi.fn(() => of('ok')),
+      instanceConfigUpdate: vi.fn(() => of('ok')),
+      algorithmLoadInfo: vi.fn(() => of({a: {id: 'a', algorithmType: 'clustering'}})),
+      dataLoadInfo: vi.fn(() => of({})),
+      dataDistanceFunctionsLoadInfo: vi.fn(() => of({})),
+      dataPartitioningStrategiesLoadInfo: vi.fn(() => of({})),
+      executionLoadInfo: vi.fn(() => of({r: run})),
+      executionStatus: vi.fn(() => of({...run, status: 'FINISHED'})),
+      executionCollectResults: vi.fn(() => of('ok')),
+      resultsStats: vi.fn(() => of(stats)),
+      resultsSaved: vi.fn(() => of({})),
+      resultsValidate: vi.fn(() => of({ARI: 0.5}))
+    };
+    TestBed.configureTestingModule({
+      providers: [
+        {provide: RestService, useValue: rest},
+        {provide: CONFIG, useValue: {coordinatorUrl: 'http://host:1'}}
+      ]
+    });
+    store = TestBed.inject(ExperimentStore);
+  });
+
+  afterEach(() => {
+    store.ngOnDestroy();
+    vi.useRealTimers();
+  });
+
+  it('shows a new instance as starting until it responds', async () => {
+    rest['instanceStatus'].mockImplementationOnce(fail);
+    await store.load();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(store.health()['i']).toBe('starting');
+
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(store.health()['i']).toBe('ready');
+  });
+
+  it('gives up on an instance after 60 seconds', async () => {
+    rest['instanceStatus'].mockImplementation(fail);
+    await store.load();
+
+    await vi.advanceTimersByTimeAsync(58_000);
+    expect(store.health()['i']).toBe('starting');
+    await vi.advanceTimersByTimeAsync(6_000);
+    expect(store.health()['i']).toBe('not-responding');
+  });
+
+  it('follows a run until it finishes, then collects results and calculates metrics', async () => {
+    await store.load();
+    expect(store.runs()[0].status).toBe('STARTED');
+
+    await vi.advanceTimersByTimeAsync(2100);
+
+    expect(store.runs()[0].status).toBe('FINISHED');
+    expect(store.stats()['r']).toEqual(stats);
+    expect(store.metrics()['r']).toEqual({ARI: 0.5});
+
+    rest['executionStatus'].mockClear();
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(rest['executionStatus']).not.toHaveBeenCalled();
+  });
+
+  it('uses saved metrics instead of calculating them again', async () => {
+    rest['resultsSaved'].mockImplementation(() => of({ARI: 0.7}));
+    rest['executionLoadInfo'].mockImplementation(() => of({r: {...run, status: 'FINISHED'}}));
+    await store.load();
+    store.selectRun('r');
+    await vi.advanceTimersByTimeAsync(100);
+
+    expect(store.metrics()['r']).toEqual({ARI: 0.7});
+    expect(rest['resultsValidate']).not.toHaveBeenCalled();
+  });
+
+  it('says when the coordinator does not respond', async () => {
+    rest['instanceLoadInfo'].mockImplementation(() => throwError(() => new HttpErrorResponse({status: 0})));
+
+    await store.load();
+
+    expect(store.connected()).toBe(false);
+  });
+
+});

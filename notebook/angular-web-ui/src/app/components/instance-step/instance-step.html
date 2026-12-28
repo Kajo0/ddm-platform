@@ -1,0 +1,60 @@
+<app-step-panel [number]="1" heading="Instance" [summary]="summary()" [complete]="store.ready()">
+  @for (instance of store.instances(); track instance.id) {
+    <div class="instance">
+      <label>
+        <input type="radio" name="instance" [value]="instance.id"
+               [ngModel]="store.selectedInstanceId()" (ngModelChange)="store.selectedInstanceId.set($event)">
+        <span>{{ shortId(instance.id) }}, {{ workers(instance) }} workers</span>
+        <span [class]="'status-' + (store.health()[instance.id] ?? 'starting')">{{ healthText(instance) }}</span>
+      </label>
+      <details>
+        <summary>Nodes</summary>
+        <div class="scroll" tabindex="0" role="region" aria-label="Nodes of the instance">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Type</th>
+                <th scope="col">Address</th>
+                <th scope="col" class="number">CPUs</th>
+                <th scope="col" class="number">Memory</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (node of nodes(instance); track node.id) {
+                <tr>
+                  <td>{{ node.type }}</td>
+                  <td>{{ node.localhostIp || node.address }}:{{ node.agentPort }}</td>
+                  <td class="number">{{ node.cpu }}</td>
+                  <td class="number">{{ node.memory }} GB</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <div class="actions">
+        <button matButton (click)="store.checkHealth(instance.id)">Check again</button>
+        <button matButton [disabled]="!!action.busy()" (click)="destroy(instance)">Destroy</button>
+      </div>
+    </div>
+  }
+  @if (store.instances().length > 1) {
+    <div><button matButton="outlined" [disabled]="!!action.busy()" (click)="destroyAll()">Destroy all instances</button></div>
+  }
+
+  <details [open]="!store.instances().length">
+    <summary>New instance</summary>
+    <form class="stack" (ngSubmit)="create()">
+      <div class="fields">
+        @for (field of fields; track field.name) {
+          <mat-form-field>
+            <mat-label>{{ field.name }}</mat-label>
+            <input matInput type="number" min="1" [name]="field.name" [(ngModel)]="field.value">
+          </mat-form-field>
+        }
+      </div>
+      <div><button matButton="filled" [disabled]="!valid() || !!action.busy()">Create instance</button></div>
+    </form>
+  </details>
+  <app-action-note [action]="action"/>
+</app-step-panel>

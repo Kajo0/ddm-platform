@@ -1,0 +1,160 @@
+<div class="head">
+  <h2>{{ algorithmName() }} on {{ dataName() }}</h2>
+  <span [class]="status().style">{{ status().text }}</span>
+  @if (active()) {
+    <button matButton="outlined" [disabled]="!!action.busy()" (click)="stop()">Stop run</button>
+  }
+</div>
+<app-action-note [action]="action"/>
+@if (run().message) {
+  <p class="message" [class.failed]="run().status === 'FAILED'">{{ run().message }}</p>
+}
+@if (resultError()) {
+  <p class="message failed" role="alert">
+    <strong>Results could not be loaded.</strong> {{ resultError() }}
+    <button matButton (click)="store.loadResults(run())">Try again</button>
+  </p>
+}
+
+<mat-tab-group animationDuration="0ms" mat-stretch-tabs="false" mat-align-tabs="start">
+  <mat-tab label="Summary">
+    <div class="tab summary">
+      <section>
+        <h3>Quality</h3>
+        @if (metrics().length) {
+          <table>
+            <tbody>
+              @for (metric of metrics(); track metric.name) {
+                <tr><th scope="row">{{ metric.name }}</th><td class="number">{{ metric.value.toFixed(4) }}</td></tr>
+              }
+            </tbody>
+          </table>
+        } @else if (run().status === 'FINISHED') {
+          <p class="soft">{{ stats() ? 'No metrics. A classification run needs test data.' : 'Collecting results.' }}</p>
+        } @else {
+          <p class="soft">{{ active() ? 'Shown when the run finishes.' : 'No results from this run.' }}</p>
+        }
+        @if (stats(); as all) {
+          <table>
+            <tbody>
+              <tr><th scope="row">Total time</th><td class="number">{{ formatDuration(all.time.ddmTotalProcessing) }}</td></tr>
+              <tr><th scope="row">Training</th><td class="number">{{ formatDuration(all.time.ddmTotalTrainingProcessing) }}</td></tr>
+              <tr><th scope="row">Applying the model</th><td class="number">{{ formatDuration(all.time.ddmTotalValidationProcessing) }}</td></tr>
+              <tr><th scope="row">Models sent</th><td class="number">{{ formatBytes(all.transfer.localBytes + all.transfer.globalBytes) }}</td></tr>
+              @if (ratio(); as value) {
+                <tr><th scope="row">Models sent / training data</th><td class="number">{{ value.toFixed(3) }}</td></tr>
+              }
+            </tbody>
+          </table>
+        }
+      </section>
+      <section>
+        <h3>Partitioning</h3>
+        @if (partitioning(); as used) {
+          <p class="soft">
+            {{ used.strategyName }}@if (used.strategyParams) {, {{ used.strategyParams }}}@if (used.seed) {, seed {{ used.seed }}}
+          </p>
+          @if (used.labelCounts) {
+            <app-label-spread [counts]="used.labelCounts"/>
+            @if (changesFeatures()) {
+              <p class="soft">This strategy also changes what the samples look like. Label counts show only part of it.</p>
+            }
+          }
+        } @else {
+          <p class="soft">Not recorded for this run.</p>
+        }
+      </section>
+    </div>
+  </mat-tab>
+
+  <mat-tab label="Time">
+    <div class="tab">
+      @if (times(); as all) {
+        <p class="soft">Processing time of every stage. Nodes work in parallel, so the slowest one decides.</p>
+        <div class="scroll" tabindex="0" role="region" aria-label="Time by stage">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Stage</th>
+                @for (node of all.nodes; track node) { <th scope="col" class="number">{{ node }}</th> }
+                <th scope="col" class="number">Slowest node</th>
+                <th scope="col" class="number">Global</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (stage of all.stages; track $index) {
+                <tr>
+                  <th scope="row">{{ $index + 1 }}</th>
+                  @for (time of stage.local; track $index) { <td class="number">{{ time === null ? 'n/a' : formatDuration(time) }}</td> }
+                  <td class="number">{{ stage.slowest === null ? 'n/a' : formatDuration(stage.slowest) }}</td>
+                  <td class="number">{{ stage.global === null ? 'n/a' : formatDuration(stage.global) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="soft">Shown when the run finishes.</p>
+      }
+    </div>
+  </mat-tab>
+
+  <mat-tab label="Transfer">
+    <div class="tab">
+      @if (bytes(); as all) {
+        <p class="soft">Size of the models sent in every stage: from each node, and the global model back.</p>
+        <div class="scroll" tabindex="0" role="region" aria-label="Model size by stage">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Stage</th>
+                @for (node of all.nodes; track node) { <th scope="col" class="number">{{ node }}</th> }
+                <th scope="col" class="number">Global</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (stage of all.stages; track $index) {
+                <tr>
+                  <th scope="row">{{ $index + 1 }}</th>
+                  @for (size of stage.local; track $index) { <td class="number">{{ size === null || size < 0 ? 'n/a' : formatBytes(size) }}</td> }
+                  <td class="number">{{ stage.global === null || stage.global < 0 ? 'n/a' : formatBytes(stage.global) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="soft">Shown when the run finishes.</p>
+      }
+    </div>
+  </mat-tab>
+
+  <mat-tab label="Parameters">
+    <div class="tab">
+      <table>
+        <tbody>
+          <tr><th scope="row">Run id</th><td>{{ run().id }}</td></tr>
+          <tr><th scope="row">Test data</th><td>{{ testDataName() ?? 'None' }}</td></tr>
+          <tr><th scope="row">Distance function</th><td>{{ run().distanceFunctionName || 'none' }}</td></tr>
+          @for (param of params(); track param[0]) {
+            <tr><th scope="row">{{ param[0] }}</th><td>{{ param[1] }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </mat-tab>
+
+  <mat-tab label="Logs">
+    <div class="tab">
+      <div><button matButton="outlined" [disabled]="!!action.busy()" (click)="loadLogs()">
+        {{ logs().length ? 'Load logs again' : 'Load logs' }}
+      </button></div>
+      @for (log of logs(); track log.name) {
+        <section>
+          <h3>{{ log.name }}</h3>
+          <pre tabindex="0">{{ log.text || 'Empty' }}</pre>
+        </section>
+      }
+    </div>
+  </mat-tab>
+</mat-tab-group>

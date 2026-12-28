@@ -1,0 +1,68 @@
+@if (asGrid()) {
+  <div class="scroll" tabindex="0" role="region" aria-label="Samples by node and label">
+    <table class="grid">
+      <thead>
+        <tr>
+          <th scope="col">Label</th>
+          @for (label of spread().labels; track label) { <th scope="col" class="number">{{ label }}</th> }
+          <th scope="col" class="number">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (node of spread().nodes; track node.name) {
+          <tr>
+            <th scope="row">{{ node.name }}</th>
+            @for (count of node.counts; track $index) {
+              <td class="number" [style.background]="shade(count)" [class.dark]="dark(count)">{{ count || '' }}</td>
+            }
+            <td class="number">{{ node.total }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else {
+  <ul class="legend" aria-label="Labels">
+    @for (label of spread().labels; track label; let i = $index) {
+      <li><i [style.background]="colour(i)"></i>{{ label }}</li>
+    }
+  </ul>
+  <div class="bars" aria-hidden="true">
+    @for (node of spread().nodes; track node.name) {
+      <span>{{ node.name }}</span>
+      <div class="bar">
+        @for (count of node.counts; track $index; let i = $index) {
+          @if (count) {
+            <i [style.background]="colour(i)"
+               [style.width.%]="count / spread().maxTotal * 100"
+               [title]="node.name + ', label ' + spread().labels[i] + ': ' + count + ' samples'"></i>
+          }
+        }
+      </div>
+      <span class="number">{{ node.total }}</span>
+    }
+  </div>
+  <details>
+    <summary>Show counts</summary>
+    <div class="scroll" tabindex="0" role="region" aria-label="Samples by node and label">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Node</th>
+            @for (label of spread().labels; track label) { <th scope="col" class="number">{{ label }}</th> }
+            <th scope="col" class="number">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (node of spread().nodes; track node.name) {
+            <tr>
+              <th scope="row">{{ node.name }}</th>
+              @for (count of node.counts; track $index) { <td class="number">{{ count }}</td> }
+              <td class="number">{{ node.total }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </details>
+}

@@ -6,7 +6,7 @@ export interface Instance {
   id: string;
   type: string;
   networkName: string;
-  nodes: Map<string, InstanceNode>;
+  nodes: Record<string, InstanceNode>;
   info: InstanceInfo;
 }
 
@@ -28,18 +28,19 @@ export interface InstanceNode {
 }
 
 export interface InstanceInfo {
-  dataScatter: Map<string, InstanceDataScatter>;
+  dataScatter: Record<string, InstanceDataScatter>;
   algorithmScatter: string[];
+  distanceFunctionScatter: string[];
 }
+
+export type LabelCounts = Record<string, Record<string, number>>;
 
 export interface InstanceDataScatter {
   strategyName: string;
-  strategyParams: string;
-  distanceFunction: string;
-  seed: string;
+  strategyParams?: string | null;
+  distanceFunction?: string | null;
+  seed?: number | null;
+  labelCounts?: LabelCounts | null;
 }
 
-export enum HealthStatus {
-  OK = 'ok',
-  NOT_OK = 'not-ok'
-}
+export type Health = 'starting' | 'ready' | 'not-responding';

@@ -1,0 +1,157 @@
+@use '@angular/material' as mat;
+@use '@fontsource-variable/source-sans-3';
+
+:root {
+  color-scheme: light;
+
+  @include mat.theme((
+    color: mat.$cyan-palette,
+    typography: 'Source Sans 3 Variable',
+    density: -3
+  ));
+
+  --ink: #1b2a30;
+  --ink-soft: #50626a;
+  --page: #fff;
+  --column: #eef2f1;
+  --line: #cbd5d6;
+  --action: #14566b;
+  --selected: #e3edf0;
+  --finished: #256b43;
+  --running: #8a5a00;
+  --failed: #b3372b;
+
+  --label-1: #257de0;
+  --label-2: #f47230;
+  --label-3: #00b894;
+  --label-4: #f2a600;
+  --label-5: #ee7fac;
+  --label-6: #008a17;
+  --label-7: #6a4ce2;
+  --label-8: #ec4647;
+
+  --mat-sys-primary: var(--action);
+  --mat-sys-on-primary: #fff;
+  --mat-sys-surface: var(--page);
+  --mat-sys-surface-container: var(--page);
+  --mat-sys-surface-container-high: var(--page);
+  --mat-sys-on-surface: var(--ink);
+  --mat-sys-on-surface-variant: var(--ink-soft);
+  --mat-sys-outline: #7d8f95;
+  --mat-sys-outline-variant: var(--line);
+  --mat-sys-secondary-container: var(--selected);
+  --mat-sys-on-secondary-container: var(--ink);
+  --mat-sys-error: var(--failed);
+  --mat-sys-body-large-tracking: 0;
+  --mat-sys-body-medium-tracking: 0;
+  --mat-sys-body-small-tracking: 0;
+  --mat-sys-label-large-tracking: 0;
+  --mat-sys-title-small-tracking: 0;
+  --mat-sys-corner-full: 4px;
+  --mat-sys-corner-extra-large: 6px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--page);
+  font: 400 1rem/1.45 'Source Sans 3 Variable', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+h1, h2, h3, p, dl, dd, ul {
+  margin: 0;
+  padding: 0;
+}
+
+h3 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: .4rem .75rem .4rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: baseline;
+}
+
+th {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+th.number, td.number {
+  text-align: right;
+}
+
+summary {
+  width: fit-content;
+  color: var(--action);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.soft {
+  color: var(--ink-soft);
+}
+
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .75rem;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  align-items: start;
+  gap: .5rem .75rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.status-finished, .status-ready {
+  color: var(--finished);
+}
+
+.status-running, .status-starting {
+  color: var(--running);
+}
+
+.status-failed, .status-not-responding {
+  color: var(--failed);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+  }
+}

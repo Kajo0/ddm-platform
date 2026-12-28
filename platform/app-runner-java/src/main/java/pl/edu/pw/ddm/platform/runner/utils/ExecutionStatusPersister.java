@@ -6,11 +6,6 @@ import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
-import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -89,7 +84,7 @@ public class ExecutionStatusPersister {
     @SneakyThrows
     public ExecutionStatus load(String executionId) {
         Path path = Paths.get(executionPath, executionId, FILE);
-        return new ObjectMapper().readValue(path.toFile(), ExecutionStatus.class);
+        return Json.MAPPER.readValue(path.toFile(), ExecutionStatus.class);
     }
 
     private void next(ExecutionStage stage) {
@@ -102,7 +97,7 @@ public class ExecutionStatusPersister {
     private void save(ExecutionStatus status) {
         Path path = Paths.get(executionPath, executionId, FILE);
         Files.createDirectories(path.getParent());
-        Files.write(path, new ObjectMapper().writeValueAsString(status).getBytes());
+        Files.write(path, Json.MAPPER.writeValueAsString(status).getBytes());
     }
 
     @Data
@@ -115,13 +110,7 @@ public class ExecutionStatusPersister {
         private int stageIndex;
         private String stage;
         private String message;
-
-        @JsonDeserialize(using = LocalDateTimeDeserializer.class)
-        @JsonSerialize(using = LocalDateTimeSerializer.class)
         private LocalDateTime startTime;
-
-        @JsonDeserialize(using = LocalDateTimeDeserializer.class)
-        @JsonSerialize(using = LocalDateTimeSerializer.class)
         private LocalDateTime lastUpdate;
 
         @Singular("hist")
@@ -141,13 +130,7 @@ public class ExecutionStatusPersister {
     public static class ExecutionEntry {
 
         private String stage;
-
-        @JsonDeserialize(using = LocalDateTimeDeserializer.class)
-        @JsonSerialize(using = LocalDateTimeSerializer.class)
         private LocalDateTime start;
-
-        @JsonDeserialize(using = LocalDateTimeDeserializer.class)
-        @JsonSerialize(using = LocalDateTimeSerializer.class)
         private LocalDateTime stop;
     }
 

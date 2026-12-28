@@ -1,9 +1,6 @@
 package pl.edu.pw.ddm.platform.runner;
 
-import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
-import org.apache.commons.collections.iterators.SingletonIterator;
-import org.apache.spark.api.java.function.FlatMapFunction;
 import pl.edu.pw.ddm.platform.interfaces.algorithm.central.LocalProcessor;
 import pl.edu.pw.ddm.platform.interfaces.algorithm.central.Processor;
 import pl.edu.pw.ddm.platform.interfaces.data.ParamProvider;
@@ -17,21 +14,18 @@ import pl.edu.pw.ddm.platform.runner.utils.ModelPersister;
 import pl.edu.pw.ddm.platform.runner.utils.PersistentIdStamper;
 import pl.edu.pw.ddm.platform.runner.utils.TransferSizeUtil;
 
-import java.net.InetAddress;
 import java.time.LocalDateTime;
-import java.util.Iterator;
 import java.util.Optional;
 
-@AllArgsConstructor(access = AccessLevel.PACKAGE)
-class LocalProcessRunner implements FlatMapFunction<Iterator<Integer>, ModelWrapper> {
+@AllArgsConstructor
+public class LocalProcessRunner {
 
     private final InitParamsDto initParams;
     private final Class<? extends Processor> processor;
     private final int stageIndex;
+    private final String address;
 
-    @Override
-    public Iterator<ModelWrapper> call(Iterator<Integer> iterator) throws Exception {
-        Integer id = iterator.next();
+    public ModelWrapper run(int id) throws Exception {
         PersistentIdStamper.save(id);
 
         NodeDataProvider dataProvider = new NodeDataProvider(initParams.getDatasetsPath(), initParams.getTrainDataId(), initParams.getTestDataId());
@@ -51,7 +45,7 @@ class LocalProcessRunner implements FlatMapFunction<Iterator<Integer>, ModelWrap
 
         ModelPersister.saveLocal(initParams.getExecutionPath(), model, stageIndex, initParams.getExecutionId());
 
-        ModelWrapper wrapper = ModelWrapper.local(model, InetAddress.getLocalHost().toString(), id);
+        ModelWrapper wrapper = ModelWrapper.local(model, address, id);
         wrapper.getTimeStatistics().setStart(start);
         wrapper.getTimeStatistics().setEnd(end);
         wrapper.getTimeStatistics().setDataLoadingMillis(dataProvider.getLoadingMillis());
@@ -68,7 +62,7 @@ class LocalProcessRunner implements FlatMapFunction<Iterator<Integer>, ModelWrap
                 .map(BaseModel::customMetrics)
                 .ifPresent(wrapper.getDatasetStatistics()::setCustomMetrics);
 
-        return new SingletonIterator(wrapper);
+        return wrapper;
     }
 
 }

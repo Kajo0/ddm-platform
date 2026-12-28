@@ -1,27 +1,38 @@
 plugins {
     id 'java'
-    id 'com.github.johnrengelman.shadow' version '5.2.0'
+    id 'groovy'
+    alias(libs.plugins.shadow)
 }
 
-group 'pl.edu.pw.ddm.platform'
-version '0.0.1-SNAPSHOT'
+sourceSets {
+    fixture
+}
 
-sourceCompatibility = JavaVersion.VERSION_1_8
-
-repositories {
-    mavenLocal()
-    mavenCentral()
+def fixtureJar = tasks.register('fixtureJar', Jar) {
+    archiveFileName = 'fixture-algorithm.jar'
+    from sourceSets.fixture.output
 }
 
 dependencies {
-    implementation 'pl.edu.pw.ddm.platform:model-interface:0.0.1-SNAPSHOT'
-    implementation 'pl.edu.pw.ddm.platform:distance-functions:0.0.1-SNAPSHOT'
+    implementation project(':model-interface')
+    implementation project(':distance-functions')
+    implementation libs.reflections
+    implementation libs.jackson.databind
+    implementation libs.commons.lang3
 
-    compileOnly 'org.apache.spark:spark-core_2.11:2.4.5'
-    implementation 'org.scala-lang:scala-library:2.11.12'
-    implementation 'org.reflections:reflections:0.9.12'
-    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.6.5'
+    compileOnly libs.lombok
+    annotationProcessor libs.lombok
 
-    compileOnly 'org.projectlombok:lombok:1.18.12'
-    annotationProcessor 'org.projectlombok:lombok:1.18.12'
+    fixtureImplementation project(':model-interface')
+
+    testImplementation files(fixtureJar)
+}
+
+tasks.named('test') {
+    def workerClasspath = sourceSets.main.runtimeClasspath
+    def fixture = fixtureJar.flatMap { it.archiveFile }
+    inputs.files(workerClasspath)
+    jvmArgumentProviders.add({
+        ["-Dworker.classpath=${workerClasspath.asPath}", "-Dfixture.jar=${fixture.get().asFile}"]*.toString()
+    } as CommandLineArgumentProvider)
 }

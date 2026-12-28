@@ -2,8 +2,6 @@ package pl.edu.pw.ddm.platform.runner;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
-import org.apache.commons.collections.iterators.SingletonIterator;
-import org.apache.spark.api.java.function.FlatMapFunction;
 import pl.edu.pw.ddm.platform.interfaces.algorithm.central.GlobalProcessor;
 import pl.edu.pw.ddm.platform.interfaces.algorithm.central.Processor;
 import pl.edu.pw.ddm.platform.interfaces.data.ParamProvider;
@@ -17,24 +15,17 @@ import pl.edu.pw.ddm.platform.runner.utils.ModelPersister;
 
 import java.net.InetAddress;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 
 @AllArgsConstructor(access = AccessLevel.PACKAGE)
-class GlobalProcessRunner implements FlatMapFunction<Iterator<LocalModel>, ModelWrapper> {
+class GlobalProcessRunner {
 
     private final InitParamsDto initParams;
     private final Class<? extends Processor> processor;
     private final int stageIndex;
 
-    @Override
-    public Iterator<ModelWrapper> call(Iterator<LocalModel> iterator) throws Exception {
-        List<LocalModel> models = new ArrayList<>();
-        while (iterator.hasNext()) {
-            models.add(iterator.next());
-        }
+    ModelWrapper run(List<LocalModel> models) throws Exception {
 
         ParamProvider paramProvider = new NodeParamProvider(initParams.findDistanceFunction(), initParams.getExecutionParams());
 
@@ -60,7 +51,7 @@ class GlobalProcessRunner implements FlatMapFunction<Iterator<LocalModel>, Model
                 .map(BaseModel::customMetrics)
                 .ifPresent(wrapper.getDatasetStatistics()::setCustomMetrics);
 
-        return new SingletonIterator(wrapper);
+        return wrapper;
     }
 
 }

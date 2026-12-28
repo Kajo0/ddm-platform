@@ -5,5 +5,5 @@ The app runner and collect all statistics related to the execution/load/training
 hold in [CentralDdmSummarizer.java](./src/main/java/pl/edu/pw/ddm/platform/runner/utils/CentralDdmSummarizer.java)
 during execution
 
-Current implementation in [CentralRunner.java](./src/main/java/pl/edu/pw/ddm/platform/runner/CentralRunner.java) uses
-Spark application for execution - mostly for code distribution and orchestration.
+[CentralRunner.java](./src/main/java/pl/edu/pw/ddm/platform/runner/CentralRunner.java) runs global stages itself
+and sends local stages to a worker process on every node, through the node agents.

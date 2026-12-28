@@ -1,9 +1,6 @@
 package pl.edu.pw.ddm.platform.runner;
 
-import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
-import org.apache.commons.collections.iterators.SingletonIterator;
-import org.apache.spark.api.java.function.FlatMapFunction;
 import pl.edu.pw.ddm.platform.interfaces.algorithm.central.LocalUpdater;
 import pl.edu.pw.ddm.platform.interfaces.algorithm.central.Processor;
 import pl.edu.pw.ddm.platform.interfaces.data.ParamProvider;
@@ -21,20 +18,18 @@ import pl.edu.pw.ddm.platform.runner.utils.ModelPersister;
 import pl.edu.pw.ddm.platform.runner.utils.PersistentIdStamper;
 import pl.edu.pw.ddm.platform.runner.utils.TransferSizeUtil;
 
-import java.net.InetAddress;
 import java.time.LocalDateTime;
-import java.util.Iterator;
 import java.util.Optional;
 
-@AllArgsConstructor(access = AccessLevel.PACKAGE)
-class LocalUpdateRunner implements FlatMapFunction<Iterator<GlobalModel>, ModelWrapper> {
+@AllArgsConstructor
+public class LocalUpdateRunner {
 
     private final InitParamsDto initParams;
     private final Class<? extends Processor> processor;
     private final int stageIndex;
+    private final String address;
 
-    @Override
-    public Iterator<ModelWrapper> call(Iterator<GlobalModel> iterator) throws Exception {
+    public ModelWrapper run(GlobalModel globalModel) throws Exception {
         Integer id = PersistentIdStamper.read();
 
         NodeDataProvider dataProvider = new NodeDataProvider(initParams.getDatasetsPath(), initParams.getTrainDataId(), initParams.getTestDataId());
@@ -51,13 +46,13 @@ class LocalUpdateRunner implements FlatMapFunction<Iterator<GlobalModel>, ModelW
         System.out.println(paramProvider.prettyPrintParams());
 
         LocalDateTime start = LocalDateTime.now();
-        MiningMethod method = lp.updateLocal(previousModel, iterator.next(), dataProvider, paramProvider);
+        MiningMethod method = lp.updateLocal(previousModel, globalModel, dataProvider, paramProvider);
         LocalDateTime end = LocalDateTime.now();
 
         MethodPersister.save(initParams.getExecutionPath(), method, initParams.getExecutionId());
 
         LocalModel model = new StringLocalModel("ackTime=" + System.currentTimeMillis());
-        ModelWrapper wrapper = ModelWrapper.local(model, InetAddress.getLocalHost().toString(), id);
+        ModelWrapper wrapper = ModelWrapper.local(model, address, id);
         wrapper.getTimeStatistics().setStart(start);
         wrapper.getTimeStatistics().setEnd(end);
         wrapper.getTimeStatistics().setDataLoadingMillis(dataProvider.getLoadingMillis());
@@ -75,7 +70,7 @@ class LocalUpdateRunner implements FlatMapFunction<Iterator<GlobalModel>, ModelW
                 .map(BaseModel::customMetrics)
                 .ifPresent(wrapper.getDatasetStatistics()::setCustomMetrics);
 
-        return new SingletonIterator(wrapper);
+        return wrapper;
     }
 
 }

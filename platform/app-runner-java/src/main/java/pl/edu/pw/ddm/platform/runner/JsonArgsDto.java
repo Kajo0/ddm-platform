@@ -5,7 +5,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import pl.edu.pw.ddm.platform.runner.utils.Json;
 import lombok.Data;
 import lombok.SneakyThrows;
 import org.apache.commons.lang3.NotImplementedException;
@@ -13,7 +13,7 @@ import pl.edu.pw.ddm.platform.interfaces.algorithm.DdmPipeline;
 import pl.edu.pw.ddm.platform.interfaces.algorithm.central.CentralDdmPipeline;
 
 @Data
-class JsonArgsDto {
+public class JsonArgsDto {
 
     private String masterNode;
     private String workerNodes;
@@ -30,6 +30,9 @@ class JsonArgsDto {
     private String distanceFunctionName;
     private String executionId;
     private Map<String, String> executionParams;
+    private List<String> workerJars;
+    private int cpuCount;
+    private int memoryInGb;
 
     @SneakyThrows
     DdmPipeline pipeline() {
@@ -38,7 +41,7 @@ class JsonArgsDto {
             // TODO FIXME compatibility but currently node-agent and AlgConfig is required so this is redundant check
             throw new NotImplementedException("Use new pipeline instead of old local-global model.");
         }
-        return new ObjectMapper().readValue(pipeline, CentralDdmPipeline.class); // FIXME specify ddm type
+        return Json.MAPPER.readValue(pipeline, CentralDdmPipeline.class); // FIXME specify ddm type
     }
 
     List<String> getWorkerNodes() {
@@ -49,7 +52,7 @@ class JsonArgsDto {
         System.out.println("********************************");
         System.out.println("Reading args from json: " + json);
         System.out.println("********************************");
-        return new ObjectMapper().readValue(json, JsonArgsDto.class);
+        return Json.MAPPER.readValue(json, JsonArgsDto.class);
     }
 
 }

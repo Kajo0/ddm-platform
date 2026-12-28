@@ -1,13 +1,8 @@
 package pl.edu.pw.ddm.platform.runner;
 
-import java.net.InetAddress;
 import java.time.LocalDateTime;
-import java.util.Iterator;
 
-import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
-import org.apache.commons.collections.iterators.SingletonIterator;
-import org.apache.spark.api.java.function.FlatMapFunction;
 import pl.edu.pw.ddm.platform.interfaces.data.ParamProvider;
 import pl.edu.pw.ddm.platform.interfaces.data.SampleProvider;
 import pl.edu.pw.ddm.platform.interfaces.mining.Classifier;
@@ -22,23 +17,23 @@ import pl.edu.pw.ddm.platform.runner.models.StringModel;
 import pl.edu.pw.ddm.platform.runner.models.TimeStatistics;
 import pl.edu.pw.ddm.platform.runner.utils.MethodPersister;
 
-@AllArgsConstructor(access = AccessLevel.PACKAGE)
-class LocalExecutionRunner implements FlatMapFunction<Iterator<Integer>, ModelWrapper> {
+@AllArgsConstructor
+public class LocalExecutionRunner {
 
     private final InitParamsDto initParams;
+    private final String address;
 
-    @Override
-    public Iterator<ModelWrapper> call(Iterator<Integer> iterator) throws Exception {
+    public ModelWrapper run() throws Exception {
         MiningMethod method = MethodPersister.load(initParams.getExecutionPath(), initParams.getExecutionId());
         StringModel model = new StringModel(method.type() + " ok");
 
         TimeStatistics stats = perform(method);
-        ModelWrapper wrapper = ModelWrapper.local(model, InetAddress.getLocalHost().toString(), null);
+        ModelWrapper wrapper = ModelWrapper.local(model, address, null);
         wrapper.getTimeStatistics().setStart(stats.getStart());
         wrapper.getTimeStatistics().setEnd(stats.getEnd());
         wrapper.getTimeStatistics().setDataLoadingMillis(stats.getDataLoadingMillis());
 
-        return new SingletonIterator(wrapper);
+        return wrapper;
     }
 
     private TimeStatistics perform(MiningMethod method) {

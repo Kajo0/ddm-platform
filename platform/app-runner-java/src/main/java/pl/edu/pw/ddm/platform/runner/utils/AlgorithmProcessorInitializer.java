@@ -1,5 +1,6 @@
 package pl.edu.pw.ddm.platform.runner.utils;
 
+import java.lang.reflect.Modifier;
 import java.util.Set;
 
 import lombok.NonNull;
@@ -56,6 +57,9 @@ public class AlgorithmProcessorInitializer {
     public DistanceFunction initDistanceFunction(@NonNull String packageName, @NonNull String name) {
         Set<Class<? extends DistanceFunction>> list = refs(packageName, DistanceFunction.class);
         for (Class<? extends DistanceFunction> clazz : list) {
+            if (clazz.isInterface() || Modifier.isAbstract(clazz.getModifiers())) {
+                continue;
+            }
             DistanceFunction instance = clazz.getDeclaredConstructor()
                     .newInstance();
             if (name.equals(instance.name())) {

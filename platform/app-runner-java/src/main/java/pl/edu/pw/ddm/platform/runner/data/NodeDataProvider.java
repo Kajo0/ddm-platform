@@ -14,7 +14,6 @@ import java.util.stream.Collectors;
 
 import lombok.Getter;
 import lombok.SneakyThrows;
-import org.apache.commons.collections.CollectionUtils;
 import pl.edu.pw.ddm.platform.interfaces.data.Data;
 import pl.edu.pw.ddm.platform.interfaces.data.DataProvider;
 
@@ -87,11 +86,11 @@ public class NodeDataProvider implements DataProvider {
     }
 
     public List<Data> trainingSample10() {
-        if (CollectionUtils.isNotEmpty(trainingSet)) {
+        if (trainingSet != null && !trainingSet.isEmpty()) {
             return trainingSet.stream()
                     .limit(10)
                     .collect(Collectors.toList());
-        } else if (CollectionUtils.isNotEmpty(allSet)) {
+        } else if (allSet != null && !allSet.isEmpty()) {
             return allSet.stream()
                     .limit(10)
                     .collect(Collectors.toList());

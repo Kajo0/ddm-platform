@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -28,7 +27,7 @@ public class ExecutionStatisticsPersister {
     public void save(String executionPath, Stats stats, String executionId) {
         Path path = Paths.get(executionPath, executionId, FILE);
         Files.createDirectories(path.getParent());
-        Files.write(path, new ObjectMapper().writeValueAsString(stats).getBytes());
+        Files.write(path, Json.MAPPER.writeValueAsString(stats).getBytes());
     }
 
     @Value(staticConstructor = "of")

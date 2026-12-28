@@ -15,9 +15,12 @@ First step is to build all artifacts:
 - Coordinator app
 - Docker images for workers which require Node Agent with its dependencies
 
-The easiest way is to run [`./build-all.sh`](./platform/build-all.sh) script previously set up commands to switch java between `8` and `12` in [`./common-func.sh`](./platform/common-func.sh) file.
-Current implementation use [SDKMAN](https://sdkman.io) switching versions.
-[`./build-all.sh`](./platform/build-all.sh) script also prepares samples used in [development script](./platform/coordinator/scripts/dev_setup.py)
+The platform needs Java 25 and Docker. Run [`./build-all.sh`](./platform/build-all.sh) from `platform/`: it builds
+the applications, the worker images and the samples used in the
+[development script](./platform/coordinator/scripts/dev_setup.py).
+
+Distribution of code and models between nodes is done by the node agents. Earlier versions used Apache Spark, and the
+log samples below come from them.
 
 Then run Coordinator app as described in [README](./platform/coordinator/README.md) file.
 
@@ -904,11 +907,9 @@ However, it is possible to force reload them (e.g. because of multiple browser t
     - [ ] [NodeResultCollector.java](./platform/app-runner-java/src/main/java/pl/edu/pw/ddm/platform/runner/data/NodeResultCollector.java#L41) : TODO optimize and optimize sorting not only by integer indexes
     - [ ] [application.yml](./platform/node-agent/src/main/resources/application.yml#L23) : TODO AppAlgorithmsConfig include as dependency and run
     - [ ] [application-nodemaster.yml](./platform/node-agent/src/main/resources/application-nodemaster.yml#L1) : TODO AppAlgorithmsConfig make it deps
-    - [ ] [SparkHealthCheckService.java](./platform/node-agent/src/main/java/pl/edu/pw/ddm/platform/agent/healthcheck/SparkHealthCheckService.java#L12) : TODO check if spark master/worker is working connected etc
     - [ ] [LocalWorkerExecutionLogsProvider.java](./platform/node-agent/src/main/java/pl/edu/pw/ddm/platform/agent/execution/LocalWorkerExecutionLogsProvider.java#L59) : TODO optimize and move to reading from one logger file
     - [ ] [LocalAlgorithmLoader.java](./platform/node-agent/src/main/java/pl/edu/pw/ddm/platform/agent/algorithm/LocalAlgorithmLoader.java#L91) : TODO clear on destroy when no docker?
     - [ ] [LocalExecutionStatusPersister.java](./platform/node-agent/src/main/java/pl/edu/pw/ddm/platform/agent/runner/LocalExecutionStatusPersister.java#L27) : TODO make common save model with app-runner-java as this class is copy
-    - [ ] [AppRunner.java](./platform/node-agent/src/main/java/pl/edu/pw/ddm/platform/agent/runner/AppRunner.java#L66) : TODO extract all sparkXXX to properties component
     - [ ] [AppRunner.java](./platform/node-agent/src/main/java/pl/edu/pw/ddm/platform/agent/runner/AppRunner.java#L121) : TODO make one log with marked errors
     - [ ] [AppRunner.java](./platform/node-agent/src/main/java/pl/edu/pw/ddm/platform/agent/runner/AppRunner.java#L153) : TODO optionally add predefined if requested
     - [ ] [AppRunner.java](./platform/node-agent/src/main/java/pl/edu/pw/ddm/platform/agent/runner/AppRunner.java#L186) : TODO make use of arguments
@@ -977,7 +978,6 @@ However, it is possible to force reload them (e.g. because of multiple browser t
     - [ ] [LocalResultsCollector.java](./platform/coordinator/src/main/java/pl/edu/pw/ddm/platform/core/execution/LocalResultsCollector.java#L112) : TODO move to loader or sth
     - [ ] [LocalResultsCollector.java](./platform/coordinator/src/main/java/pl/edu/pw/ddm/platform/core/execution/LocalResultsCollector.java#L184) : TODO refactor a bit and save as .json
     - [ ] [LocalResultsCollector.java](./platform/coordinator/src/main/java/pl/edu/pw/ddm/platform/core/execution/LocalResultsCollector.java#L185) : TODO save cpu & memory info -> instance config - EDIT: already present with workers and master cpu&memory info in description
-    - [ ] [ExecutionFacade.java](./platform/coordinator/src/main/java/pl/edu/pw/ddm/platform/core/execution/ExecutionFacade.java#L44) : TODO for spark impl. should find lowest params but currently all workers has the same if created locally in dockers
     - [ ] [ExecutionFacade.java](./platform/coordinator/src/main/java/pl/edu/pw/ddm/platform/core/execution/ExecutionFacade.java#L49) : TODO choose both by name or id, check if such name is loaded -> nameOrId
     - [ ] [ExecutionFacade.java](./platform/coordinator/src/main/java/pl/edu/pw/ddm/platform/core/execution/ExecutionFacade.java#L60) : TODO add precondition to avoid both distance function id and name which does not match id
     - [ ] [ExecutionFacade.java](./platform/coordinator/src/main/java/pl/edu/pw/ddm/platform/core/execution/ExecutionFacade.java#L62) : TODO handle when cpu/memory not equal for all
@@ -1085,7 +1085,6 @@ However, it is possible to force reload them (e.g. because of multiple browser t
     - [ ] [JsonArgsDto.java](./platform/app-runner-java/src/main/java/pl/edu/pw/ddm/platform/runner/JsonArgsDto.java#L41) : FIXME specify ddm type
     - [ ] [CentralRunner.java](./platform/app-runner-java/src/main/java/pl/edu/pw/ddm/platform/runner/CentralRunner.java#L40) : FIXME sneaky throws log to std out
     - [ ] [CentralRunner.java](./platform/app-runner-java/src/main/java/pl/edu/pw/ddm/platform/runner/CentralRunner.java#L192) : FIXME not using preferred locations
-    - [ ] [LocalWorkerExecutionLogsProvider.java](./platform/node-agent/src/main/java/pl/edu/pw/ddm/platform/agent/execution/LocalWorkerExecutionLogsProvider.java#L47) : FIXME add some speicif logger or load via spark node API
     - [ ] [AppRunner.java](./platform/node-agent/src/main/java/pl/edu/pw/ddm/platform/agent/runner/AppRunner.java#L127) : FIXME
     - [ ] [RandomClassifier.java](./platform/algorithms/samples/random-classifier/src/main/java/ddm/sample/RandomClassifier.java#L35) : FIXME rather preprocessing than local classsifier
     - [ ] [LightweightAggregator.java](./platform/algorithms/clustering/lct/src/main/java/pl/edu/pw/ddm/platform/algorithms/clustering/lct/LightweightAggregator.java#L77) : FIXME unknown operation 'add multi attributed(i)'

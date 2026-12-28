@@ -33,4 +33,12 @@ subprojects {
             }
         }
     }
+
+    pluginManager.withPlugin('com.gradleup.shadow') {
+        tasks.named('shadowJar') {
+            dependencies {
+                exclude(dependency('com.github.fommil.netlib:all:.*'))
+            }
+        }
+    }
 }

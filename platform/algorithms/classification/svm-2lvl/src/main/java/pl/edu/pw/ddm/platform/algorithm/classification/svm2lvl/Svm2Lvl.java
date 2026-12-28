@@ -1,7 +1,7 @@
 package pl.edu.pw.ddm.platform.algorithm.classification.svm2lvl;
 
-import de.lmu.ifi.dbs.elki.data.synthetic.bymodel.GeneratorSingleCluster;
-import de.lmu.ifi.dbs.elki.math.statistics.distribution.NormalDistribution;
+import elki.data.synthetic.bymodel.GeneratorSingleCluster;
+import elki.math.statistics.distribution.NormalDistribution;
 import pl.edu.pw.ddm.platform.algorithm.classification.svm2lvl.filterers.ConvexHullLabeledFilter;
 import pl.edu.pw.ddm.platform.algorithm.classification.svm2lvl.utils.Cluster;
 import pl.edu.pw.ddm.platform.algorithm.classification.svm2lvl.utils.LabeledObservation;
@@ -420,7 +420,7 @@ public class Svm2Lvl implements LocalProcessor<LocalMinMaxModel>,
                     GeneratorSingleCluster gsc = new GeneratorSingleCluster("dummy", lw.getElements(), 1, rand);
 
                     for (int i = 0; i < lw.getFeatures().length; ++i) {
-                        gsc.addGenerator(new NormalDistribution(lw.getMean()[i], lw.getStddev()[i], rand));
+                        gsc.addGenerator(new NormalDistribution(lw.getMean()[i], lw.getStddev()[i]), rand);
                     }
 
                     double percentf = percent;

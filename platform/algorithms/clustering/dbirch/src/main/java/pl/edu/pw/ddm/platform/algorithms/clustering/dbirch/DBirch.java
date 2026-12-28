@@ -1,13 +1,14 @@
 package pl.edu.pw.ddm.platform.algorithms.clustering.dbirch;
 
-import de.lmu.ifi.dbs.elki.algorithm.clustering.hierarchical.birch.BIRCHLeafClustering;
-import de.lmu.ifi.dbs.elki.algorithm.clustering.hierarchical.birch.CFTree;
-import de.lmu.ifi.dbs.elki.algorithm.clustering.hierarchical.birch.CentroidEuclideanDistance;
-import de.lmu.ifi.dbs.elki.data.Cluster;
-import de.lmu.ifi.dbs.elki.data.model.MeanModel;
-import de.lmu.ifi.dbs.elki.database.StaticArrayDatabase;
-import de.lmu.ifi.dbs.elki.datasource.ArrayAdapterDatabaseConnection;
-import de.lmu.ifi.dbs.elki.utilities.ELKIBuilder;
+import elki.clustering.hierarchical.birch.BIRCHLeafClustering;
+import elki.clustering.hierarchical.birch.CFTree;
+import elki.clustering.hierarchical.birch.CentroidEuclideanDistance;
+import elki.data.Cluster;
+import elki.data.model.MeanModel;
+import elki.data.type.TypeUtil;
+import elki.database.StaticArrayDatabase;
+import elki.datasource.ArrayAdapterDatabaseConnection;
+import elki.utilities.ELKIBuilder;
 import lombok.NoArgsConstructor;
 import pl.edu.pw.ddm.platform.interfaces.algorithm.central.GlobalUpdater;
 import pl.edu.pw.ddm.platform.interfaces.algorithm.central.LocalProcessor;
@@ -45,15 +46,15 @@ public class DBirch implements LocalProcessor<LModel>, GlobalUpdater<LModel, Clu
 
         // TODO custom impl or make it available to use one of predefined distance functions as used in clustering phase
         BIRCHLeafClustering birch = new ELKIBuilder<>(BIRCHLeafClustering.class)
-                .with(CFTree.Factory.Parameterizer.BRANCHING_ID, paramProvider.provideNumeric("branching_factor", 50d))
-                .with(CFTree.Factory.Parameterizer.THRESHOLD_ID, paramProvider.provideNumeric("threshold", 0.5))
-                .with(CFTree.Factory.Parameterizer.MAXLEAVES_ID, paramProvider.provideNumeric("groups"))
-                .with(CFTree.Factory.Parameterizer.DISTANCE_ID, CentroidEuclideanDistance.class)
+                .with(CFTree.Factory.Par.BRANCHING_ID, paramProvider.provideNumeric("branching_factor", 50d))
+                .with(CFTree.Factory.Par.THRESHOLD_ID, paramProvider.provideNumeric("threshold", 0.5))
+                .with(CFTree.Factory.Par.MAXLEAVES_ID, paramProvider.provideNumeric("groups"))
+                .with(CFTree.Factory.Par.DISTANCE_ID, CentroidEuclideanDistance.class)
                 .build();
         ArrayAdapterDatabaseConnection connection = new ArrayAdapterDatabaseConnection(data, labels);
         StaticArrayDatabase db = new StaticArrayDatabase(connection);
         db.initialize();
-        de.lmu.ifi.dbs.elki.data.Clustering<MeanModel> result = birch.run(db);
+        elki.data.Clustering<MeanModel> result = birch.run(db.getRelation(TypeUtil.NUMBER_VECTOR_FIELD));
 
         List<double[]> means = result.getAllClusters()
                 .stream()
@@ -96,21 +97,21 @@ public class DBirch implements LocalProcessor<LModel>, GlobalUpdater<LModel, Clu
 
         // TODO custom impl or make it available to use one of predefined distance functions as used in clustering phase
         BIRCHLeafClustering birch = new ELKIBuilder<>(BIRCHLeafClustering.class)
-                .with(CFTree.Factory.Parameterizer.BRANCHING_ID, paramProvider.provideNumeric("branching_factor", 50d))
-                .with(CFTree.Factory.Parameterizer.THRESHOLD_ID, paramProvider.provideNumeric("g_threshold", 0.5))
-                .with(CFTree.Factory.Parameterizer.MAXLEAVES_ID, paramProvider.provideNumeric("g_groups"))
-                .with(CFTree.Factory.Parameterizer.DISTANCE_ID, CentroidEuclideanDistance.class)
+                .with(CFTree.Factory.Par.BRANCHING_ID, paramProvider.provideNumeric("branching_factor", 50d))
+                .with(CFTree.Factory.Par.THRESHOLD_ID, paramProvider.provideNumeric("g_threshold", 0.5))
+                .with(CFTree.Factory.Par.MAXLEAVES_ID, paramProvider.provideNumeric("g_groups"))
+                .with(CFTree.Factory.Par.DISTANCE_ID, CentroidEuclideanDistance.class)
                 .build();
         ArrayAdapterDatabaseConnection connection = new ArrayAdapterDatabaseConnection(data, labels);
         StaticArrayDatabase db = new StaticArrayDatabase(connection);
         db.initialize();
-        de.lmu.ifi.dbs.elki.data.Clustering<MeanModel> result = birch.run(db);
+        elki.data.Clustering<MeanModel> result = birch.run(db.getRelation(TypeUtil.NUMBER_VECTOR_FIELD));
 
         GModel global = buildGlobalModelFromResult(result);
         return new DBirchClusterer(global);
     }
 
-    private GModel buildGlobalModelFromResult(de.lmu.ifi.dbs.elki.data.Clustering<MeanModel> result) {
+    private GModel buildGlobalModelFromResult(elki.data.Clustering<MeanModel> result) {
         AtomicInteger in = new AtomicInteger(0);
         Map<Integer, double[]> res = new HashMap<>(result.getAllClusters().size());
         result.getAllClusters()

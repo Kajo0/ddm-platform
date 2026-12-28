@@ -3,10 +3,10 @@ package pl.edu.pw.ddm.platform.strategies.conceptdrift
 import com.google.common.primitives.Doubles
 import org.apache.commons.math3.stat.descriptive.SummaryStatistics
 import org.jfree.chart.ChartFactory
-import org.jfree.chart.ChartUtilities
+import org.jfree.chart.ChartUtils
 import org.jfree.chart.plot.PlotOrientation
 import org.jfree.data.function.NormalDistributionFunction2D
-import org.jfree.data.general.DatasetUtilities
+import org.jfree.data.general.DatasetUtils
 import org.jfree.data.statistics.HistogramDataset
 import org.jfree.data.xy.XYSeries
 import org.jfree.data.xy.XYSeriesCollection
@@ -48,7 +48,7 @@ trait LocalChartDebugPrinter {
         chart.getXYPlot().getRangeAxis().setRange(0, 10000)
 
         Files.createDirectories(Path.of(DEBUG_PATH))
-        ChartUtilities.saveChartAsPNG(new File("${DEBUG_PATH}distribution_${x}-${y}.png"), chart, 600, 400)
+        ChartUtils.saveChartAsPNG(new File("${DEBUG_PATH}distribution_${x}-${y}.png"), chart, 600, 400)
         true
     }
 
@@ -72,7 +72,7 @@ trait LocalChartDebugPrinter {
                     .each { values[i++] = it }
 
             def n1 = new NormalDistributionFunction2D(stats.getMean(), Math.max(stats.getStandardDeviation(), 0.00001))
-            def s1 = DatasetUtilities.sampleFunction2DToSeries(n1, stats.getMin(), Math.max(stats.getMax(), stats.getMax() + 0.00001), (int) stats.getN() as int, "split " + splitK)
+            def s1 = DatasetUtils.sampleFunction2DToSeries(n1, stats.getMin(), Math.max(stats.getMax(), stats.getMax() + 0.00001), (int) stats.getN() as int, "split " + splitK)
             lineDataset.addSeries(s1)
 
             histogramDataset.addSeries("split ${splitK}", values, 50)
@@ -96,8 +96,8 @@ trait LocalChartDebugPrinter {
                 true)
 
         Files.createDirectories(Path.of(DEBUG_PATH))
-        ChartUtilities.saveChartAsPNG(new File("${DEBUG_PATH}histogram_${attr}.png"), histChart, 600, 400)
-        ChartUtilities.saveChartAsPNG(new File("${DEBUG_PATH}distribution_${attr}.png"), lineChart, 600, 400)
+        ChartUtils.saveChartAsPNG(new File("${DEBUG_PATH}histogram_${attr}.png"), histChart, 600, 400)
+        ChartUtils.saveChartAsPNG(new File("${DEBUG_PATH}distribution_${attr}.png"), lineChart, 600, 400)
 
         true
     }

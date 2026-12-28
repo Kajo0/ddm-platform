@@ -2,8 +2,9 @@
 
 Coordinator app by default works with profile `instance-local-docker` using local docker creation for workers
 
-To run app use build and run command `./gradlew bootJar; java -jar ./build/libs/platform-coordinator-0.0.1-SNAPSHOT.jar`
-or use gradle wrapper to run `./gradlew bootRun`. Second option is preferred due to current classloader issues.
+To run app use build and run command from `platform/`:
+`./gradlew :coordinator:bootJar; java -jar ./coordinator/build/libs/coordinator-0.0.1-SNAPSHOT.jar`
+or use gradle wrapper to run `./gradlew :coordinator:bootRun`. Second option is preferred due to current classloader issues.
 
 Due to issue with `@PreDestroy` method when killing app run using `bootRun` command, it is necessary to clear existing
 instances using before killing app or kill using `kill {pid}` from other shell.
@@ -17,10 +18,7 @@ in [`application.yml`](./src/main/resources/application.yml) `paths.root` proper
 
 ## Build sample artifacts
 
-To build all sample artifacts it is required to set up commands to switch java between `8` and `12`
-in [`../common-func.sh`](../common-func.sh) file.
-
-Then execute shell script to build all artifacts `cd scripts; ./buildAndCopySamples.sh`
+Execute `./scripts/buildAndCopySamples.sh`.
 
 ## Manual instance setup
 
@@ -30,7 +28,7 @@ in [`application.yml`](./src/main/resources/application.yml)
 Run workers, e.g. using sample docker-compose file:
 
 ```bash
-docker-compose -f ./docker/master-2-nodes-sample-docker-compose.yml up -d
+docker compose -f ./docker/master-2-nodes-sample-docker-compose.yml up -d
 ```
 
 Send instance setup to the Coordinator app:
@@ -44,6 +42,8 @@ Send instance setup to the Coordinator app:
             "cpu": 4,
             "memoryInGb": 2,
             "name": "new-master",
+            "internalAddress": "platform-master-0",
+            "internalAgentPort": "7100",
             "port": "10000",
             "type": "master",
             "uiPort": "10030"
@@ -54,6 +54,8 @@ Send instance setup to the Coordinator app:
             "cpu": 4,
             "memoryInGb": 2,
             "name": "new-worker-1",
+            "internalAddress": "platform-worker-1",
+            "internalAgentPort": "7100",
             "port": "10001",
             "type": "worker",
             "uiPort": "10031"
@@ -64,6 +66,8 @@ Send instance setup to the Coordinator app:
             "cpu": 4,
             "memoryInGb": 2,
             "name": "new-worker-2",
+            "internalAddress": "platform-worker-2",
+            "internalAgentPort": "7100",
             "port": "10002",
             "type": "worker",
             "uiPort": "10032"
@@ -71,6 +75,9 @@ Send instance setup to the Coordinator app:
     ]
 }
 ```
+
+`internalAddress` and `internalAgentPort` are how the nodes reach each other. They default to `address` and
+`agentPort`.
 
 e.g. using cURL:
 
@@ -85,6 +92,8 @@ curl -X POST --location "http://localhost:7000/coordinator/command/instance/setu
               "cpu": 4,
               "memoryInGb": 2,
               "name": "new-master",
+              "internalAddress": "platform-master-0",
+              "internalAgentPort": "7100",
               "port": "10000",
               "type": "master",
               "uiPort": "10030"
@@ -95,6 +104,8 @@ curl -X POST --location "http://localhost:7000/coordinator/command/instance/setu
               "cpu": 4,
               "memoryInGb": 2,
               "name": "new-worker-1",
+              "internalAddress": "platform-worker-1",
+              "internalAgentPort": "7100",
               "port": "10001",
               "type": "worker",
               "uiPort": "10031"
@@ -105,6 +116,8 @@ curl -X POST --location "http://localhost:7000/coordinator/command/instance/setu
               "cpu": 4,
               "memoryInGb": 2,
               "name": "new-worker-2",
+              "internalAddress": "platform-worker-2",
+              "internalAgentPort": "7100",
               "port": "10002",
               "type": "worker",
               "uiPort": "10032"

@@ -1,0 +1,5 @@
+rootProject.name = 'platform'
+
+include 'model-interface', 'distance-functions', 'metrics', 'testing:interfaces-impl'
+include 'algorithms:clustering:aoptkm'
+include 'algorithms:clustering:aoptkm:kmeans', 'algorithms:clustering:aoptkm:optics', 'algorithms:clustering:aoptkm:utils'

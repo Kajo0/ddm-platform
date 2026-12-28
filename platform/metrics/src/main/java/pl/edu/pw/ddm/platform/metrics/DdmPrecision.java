@@ -4,7 +4,7 @@ import java.util.stream.DoubleStream;
 
 import pl.edu.pw.ddm.platform.metrics.dto.MetricsSummary;
 import pl.edu.pw.ddm.platform.metrics.util.ConversionUtils;
-import smile.validation.ConfusionMatrix;
+import smile.validation.metric.ConfusionMatrix;
 
 class DdmPrecision implements Metrics {
 
@@ -12,7 +12,7 @@ class DdmPrecision implements Metrics {
     public Double calculate(SortedData sortedData, MetricsSummary summary) {
         int[][] ints = ConversionUtils.mapToInts(sortedData.realLabels(), sortedData.predicationLabels());
 
-        int[][] matrix = ConfusionMatrix.of(ints[0], ints[1]).matrix;
+        int[][] matrix = ConfusionMatrix.of(ints[0], ints[1]).matrix();
 
         double[] precisions = new double[matrix.length];
         for (int i = 0; i < matrix.length; ++i) {

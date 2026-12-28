@@ -2,7 +2,7 @@ package pl.edu.pw.ddm.platform.metrics;
 
 import pl.edu.pw.ddm.platform.metrics.dto.MetricsSummary;
 import pl.edu.pw.ddm.platform.metrics.util.ConversionUtils;
-import smile.validation.AdjustedMutualInformation;
+import smile.validation.metric.AdjustedMutualInformation;
 
 class DdmAdjustedMutualInformation implements Metrics {
 

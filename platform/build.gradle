@@ -1,0 +1,36 @@
+subprojects {
+    group = 'pl.edu.pw.ddm.platform'
+    version = '0.0.1-SNAPSHOT'
+
+    repositories {
+        mavenCentral()
+    }
+
+    pluginManager.withPlugin('java') {
+        java {
+            toolchain {
+                languageVersion = JavaLanguageVersion.of(25)
+            }
+        }
+        tasks.withType(JavaCompile).configureEach {
+            options.encoding = 'UTF-8'
+        }
+    }
+
+    pluginManager.withPlugin('groovy') {
+        dependencies {
+            testImplementation libs.groovy
+            testImplementation libs.groovy.nio
+            testImplementation libs.spock.core
+            testRuntimeOnly platform(libs.junit.bom)
+            testRuntimeOnly libs.junit.launcher
+            testRuntimeOnly libs.byte.buddy
+        }
+        tasks.withType(Test).configureEach {
+            useJUnitPlatform()
+            testLogging {
+                showStandardStreams = true
+            }
+        }
+    }
+}

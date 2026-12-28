@@ -98,6 +98,31 @@ class KmeansWekaSpec extends Specification {
         resultCollector.results['6'] == resultCollector.results['7']
     }
 
+    def "seed decides the initial centroids"() {
+        given:
+        def random = new Random(1)
+        def data = (0..<200).collect { sample(it, 'A', [random.nextDouble(), random.nextDouble()]) }
+
+        when:
+        def results = [1, 1, 2, 3, 4].collect { centroids(data, it) }
+
+        then:
+        results[0] == results[1]
+        results.toSet().size() > 1
+    }
+
+    private List centroids(List data, double seed) {
+        def params = Stub(ParamProvider) {
+            provide('preCalcCentroids') >> true
+            provide('init_kmeans_method', _) >> 'Random'
+            provideNumeric('groups') >> 5
+            provideNumeric('iterations') >> 1
+            provideNumeric('seed', _) >> seed
+        }
+        def clusterer = new KmeansWeka().updateLocal(null, null, new DataProviderImpl(data: data), params) as Clusterer
+        clusterer.centroids.collect { it.toDoubleArray() as List }
+    }
+
     def sample(def id, def label, def attrs) {
         Stub(SampleData) {
             getId() >> id

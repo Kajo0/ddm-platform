@@ -88,6 +88,7 @@ public class Clusterer implements Clustering,
         SimpleKMeans kmeans = new SimpleKMeans();
         kmeans.setNumClusters(groups);
         kmeans.setMaxIterations(iterations);
+        kmeans.setSeed(seed);
         kmeans.setPreserveInstancesOrder(true);
 
         if (method != null) {

@@ -96,6 +96,33 @@ class AppRunnerSpec extends AgentSpec {
         status(id).message == 'Stop on demand.'
     }
 
+    def "stop with an unreadable status file still ends workers and reports STOPPED"() {
+        given:
+        def id = run([fail: 'sleep'])
+        eventually.eventually { assert status(id)?.stage == 'PROCESSING_LOCAL' }
+        ROOT.resolve("execution/$id/status.json").text = ''
+
+        when:
+        appRunner.stopProgram(id, id)
+
+        then:
+        eventually.eventually { assert processes('WorkerMain').empty }
+        status(id).stage == 'STOPPED'
+    }
+
+    def "driver heap uses the master memory and worker heap the worker memory"() {
+        when:
+        def id = run([fail: 'sleep'], 2)
+        eventually.eventually { assert status(id)?.stage == 'PROCESSING_LOCAL' }
+
+        then:
+        heap('CentralRunner') == ['-Xmx2g']
+        heap('WorkerMain') == ['-Xmx1g']
+
+        cleanup:
+        appRunner.stopProgram(id, id)
+    }
+
     def "driver killed externally leaves status ERROR"() {
         given:
         def id = run([fail: 'sleep'])
@@ -112,7 +139,11 @@ class AppRunnerSpec extends AgentSpec {
         status(id).message.contains('Driver process exited')
     }
 
-    private String run(Map<String, String> params) {
+    private static List<String> heap(String mainClass) {
+        processes(mainClass).collectMany { it.info().arguments().get().findAll { a -> a.startsWith('-Xmx') } }
+    }
+
+    private String run(Map<String, String> params, Integer driverMemoryInGb = null) {
         appRunner.run(AppRunner.AppRunnerParamsDto.builder()
                 .instanceId('instance')
                 .algorithmId('fixture')
@@ -121,6 +152,7 @@ class AppRunnerSpec extends AgentSpec {
                 .executionParams(params)
                 .cpuCount(1)
                 .memoryInGb(1)
+                .driverMemoryInGb(driverMemoryInGb)
                 .build())
     }
 

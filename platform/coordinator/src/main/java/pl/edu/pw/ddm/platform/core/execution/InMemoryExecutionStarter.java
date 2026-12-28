@@ -42,6 +42,9 @@ class InMemoryExecutionStarter implements ExecutionStarter {
         body.add("executionParams", jsonParams);
         body.add("cpuCores", String.valueOf(cpuCores));
         body.add("memoryInGb", String.valueOf(memoryInGb));
+        if (masterAddr.getMemory() != null) {
+            body.add("driverMemoryInGb", String.valueOf(masterAddr.getMemory()));
+        }
         if (distanceFunctionId != null) {
             body.add("distanceFunctionId", distanceFunctionId);
         }

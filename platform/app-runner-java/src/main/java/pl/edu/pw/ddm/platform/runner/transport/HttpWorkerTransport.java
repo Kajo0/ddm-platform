@@ -29,7 +29,6 @@ public final class HttpWorkerTransport implements WorkerTransport {
     private static final Duration TRANSFER_TIMEOUT = Duration.ofMinutes(10);
     private static final Duration PING_TIMEOUT = Duration.ofSeconds(10);
     private static final long PING_SECONDS = 5;
-    private static final long POLL_MILLIS = 200;
 
     private final List<URI> agents;
     private final String executionId;
@@ -88,9 +87,6 @@ public final class HttpWorkerTransport implements WorkerTransport {
                         --pending;
                     }
                 }
-            }
-            if (pending > 0) {
-                pause();
             }
         }
         return List.of(results);
@@ -199,15 +195,6 @@ public final class HttpWorkerTransport implements WorkerTransport {
             return bytes.toByteArray();
         } catch (IOException e) {
             throw new StageFailedException(node, "cannot serialize task: " + e);
-        }
-    }
-
-    private static void pause() {
-        try {
-            Thread.sleep(POLL_MILLIS);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException("interrupted", e);
         }
     }
 

@@ -17,6 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
+import org.springframework.util.FileSystemUtils;
 import org.springframework.web.multipart.MultipartFile;
 import pl.edu.pw.ddm.platform.agent.util.ProfileConstants;
 
@@ -39,7 +40,7 @@ class WorkerProcessManager {
 
     private Worker worker;
 
-    record Worker(String executionId, Process process, int port) {
+    record Worker(String executionId, Process process, int port, Path jars) {
     }
 
     synchronized void start(String executionId, List<MultipartFile> jars, int cpu, int memoryInGb) throws IOException {
@@ -63,7 +64,8 @@ class WorkerProcessManager {
                 executionId)
                 .redirectErrorStream(true)
                 .start();
-        worker = new Worker(executionId, process, awaitPort(process, directory.resolve(workerLogFilename)));
+        worker = new Worker(executionId, process, awaitPort(process, directory.resolve(workerLogFilename)),
+                jarsDirectory);
         log.info("Worker for execution '{}' listens on port {}.", executionId, worker.port());
     }
 
@@ -86,13 +88,22 @@ class WorkerProcessManager {
         process.destroy();
         try {
             if (!process.waitFor(5, TimeUnit.SECONDS)) {
-                process.destroyForcibly();
+                process.destroyForcibly().waitFor();
             }
         } catch (InterruptedException e) {
             process.destroyForcibly();
             Thread.currentThread().interrupt();
         }
+        deleteJars(worker.jars());
         worker = null;
+    }
+
+    private static void deleteJars(Path directory) {
+        try {
+            FileSystemUtils.deleteRecursively(directory);
+        } catch (IOException e) {
+            log.warn("Could not delete '{}': {}", directory, e.getMessage());
+        }
     }
 
     private int awaitPort(Process process, Path logFile) throws IOException {

@@ -11,10 +11,10 @@ import pl.edu.pw.ddm.platform.interfaces.data.DistanceFunction;
 import pl.edu.pw.ddm.platform.runner.utils.AlgorithmProcessorInitializer;
 
 @Data
-@Builder
+@Builder(toBuilder = true)
 @NoArgsConstructor
 @AllArgsConstructor
-class InitParamsDto implements Serializable {
+public class InitParamsDto implements Serializable {
 
     private String datasetsPath;
     private String executionPath;

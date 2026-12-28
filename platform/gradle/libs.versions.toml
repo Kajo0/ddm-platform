@@ -22,6 +22,7 @@ lombok-mapstruct = "0.2.0"
 docker-java = "3.7.1"
 commons-csv = "1.14.1"
 reflections = "0.10.2"
+jackson = "3.3.0"
 
 [libraries]
 groovy = { module = "org.apache.groovy:groovy", version.ref = "groovy" }
@@ -59,6 +60,7 @@ docker-core = { module = "com.github.docker-java:docker-java-core", version.ref 
 docker-transport = { module = "com.github.docker-java:docker-java-transport-zerodep", version.ref = "docker-java" }
 commons-csv = { module = "org.apache.commons:commons-csv", version.ref = "commons-csv" }
 reflections = { module = "org.reflections:reflections", version.ref = "reflections" }
+jackson-databind = { module = "tools.jackson.core:jackson-databind", version.ref = "jackson" }
 
 [plugins]
 shadow = { id = "com.gradleup.shadow", version = "9.6.1" }

@@ -36,3 +36,13 @@ tasks.named('test') {
         ["-Dworker.classpath=${workerClasspath.asPath}", "-Dfixture.jar=${fixture.get().asFile}"]*.toString()
     } as CommandLineArgumentProvider)
 }
+
+configurations {
+    fixtureElements
+    fatJar
+}
+
+artifacts {
+    fixtureElements fixtureJar
+    fatJar tasks.named('shadowJar')
+}

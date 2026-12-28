@@ -1,44 +1,64 @@
 plugins {
-    id 'org.springframework.boot' version '2.2.2.RELEASE'
-    id 'io.spring.dependency-management' version '1.0.8.RELEASE'
     id 'java'
+    id 'groovy'
+    alias(libs.plugins.spring.boot)
 }
 
-group 'pl.edu.pw.ddm.platform'
-version '0.0.1-SNAPSHOT'
-
-sourceCompatibility = JavaVersion.VERSION_1_8
-
-repositories {
-    mavenLocal()
-    mavenCentral()
+configurations {
+    runnerJar
+    fixtures
 }
 
 dependencies {
-    implementation 'org.springframework.boot:spring-boot-starter-actuator'
-    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
+    annotationProcessor platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
 
-    compileOnly 'org.projectlombok:lombok'
-    annotationProcessor 'org.projectlombok:lombok'
-    compileOnly 'org.mapstruct:mapstruct:1.3.1.Final'
-    annotationProcessor 'org.mapstruct:mapstruct-processor:1.3.1.Final'
-    annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
+    implementation libs.spring.boot.actuator
+    implementation libs.spring.boot.webmvc
+    implementation libs.spring.boot.restclient
+    compileOnly libs.lombok
+    implementation libs.mapstruct
+    annotationProcessor libs.mapstruct.processor
+    annotationProcessor libs.lombok
+    annotationProcessor libs.lombok.mapstruct
+    annotationProcessor libs.spring.boot.configuration
+    implementation libs.springdoc
+    implementation libs.guava
+    implementation libs.commons.lang3
+    implementation project(':model-interface')
+    implementation project(':distance-functions')
+    implementation project(':app-runner-java')
 
-    implementation 'pl.edu.pw.ddm.platform:model-interface:0.0.1-SNAPSHOT'
-    implementation 'pl.edu.pw.ddm.platform:distance-functions:0.0.1-SNAPSHOT'
+    runnerJar project(path: ':app-runner-java', configuration: 'fatJar')
+    fixtures project(path: ':app-runner-java', configuration: 'fixtureElements')
 
-    implementation 'io.springfox:springfox-swagger2:2.9.2'
-    implementation 'io.springfox:springfox-swagger-ui:2.9.2'
-    implementation('org.apache.spark:spark-core_2.11:2.4.5') {
-        exclude group: 'org.slf4j', module: 'slf4j-log4j12'
-    }
+    testImplementation libs.spring.boot.test
+    testImplementation libs.spock.spring
+    testImplementation files(configurations.fixtures)
+}
 
-    testImplementation('org.springframework.boot:spring-boot-starter-test') {
-        exclude group: 'org.junit.vintage', module: 'junit-vintage-engine'
+def jarProperties = {
+    def runner = configurations.runnerJar
+    def fixture = configurations.fixtures
+    inputs.files(runner, fixture)
+    jvmArgumentProviders.add({
+        ["-Drunner.jar=${runner.singleFile}", "-Dfixture.jar=${fixture.singleFile}"]*.toString()
+    } as CommandLineArgumentProvider)
+}
+
+tasks.named('test', Test) {
+    configure jarProperties
+    useJUnitPlatform {
+        excludeTags 'large'
     }
 }
 
-test {
-    useJUnitPlatform()
+tasks.register('largeTest', Test) {
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    maxHeapSize = '256m'
+    configure jarProperties
+    useJUnitPlatform {
+        includeTags 'large'
+    }
 }
-

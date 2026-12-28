@@ -3,8 +3,8 @@ package pl.edu.pw.ddm.platform.agent.api;
 import java.io.IOException;
 import java.util.Map;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import pl.edu.pw.ddm.platform.runner.utils.Json;
 import com.google.common.base.Strings;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -100,7 +100,7 @@ class ExecutionController {
 
     @SneakyThrows
     private Map<String, String> mapFromJsonString(String executionParamsJson) {
-        return new ObjectMapper().readValue(executionParamsJson, new TypeReference<Map<String, String>>() {
+        return Json.MAPPER.readValue(executionParamsJson, new TypeReference<Map<String, String>>() {
         });
     }
 

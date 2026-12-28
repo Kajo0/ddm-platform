@@ -15,11 +15,20 @@ public class CountLocal implements LocalProcessor<Count> {
                 case "throw" -> throw new IllegalStateException("fixture failure");
                 case "oom" -> throw new OutOfMemoryError("fixture out of memory");
                 case "exit" -> Runtime.getRuntime().halt(137);
+                case "sleep" -> sleep();
                 default -> {
                 }
             }
         }
         return new Count(size);
+    }
+
+    private static void sleep() {
+        try {
+            Thread.sleep(60_000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 
 }

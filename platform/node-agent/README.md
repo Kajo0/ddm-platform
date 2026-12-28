@@ -5,7 +5,7 @@ This project is related to the agent application which communicates with the Coo
 In terms of the execution, current
 implementation ([AppRunner.java](./src/main/java/pl/edu/pw/ddm/platform/agent/runner/AppRunner.java))
 uses `CentralRunner` from the [`../app-runner-java/`](../app-runner-java/) for execution as defined
-in [application.yml](./src/main/resources/application.yml) and Spark to distribute code and handle communication.
+in [application.yml](./src/main/resources/application.yml). The master agent starts the driver, and every worker agent runs a worker process for one execution.
 
 ## Responsibilities
 

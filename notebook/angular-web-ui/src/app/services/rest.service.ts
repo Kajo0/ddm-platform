@@ -1,18 +1,37 @@
 import {HttpClient} from '@angular/common/http';
-import {Injectable} from '@angular/core';
+import {inject, Injectable} from '@angular/core';
 import {Observable} from 'rxjs';
+import {CONFIG} from '../config';
 import {AlgorithmConfig} from '../model/algorithm-info';
 import {DataConfig, DistanceFunctionConfig, PartitionStrategyConfig} from '../model/data-info';
-import {Execution, ExecutionInfo} from '../model/execution-info';
+import {Execution, ExecutionInfo, ExecutionStats, Metrics} from '../model/execution-info';
 import {InstanceConfig} from '../model/instance-info';
+
+export interface DataUpload {
+  separator: string;
+  labelIndex: number;
+  idIndex?: number | null;
+  deductType: boolean;
+  vectorizeStrings: boolean;
+  extractTrainPercentage?: number | null;
+  expandAmount?: number | null;
+  seed?: number | null;
+}
+
+export interface Partitioning {
+  strategy: string;
+  strategyParams?: string | null;
+  distanceFunction?: string | null;
+  seed?: number | null;
+}
+
+export type DataRole = 'train' | 'test';
 
 @Injectable({providedIn: 'root'})
 export class RestService {
 
-  private baseUrl = 'http://localhost:7000/coordinator/command';
-
-  constructor(private http: HttpClient) {
-  }
+  private readonly http = inject(HttpClient);
+  private readonly baseUrl = `${inject(CONFIG).coordinatorUrl}/coordinator/command`;
 
   instanceLoadInfo(): Observable<InstanceConfig> {
     return this.http.get<InstanceConfig>(`${this.baseUrl}/instance/info`);
@@ -50,10 +69,10 @@ export class RestService {
     return this.http.get<AlgorithmConfig>(`${this.baseUrl}/algorithm/info`);
   }
 
-  algorithmUpload(file: File): Observable<any> {
+  algorithmUpload(file: File): Observable<string> {
     const formData = new FormData();
     formData.append('file', file, file.name);
-    return this.http.post(`${this.baseUrl}/algorithm/load`, formData);
+    return this.http.post(`${this.baseUrl}/algorithm/load`, formData, {responseType: 'text'});
   }
 
   algorithmBroadcast(instanceId: string, algorithmId: string): Observable<string> {
@@ -64,32 +83,21 @@ export class RestService {
     return this.http.get<DataConfig>(`${this.baseUrl}/data/info`);
   }
 
-  dataUpload(file: File, separator: string, labelIndex: number, idIndex?: number | null, vectorizeStrings?: boolean, deductType?: boolean, extractTrainPercentage?: number, expandAmount?: number, seed?: number): Observable<any> {
-    const formData = new FormData();
-    formData.append('dataFile', file, file.name);
-    formData.append('separator', separator);
-    formData.append('labelIndex', String(labelIndex));
+  dataUpload(file: File, options: DataUpload): Observable<string> {
+    const body = this.form(options);
+    body.append('dataFile', file, file.name);
+    return this.http.post(`${this.baseUrl}/data/load/file`, body, {responseType: 'text'});
+  }
 
-    if (idIndex != null) {
-      formData.append('idIndex', String(idIndex));
-    }
-    if (vectorizeStrings) {
-      formData.append('vectorizeStrings', String(vectorizeStrings));
-    }
-    if (deductType) {
-      formData.append('deductType', String(deductType));
-    }
-    if (extractTrainPercentage) {
-      formData.append('extractTrainPercentage', String(extractTrainPercentage));
-    }
-    if (expandAmount) {
-      formData.append('expandAmount', String(expandAmount));
-    }
-    if (seed) {
-      formData.append('seed', String(seed));
-    }
+  dataLoadUri(dataUri: string, options: DataUpload): Observable<string> {
+    return this.http.put(`${this.baseUrl}/data/load/uri`, null, {
+      params: {dataUri, ...this.present(options)},
+      responseType: 'text'
+    });
+  }
 
-    return this.http.post(`${this.baseUrl}/data/load/file`, formData, {responseType: 'text'});
+  dataPartition(dataId: string, options: Partitioning & { partitions: number }): Observable<string[]> {
+    return this.http.post<string[]>(`${this.baseUrl}/data/partitioning/${dataId}`, this.form(options));
   }
 
   dataDistanceFunctionsLoadInfo(): Observable<DistanceFunctionConfig> {
@@ -100,38 +108,24 @@ export class RestService {
     return this.http.get(`${this.baseUrl}/data/distance-function/broadcast/${instanceId}/${distanceFunctionId}`, {responseType: 'text'});
   }
 
-  dataDistanceFunctionUpload(file: File): Observable<any> {
+  dataDistanceFunctionUpload(file: File): Observable<string> {
     const formData = new FormData();
     formData.append('distanceFunctionFile', file, file.name);
-    return this.http.post(`${this.baseUrl}/data/distance-function/load/file`, formData);
+    return this.http.post(`${this.baseUrl}/data/distance-function/load/file`, formData, {responseType: 'text'});
   }
 
   dataPartitioningStrategiesLoadInfo(): Observable<PartitionStrategyConfig> {
     return this.http.get<PartitionStrategyConfig>(`${this.baseUrl}/data/info/partitioning-strategies`);
   }
 
-  dataScatter(instanceId: string, dataId: string, strategy: string, typeCode: string, distanceFunction?: string, strategyParams?: string, seed?: number): Observable<string> {
-    const formData = new FormData();
-    formData.append('strategy', strategy);
-    formData.append('typeCode', typeCode);
-
-    if (distanceFunction) {
-      formData.append('distanceFunction', distanceFunction);
-    }
-    if (strategyParams) {
-      formData.append('strategyParams', strategyParams);
-    }
-    if (seed) {
-      formData.append('seed', String(seed));
-    }
-
-    return this.http.post(`${this.baseUrl}/data/scatter/${instanceId}/${dataId}`, formData, {responseType: 'text'});
+  dataScatter(instanceId: string, dataId: string, options: Partitioning & { typeCode: DataRole }): Observable<string> {
+    return this.http.post(`${this.baseUrl}/data/scatter/${instanceId}/${dataId}`, this.form(options), {responseType: 'text'});
   }
 
-  dataPartitionStrategyUpload(file: File): Observable<any> {
+  dataPartitionStrategyUpload(file: File): Observable<string> {
     const formData = new FormData();
     formData.append('partitioningStrategyFile', file, file.name);
-    return this.http.post(`${this.baseUrl}/data/partitioning-strategy/load/file`, formData);
+    return this.http.post(`${this.baseUrl}/data/partitioning-strategy/load/file`, formData, {responseType: 'text'});
   }
 
   executionLoadInfo(): Observable<ExecutionInfo> {
@@ -168,15 +162,28 @@ export class RestService {
     return this.http.get(`${this.baseUrl}/execution/stop/${executionId}`, {responseType: 'text'});
   }
 
-  resultsValidate(executionId: string, metrics: string[]): Observable<Map<string, number>> {
-    const formData = new FormData();
-    formData.append('metrics', metrics.join(','));
-
-    return this.http.post<Map<string, number>>(`${this.baseUrl}/results/validate/${executionId}`, formData);
+  resultsValidate(executionId: string, metrics: string[]): Observable<Metrics> {
+    return this.http.post<Metrics>(`${this.baseUrl}/results/validate/${executionId}`, this.form({metrics: metrics.join(',')}));
   }
 
-  resultsStats(executionId: string): Observable<string> {
-    return this.http.get(`${this.baseUrl}/results/stats/${executionId}`, {responseType: 'text'}); // FIXME dto return
+  resultsSaved(executionId: string): Observable<Metrics> {
+    return this.http.get<Metrics>(`${this.baseUrl}/results/metrics/${executionId}`);
+  }
+
+  resultsStats(executionId: string): Observable<ExecutionStats> {
+    return this.http.get<ExecutionStats>(`${this.baseUrl}/results/stats/${executionId}`);
+  }
+
+  private form(values: object): FormData {
+    const body = new FormData();
+    Object.entries(this.present(values)).forEach(([name, value]) => body.append(name, value));
+    return body;
+  }
+
+  private present(values: object): Record<string, string> {
+    return Object.fromEntries(Object.entries(values)
+      .filter(([, value]) => value !== null && value !== undefined && value !== '')
+      .map(([name, value]) => [name, String(value)]));
   }
 
 }

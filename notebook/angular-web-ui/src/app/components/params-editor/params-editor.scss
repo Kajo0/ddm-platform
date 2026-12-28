@@ -1,0 +1,54 @@
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rows {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) minmax(1.5rem, auto);
+  align-items: center;
+  gap: .25rem .5rem;
+
+  p {
+    grid-column: 1 / -1;
+  }
+}
+
+input, textarea {
+  width: 100%;
+  padding: .3rem .5rem;
+  border: 1px solid var(--mat-sys-outline);
+  border-radius: 4px;
+  color: inherit;
+  background: none;
+  font: inherit;
+}
+
+textarea {
+  resize: vertical;
+}
+
+[role=alert] {
+  color: var(--failed);
+}
+
+span {
+  display: flex;
+  justify-content: flex-end;
+  gap: .5rem;
+}
+
+span button {
+  min-width: 1.5rem;
+  padding: .15rem 0;
+  border: 0;
+  color: var(--action);
+  background: none;
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

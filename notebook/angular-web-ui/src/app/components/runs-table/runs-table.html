@@ -1,0 +1,35 @@
+<h2>Runs</h2>
+@if (rows().length) {
+  <div class="scroll" tabindex="0" role="region" aria-label="Runs">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Algorithm</th>
+          <th scope="col">Status</th>
+          <th scope="col">Data</th>
+          <th scope="col">Partitioning</th>
+          <th scope="col" class="number">Quality</th>
+          <th scope="col" class="number">Time</th>
+          <th scope="col" class="number">Models sent</th>
+          <th scope="col" class="number">Started</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.run.id) {
+          <tr [class.selected]="row.run.id === store.selectedRunId()" (click)="store.selectRun(row.run.id)">
+            <td><button type="button" [attr.aria-pressed]="row.run.id === store.selectedRunId()">{{ row.algorithm }}</button></td>
+            <td [class]="row.status.style">{{ row.status.text }}</td>
+            <td>{{ row.data }}</td>
+            <td>{{ row.strategy }}</td>
+            <td class="number">@if (row.quality; as main) { <span class="soft">{{ main.name }}</span> {{ main.value.toFixed(3) }} }</td>
+            <td class="number">{{ row.time }}</td>
+            <td class="number">{{ row.bytes }}</td>
+            <td class="number" [title]="row.run.started | date: 'd MMM y, HH:mm:ss'">{{ row.run.started | date: 'HH:mm:ss' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else {
+  <p class="soft">No runs yet. Follow the four steps, then start a run. Its quality, time and model size will be listed here.</p>
+}

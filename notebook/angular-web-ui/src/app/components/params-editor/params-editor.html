@@ -1,0 +1,33 @@
+<div class="head">
+  <h3>Parameters</h3>
+  <button matButton type="button" [disabled]="!!error()" (click)="toggleText()">
+    {{ text() === null ? 'Edit as JSON' : 'Edit as list' }}
+  </button>
+</div>
+
+@if (text() !== null) {
+  <textarea aria-label="Parameters as JSON" rows="10" spellcheck="false"
+            [attr.aria-invalid]="!!error()"
+            [ngModel]="text()" (ngModelChange)="editText($event)"></textarea>
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+} @else {
+  <div class="rows">
+    @for (param of params(); track $index) {
+      <input [attr.aria-label]="'Name of parameter ' + ($index + 1)" placeholder="Name" spellcheck="false"
+             [ngModel]="param.name" (ngModelChange)="change($index, {name: $event})">
+      <input [attr.aria-label]="'Value of ' + (param.name || 'parameter ' + ($index + 1))" placeholder="Value" spellcheck="false"
+             [ngModel]="param.value" (ngModelChange)="change($index, {value: $event})">
+      <span>
+        @if (param.name === 'seed') {
+          <button type="button" (click)="newSeed($index)">New</button>
+        }
+        <button type="button" [attr.aria-label]="'Remove ' + (param.name || 'parameter')" title="Remove" (click)="remove($index)">×</button>
+      </span>
+    } @empty {
+      <p class="soft">This algorithm needs no parameters.</p>
+    }
+  </div>
+  <div><button matButton type="button" (click)="add()">Add parameter</button></div>
+}

@@ -1,0 +1,38 @@
+.spread {
+  gap: .5rem;
+  padding-top: .75rem;
+  border-top: 1px solid var(--line);
+}
+
+form, .options {
+  padding-top: .75rem;
+}
+
+.choice {
+  display: flex;
+  gap: 1.25rem;
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+  }
+
+  input {
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    accent-color: var(--action);
+  }
+}
+
+.files {
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+.extension {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}

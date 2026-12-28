@@ -1,0 +1,22 @@
+<app-step-panel [number]="3" heading="Algorithm" [summary]="summary()" [complete]="sent().length > 0"
+                [available]="store.ready()">
+  @if (store.algorithms().length) {
+    <ul>
+      @for (algorithm of store.algorithms(); track algorithm.id) {
+        <li>
+          <span>{{ algorithm.algorithmName }} <span class="soft">{{ algorithm.algorithmType }}</span></span>
+          @if (onInstance(algorithm.id)) {
+            <span class="soft">On the instance</span>
+          } @else {
+            <button matButton [disabled]="!store.ready() || !!action.busy()" (click)="send(algorithm.id)">Send to instance</button>
+          }
+        </li>
+      }
+    </ul>
+  }
+  <form class="stack" (ngSubmit)="upload()">
+    <app-file-field label="Choose algorithm jar" accept=".jar" [(file)]="file"/>
+    <div><button matButton="outlined" [disabled]="!file() || !!action.busy()">Upload algorithm</button></div>
+  </form>
+  <app-action-note [action]="action"/>
+</app-step-panel>

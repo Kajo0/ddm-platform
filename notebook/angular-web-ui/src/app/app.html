@@ -1,0 +1,35 @@
+<header>
+  <h1>DDM-PS-Eval</h1>
+  <p class="soft">
+    Coordinator {{ address }}
+    @switch (store.connected()) {
+      @case (true) { <span class="status-ready">connected</span> }
+      @case (false) { <span class="status-failed">not responding</span> }
+      @default { <span>connecting</span> }
+    }
+  </p>
+  <button matButton (click)="store.load()">Reload</button>
+</header>
+
+@if (store.connected() === false) {
+  <p class="offline" role="alert">
+    No response from the coordinator. Start it with <code>./gradlew :coordinator:bootRun</code> in the platform directory,
+    then choose Reload. A different address can be set in <code>config.json</code>.
+  </p>
+}
+
+<div class="workspace">
+  <section class="steps" aria-label="Experiment setup">
+    <app-instance-step/>
+    <app-data-step/>
+    <app-algorithm-step/>
+    <app-run-step/>
+  </section>
+
+  <main>
+    <app-runs-table/>
+    @if (store.run(); as run) {
+      <app-run-details [run]="run"/>
+    }
+  </main>
+</div>

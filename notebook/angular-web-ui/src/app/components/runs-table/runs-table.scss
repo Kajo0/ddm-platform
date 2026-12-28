@@ -1,0 +1,47 @@
+h2 {
+  margin-bottom: .5rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.scroll {
+  max-height: 45vh;
+  overflow: auto;
+}
+
+table {
+  width: 100%;
+}
+
+th, td {
+  padding-inline: .5rem;
+  white-space: nowrap;
+}
+
+thead th {
+  position: sticky;
+  top: 0;
+  background: var(--page);
+}
+
+tbody tr {
+  cursor: pointer;
+
+  &:hover {
+    background: color-mix(in srgb, var(--selected) 50%, transparent);
+  }
+
+  &.selected {
+    background: var(--selected);
+  }
+}
+
+button {
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}

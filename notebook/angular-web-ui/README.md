@@ -1,23 +1,32 @@
-# Angular-web-ui
+# Notebook web UI
 
-The project is a simple, not yet well UI prepared app handling DDM-Eval-PS Platform Coordinator API
+Web UI for the DDM-PS-Eval coordinator. It follows one experiment: create an instance, partition and scatter data, send an
+algorithm, run it. All runs are listed with their quality, time and size of the models sent.
 
-## Build
+## Run
 
-Running app requires `npm` (version at least `18.13`) to build and start using commands:
+Needs Node 26 (see `.nvmrc`; Angular 22 also accepts 22.22.3 or newer and 24.15 or newer).
 
 ```
-npm install --legacy-peer-deps
+nvm use
+npm install
 npm start
 ```
 
-By default app works on port 4200 (http://localhost:4200) and communicates with Platform Coordinator started on http://localhost:7000 which can be changed in property field of the class `RestService::baseUrl`
+The app opens on http://localhost:4200 and expects the coordinator on http://localhost:7000. Set another address in
+`public/config.json`.
 
-# TODO
+```
+npm test          # unit tests (Vitest)
+npm run build     # production build in dist/
+```
 
-- Configuration properties for e.g. Coordinator app address
-- Prettier UI with custom components in forms
-- Better error handling instead of snack bars
-- Handle missing API endpoints:
-  - `/coordinator/command/data/load/uri`
-  - `/coordinator/command/data/partitioning`
+## Good to know
+
+- The label spread shows how many samples of each label every node got. With more than 8 labels it is shown as a table. It is
+  not calculated for more than 100 labels.
+- A run keeps the partitioning it used, so scattering the data again does not change earlier runs.
+- Metrics are calculated when a run finishes while the UI is open, or when the run is selected.
+- Executions are listed until the coordinator is restarted.
+- Starting parameters of the bundled algorithms are in `src/app/logic/algorithm-params.ts`, the built-in strategies in
+  `src/app/logic/strategies.ts`.

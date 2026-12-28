@@ -1,0 +1,70 @@
+:host {
+  display: block;
+  margin-top: 1.75rem;
+  --chart-surface: var(--page);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .25rem 1rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.message {
+  margin-top: .5rem;
+  max-width: 80ch;
+  overflow-wrap: anywhere;
+
+  &.failed {
+    padding-left: .75rem;
+    border-left: 3px solid var(--failed);
+  }
+}
+
+.tab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1rem 0;
+}
+
+.summary {
+  grid-template-columns: minmax(0, 20rem) minmax(0, 34rem);
+  gap: 1rem 3rem;
+}
+
+section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: .5rem;
+}
+
+.summary table {
+  width: 100%;
+}
+
+td {
+  overflow-wrap: anywhere;
+}
+
+pre {
+  max-height: 24rem;
+  margin: 0;
+  padding: .75rem;
+  overflow: auto;
+  border: 1px solid var(--line);
+  font-size: .875rem;
+}
+
+@media (max-width: 1250px) {
+  .summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

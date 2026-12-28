@@ -1,7 +1,8 @@
 package pl.edu.pw.ddm.platform.core.algorithm;
 
-import javax.annotation.PostConstruct;
-import javax.annotation.PreDestroy;
+import pl.edu.pw.ddm.platform.core.util.Json;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -11,7 +12,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -51,7 +51,7 @@ class LocalAlgorithmLoader implements AlgorithmLoader {
                     id,
                     name,
                     typePackage.getPackageName(),
-                    new ObjectMapper().writeValueAsString(pipeline),
+                    Json.FILE.writeValueAsString(pipeline),
                     typePackage.getAlgorithmType(),
                     typePackage.getAlgorithmName(),
                     (long) jar.length,

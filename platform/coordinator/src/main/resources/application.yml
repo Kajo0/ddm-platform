@@ -32,3 +32,6 @@ communiaction:
     master-port: 7077
     master-ui-port: 8080
     worker-ui-port: 8081
+
+springdoc:
+  paths-to-match: /coordinator/**

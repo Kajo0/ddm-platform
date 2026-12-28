@@ -4,8 +4,8 @@ import java.util.UUID;
 
 import lombok.NonNull;
 import lombok.experimental.UtilityClass;
-import org.apache.commons.lang.RandomStringUtils;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.RandomStringUtils;
+import org.apache.commons.lang3.StringUtils;
 
 @UtilityClass
 public class IdGenerator {

@@ -1,7 +1,7 @@
 package pl.edu.pw.ddm.platform.core.data;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import pl.edu.pw.ddm.platform.core.util.Json;
+import tools.jackson.core.JacksonException;
 import lombok.AllArgsConstructor;
 import lombok.NonNull;
 import lombok.Value;
@@ -22,8 +22,8 @@ public class PartitioningStrategyFacade {
     // TODO remove debug
     public String info() {
         try {
-            return new ObjectMapper().writeValueAsString(partitionerStrategyLoader.allStrategiesInfo());
-        } catch (JsonProcessingException e) {
+            return Json.FILE.writeValueAsString(partitionerStrategyLoader.allStrategiesInfo());
+        } catch (JacksonException e) {
             return partitionerStrategyLoader.allStrategiesInfo()
                     .toString();
         }

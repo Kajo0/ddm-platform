@@ -1,12 +1,12 @@
 package pl.edu.pw.ddm.platform.core.instance;
 
+import pl.edu.pw.ddm.platform.core.util.Json;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
 import com.google.common.base.Preconditions;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -164,8 +164,8 @@ public class InstanceFacade {
                 .getDataScatter()
                 .get(request.dataId);
         try {
-            return new ObjectMapper().writeValueAsString(info);
-        } catch (JsonProcessingException e) {
+            return Json.FILE.writeValueAsString(info);
+        } catch (JacksonException e) {
             return String.valueOf(info);
         }
     }
@@ -173,8 +173,8 @@ public class InstanceFacade {
     // TODO remove debug
     public String info() {
         try {
-            return new ObjectMapper().writeValueAsString(instanceConfig.getInstanceMap());
-        } catch (JsonProcessingException e) {
+            return Json.FILE.writeValueAsString(instanceConfig.getInstanceMap());
+        } catch (JacksonException e) {
             return instanceConfig.getInstanceMap()
                     .toString();
         }

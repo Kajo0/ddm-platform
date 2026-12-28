@@ -18,8 +18,8 @@ import pl.edu.pw.ddm.platform.strategies.conceptshift.ConceptShiftPartitionerStr
 import pl.edu.pw.ddm.platform.strategies.covariateshift.CovariateShiftPartitionerStrategy;
 import pl.edu.pw.ddm.platform.strategies.mostof.MostOfOnePlusSomePartitionerStrategy;
 
-import javax.annotation.PostConstruct;
-import javax.annotation.PreDestroy;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;

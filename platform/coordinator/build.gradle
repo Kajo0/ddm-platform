@@ -1,73 +1,47 @@
 plugins {
-    id 'org.springframework.boot' version '2.2.2.RELEASE'
-    id 'io.spring.dependency-management' version '1.0.8.RELEASE'
     id 'java'
     id 'groovy'
-    id 'maven-publish'
+    alias(libs.plugins.spring.boot)
 }
-
-group = 'pl.edu.pw.ddm.platform'
-version = '0.0.1-SNAPSHOT'
-
-sourceCompatibility = JavaVersion.VERSION_12
 
 configurations {
     developmentOnly
     runtimeClasspath {
         extendsFrom developmentOnly
     }
-    compileOnly {
-        extendsFrom annotationProcessor
-    }
-
-    publishing {
-        publications {
-            mavenJava(MavenPublication) {
-                from components.java
-            }
-        }
-    }
-}
-
-allprojects {
-    repositories {
-        mavenLocal()
-        mavenCentral()
-    }
 }
 
 dependencies {
-    implementation 'org.springframework.boot:spring-boot-starter-actuator'
-    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
+    annotationProcessor platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
+    developmentOnly platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
 
-    developmentOnly 'org.springframework.boot:spring-boot-devtools'
+    implementation libs.spring.boot.actuator
+    implementation libs.spring.boot.webmvc
+    implementation libs.spring.boot.restclient
+    developmentOnly libs.spring.boot.devtools
+    compileOnly libs.lombok
+    implementation libs.mapstruct
+    annotationProcessor libs.mapstruct.processor
+    annotationProcessor libs.lombok
+    annotationProcessor libs.lombok.mapstruct
+    annotationProcessor libs.spring.boot.configuration
+    implementation libs.docker.core
+    implementation libs.docker.transport
+    implementation libs.springdoc
+    implementation project(':model-interface')
+    implementation project(':distance-functions')
+    implementation project(':metrics')
+    implementation project(':strategies')
+    implementation libs.commons.math3
+    implementation libs.commons.csv
+    implementation libs.commons.lang3
+    implementation libs.guava
+    implementation libs.reflections
+    implementation libs.elki.generator
 
-    compileOnly 'org.projectlombok:lombok'
-    compileOnly 'org.mapstruct:mapstruct:1.3.1.Final'
-    annotationProcessor 'org.mapstruct:mapstruct-processor:1.3.1.Final' // must be before lombok to use builder methods
-    annotationProcessor 'org.projectlombok:lombok'
-    annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
-
-    implementation 'com.github.docker-java:docker-java:3.1.5'
-    implementation 'io.springfox:springfox-swagger2:2.9.2'
-    implementation 'io.springfox:springfox-swagger-ui:2.9.2'
-
-    implementation 'pl.edu.pw.ddm.platform:model-interface:0.0.1-SNAPSHOT'
-    implementation 'pl.edu.pw.ddm.platform:distance-functions:0.0.1-SNAPSHOT'
-    implementation 'pl.edu.pw.ddm.platform:metrics:0.0.1-SNAPSHOT'
-    implementation 'pl.edu.pw.ddm.platform:strategies:0.0.1-SNAPSHOT'
-    implementation 'org.apache.commons:commons-math3:3.6.1' // for strategies TODO FIXME why not loaded as transitive?
-    implementation 'org.apache.commons:commons-csv:1.9.0'
-    implementation 'org.reflections:reflections:0.9.12'
-
-    implementation 'de.lmu.ifi.dbs.elki:elki-data-generator:0.7.5'
-
-    testImplementation platform('org.spockframework:spock-bom:2.0-M1-groovy-2.5')
-    testImplementation 'org.spockframework:spock-core'
-
-    testImplementation('org.springframework.boot:spring-boot-starter-test') {
-        exclude group: 'org.junit.vintage', module: 'junit-vintage-engine'
-    }
+    testImplementation libs.spring.boot.test
+    testImplementation libs.spock.spring
 }
 
 test {

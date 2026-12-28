@@ -1,9 +1,9 @@
 package pl.edu.pw.ddm.platform.core.algorithm;
 
+import pl.edu.pw.ddm.platform.core.util.Json;
 import java.util.Optional;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -61,8 +61,8 @@ public class AlgorithmFacade {
     // TODO remove debug
     public String info() {
         try {
-            return new ObjectMapper().writeValueAsString(algorithmLoader.allAlgorithmsInfo());
-        } catch (JsonProcessingException e) {
+            return Json.FILE.writeValueAsString(algorithmLoader.allAlgorithmsInfo());
+        } catch (JacksonException e) {
             return algorithmLoader.allAlgorithmsInfo()
                     .toString();
         }

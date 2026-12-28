@@ -66,6 +66,10 @@ class InstanceManualSetupCommandController {
 
         @NonNull
         private Integer memoryInGb;
+
+        private String internalAddress;
+
+        private String internalAgentPort;
     }
 
 }

@@ -1,79 +1,49 @@
-version: '3.9'
-
 networks:
   platform-network-0:
     driver: bridge
-    ipam:
-      config:
-        - subnet: 172.18.0.0/24
 
 services:
-  spark-master:
+  master:
     image: ddm-platform-master:latest
-    container_name: platform-spark-master-0
+    container_name: platform-master-0
     ports:
-      - 10030:8080
-      - 10000:7077
-      - 10050:7100
-      - 11000:11000
-      - 12000:12000
+      - "127.0.0.1:10050:7100"
     environment:
-      - INIT_DAEMON_STEP=setup_spark
-      - COORDINATOR_HOST=
+      - COORDINATOR_HOST=http://host.docker.internal
       - COORDINATOR_PORT=7000
-      - SPARK_WORKER_CORES=4
-      - SPARK_EXECUTOR_CORES=4
-      - SPARK_DRIVER_MEMORY=2G
-      - SPARK_EXECUTOR_MEMORY=2G
-      - SPARK_WORKER_MEMORY=2g
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     networks:
       - platform-network-0
-    cpus: '4'
-    cpu_count: '4'
+    cpus: 4
     mem_limit: 2G
 
-  spark-worker-1:
+  worker-1:
     image: ddm-platform-worker:latest
-    container_name: platform-spark-worker-1
-    depends_on:
-      - spark-master
+    container_name: platform-worker-1
     ports:
-      - 10001:8081
-      - 10051:7100
+      - "127.0.0.1:10051:7100"
     environment:
-      - COORDINATOR_HOST=
+      - COORDINATOR_HOST=http://host.docker.internal
       - COORDINATOR_PORT=7000
-      - SPARK_WORKER_CORES=4
-      - SPARK_EXECUTOR_CORES=4
-      - SPARK_DRIVER_MEMORY=2G
-      - SPARK_EXECUTOR_MEMORY=2G
-      - SPARK_WORKER_MEMORY=2g
-      - SPARK_MASTER=spark://spark-master:7077
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     networks:
       - platform-network-0
-    cpus: '4'
-    cpu_count: '4'
+    cpus: 4
     mem_limit: 2G
 
-  spark-worker-2:
+  worker-2:
     image: ddm-platform-worker:latest
-    container_name: platform-spark-worker-2
-    depends_on:
-      - spark-master
+    container_name: platform-worker-2
     ports:
-      - 10002:8081
-      - 10052:7100
+      - "127.0.0.1:10052:7100"
     environment:
-      - COORDINATOR_HOST=
+      - COORDINATOR_HOST=http://host.docker.internal
       - COORDINATOR_PORT=7000
-      - SPARK_WORKER_CORES=4
-      - SPARK_EXECUTOR_CORES=4
-      - SPARK_DRIVER_MEMORY=2G
-      - SPARK_EXECUTOR_MEMORY=2G
-      - SPARK_WORKER_MEMORY=2g
-      - SPARK_MASTER=spark://spark-master:7077
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     networks:
       - platform-network-0
-    cpus: '4'
-    cpu_count: '4'
+    cpus: 4
     mem_limit: 2G

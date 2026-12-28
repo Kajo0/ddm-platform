@@ -8,31 +8,34 @@ Content-Type: application/json
       "address": "localhost",
       "agentPort": "10050",
       "cpu": 4,
+      "internalAddress": "platform-master-0",
+      "internalAgentPort": "7100",
       "memoryInGb": 2,
       "name": "new-master",
-      "port": "10000",
-      "type": "master",
-      "uiPort": "10030"
+      "port": "10050",
+      "type": "master"
     },
     {
       "address": "localhost",
       "agentPort": "10051",
       "cpu": 4,
+      "internalAddress": "platform-worker-1",
+      "internalAgentPort": "7100",
       "memoryInGb": 2,
       "name": "new-worker-1",
-      "port": "10001",
-      "type": "worker",
-      "uiPort": "10031"
+      "port": "10051",
+      "type": "worker"
     },
     {
       "address": "localhost",
       "agentPort": "10052",
       "cpu": 4,
+      "internalAddress": "platform-worker-2",
+      "internalAgentPort": "7100",
       "memoryInGb": 2,
       "name": "new-worker-2",
-      "port": "10002",
-      "type": "worker",
-      "uiPort": "10032"
+      "port": "10052",
+      "type": "worker"
     }
   ]
 }

@@ -23,8 +23,10 @@ class AppRunnerSpec extends AgentSpec {
     PollingConditions eventually = new PollingConditions(timeout: 40)
 
     def setup() {
-        addresses = """[{"type":"master","address":"127.0.0.1","port":"$port"},
-                        {"type":"worker","address":"127.0.0.1","port":"$port"}]"""
+        addresses = """[{"type":"master","address":"unreachable","agentPort":"1",
+                         "internalAddress":"127.0.0.1","internalAgentPort":"$port"},
+                        {"type":"worker","address":"unreachable","agentPort":"1",
+                         "internalAddress":"127.0.0.1","internalAgentPort":"$port"}]"""
         dataset('two-rows', 2)
         def pipeline = CentralDdmPipeline.builder().local(CountLocal).global(SumGlobal).lastLocal(CountUpdate)
         algorithmLoader.save(FIXTURE.bytes, AlgorithmDesc.builder()

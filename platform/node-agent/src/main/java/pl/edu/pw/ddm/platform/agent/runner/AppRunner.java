@@ -4,11 +4,8 @@ import jakarta.annotation.PreDestroy;
 import java.util.ArrayList;
 import org.springframework.web.client.RestClientException;
 import pl.edu.pw.ddm.platform.runner.utils.Json;
-import jakarta.annotation.PostConstruct;
-import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.net.InetAddress;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -16,11 +13,8 @@ import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
-import java.util.StringTokenizer;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import com.google.common.collect.Iterables;
 import lombok.Builder;
@@ -68,7 +62,7 @@ public class AppRunner {
     private final List<String> algorithmsJarsPaths;
     private final boolean agentOnMasterNode;
 
-    private String coordinatorBaseUrl;
+    private final String coordinatorBaseUrl;
 
     private Process driver;
     private String runningExecutionId;
@@ -227,37 +221,17 @@ public class AppRunner {
         } else {
             master = Optional.of(map.get("master"))
                     .map(Iterables::getOnlyElement)
-                    .map(n -> n.address + ":" + n.port)
+                    .map(InstanceAddrDto::internal)
                     .orElseThrow(IllegalArgumentException::new);
         }
 
         // TODO check those worker address are correct from coordinator point of view not from docker
         String workers = map.get("worker")
                 .stream()
-                .map(n -> n.address + ":" + n.port)
+                .map(InstanceAddrDto::internal)
                 .collect(Collectors.joining(","));
 
         return Pair.of(master, workers);
-    }
-
-    @PostConstruct
-    private void findGateway() throws IOException {
-        if (StringUtils.isBlank(coordinatorApiConfig.getHost())) {
-            Process result = Runtime.getRuntime()
-                    .exec("traceroute -m 1 8.8.8.8");
-            try (InputStreamReader isr = new InputStreamReader(result.getInputStream()); BufferedReader output = new BufferedReader(isr)) {
-                output.readLine(); // skip line
-                StringTokenizer tokenizer = new StringTokenizer(output.readLine());
-                tokenizer.nextToken(); // skip token
-                // TODO also https?
-                this.coordinatorBaseUrl = Stream.of("http://" + tokenizer.nextToken(), coordinatorApiConfig.getPort())
-                        .filter(Objects::nonNull)
-                        .collect(Collectors.joining(":"));
-                log.info("Setting coordinator base URL from gateway with provided port as: '{}'.", this.coordinatorBaseUrl);
-            } catch (IOException e) {
-                throw e;
-            }
-        }
     }
 
     // TODO remove execution artifacts on destroy? when no docker
@@ -280,8 +254,12 @@ public class AppRunner {
     @Data
     private static class InstanceAddrDto {
         private String type;
-        private String address;
-        private String port;
+        private String internalAddress;
+        private String internalAgentPort;
+
+        private String internal() {
+            return internalAddress + ":" + internalAgentPort;
+        }
     }
 
     @Getter

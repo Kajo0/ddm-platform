@@ -15,6 +15,7 @@ import spock.util.concurrent.PollingConditions
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+import java.nio.file.Files
 
 @Timeout(120)
 class WorkerControllerSpec extends AgentSpec {
@@ -50,6 +51,8 @@ class WorkerControllerSpec extends AgentSpec {
         new PollingConditions(timeout: 10).eventually {
             assert processes(WORKER).empty
         }
+        Files.exists(ROOT.resolve('execution/exec-delete'))
+        Files.notExists(ROOT.resolve('execution/exec-delete/jars'))
     }
 
     def "dead process yields 200 with error"() {

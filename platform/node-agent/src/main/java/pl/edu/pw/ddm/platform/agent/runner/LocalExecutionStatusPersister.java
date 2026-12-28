@@ -45,10 +45,18 @@ class LocalExecutionStatusPersister {
 
     private ExecutionStatusPersister persister(String executionId) {
         var persister = ExecutionStatusPersister.of(executionPath, executionId);
-        if (Files.notExists(statusFile(executionId))) {
+        if (!readable(persister, executionId)) {
             persister.init(executionId);
         }
         return persister;
+    }
+
+    private boolean readable(ExecutionStatusPersister persister, String executionId) {
+        try {
+            return Files.exists(statusFile(executionId)) && persister.load(executionId) != null;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     private Path statusFile(String executionId) {

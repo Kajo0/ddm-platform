@@ -15,6 +15,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -23,6 +25,7 @@ import pl.edu.pw.ddm.platform.runner.transport.StageTask;
 
 public final class WorkerMain {
 
+    private static final long POLL_HOLD_MILLIS = 500;
     private static final long IDLE_LIMIT = Duration.ofMinutes(10).toNanos();
 
     private final Map<String, Future<byte[]>> tasks = new ConcurrentHashMap<>();
@@ -81,12 +84,12 @@ public final class WorkerMain {
         var task = tasks.get(id);
         if (task == null) {
             reply(exchange, 404, "unknown task".getBytes(StandardCharsets.UTF_8));
-        } else if (!task.isDone()) {
-            reply(exchange, 202, new byte[0]);
         } else {
             try {
-                reply(exchange, 200, task.get());
+                reply(exchange, 200, task.get(POLL_HOLD_MILLIS, TimeUnit.MILLISECONDS));
                 tasks.remove(id);
+            } catch (TimeoutException e) {
+                reply(exchange, 202, new byte[0]);
             } catch (Exception e) {
                 reply(exchange, 500, e.toString().getBytes(StandardCharsets.UTF_8));
             }

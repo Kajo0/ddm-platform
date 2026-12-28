@@ -40,6 +40,7 @@ class ExecutionController {
                @RequestParam("distanceFunctionName") String distanceFunctionName,
                @RequestParam("cpuCores") Integer cpuCores,
                @RequestParam("memoryInGb") Integer memoryInGb,
+               @RequestParam(value = "driverMemoryInGb", required = false) Integer driverMemoryInGb,
                @RequestParam("executionParams") String executionParamsJson) {
         if (appRunner.isProgramRunning()) {
             // TODO change response
@@ -57,6 +58,7 @@ class ExecutionController {
                     .distanceFunctionName(distanceFunctionName)
                     .cpuCount(cpuCores)
                     .memoryInGb(memoryInGb)
+                    .driverMemoryInGb(driverMemoryInGb)
                     .executionParams(mapFromJsonString(executionParamsJson))
                     .build();
 

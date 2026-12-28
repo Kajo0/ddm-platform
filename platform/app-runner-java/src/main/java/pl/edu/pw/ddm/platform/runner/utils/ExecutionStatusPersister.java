@@ -3,6 +3,7 @@ package pl.edu.pw.ddm.platform.runner.utils;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -16,8 +17,6 @@ import lombok.SneakyThrows;
 
 @AllArgsConstructor(staticName = "of")
 public class ExecutionStatusPersister {
-    // FIXME change also in node-agent LocalExecutionStatusPersister as this class is copied there to update status when stopping app
-
     private final static String FILE = ControlFileNames.STATUS;
 
     private final String executionPath;
@@ -100,7 +99,9 @@ public class ExecutionStatusPersister {
     private void save(ExecutionStatus status) {
         Path path = Paths.get(executionPath, executionId, FILE);
         Files.createDirectories(path.getParent());
-        Files.write(path, Json.MAPPER.writeValueAsString(status).getBytes());
+        Path temporary = path.resolveSibling(FILE + ".tmp");
+        Files.write(temporary, Json.MAPPER.writeValueAsString(status).getBytes());
+        Files.move(temporary, path, StandardCopyOption.ATOMIC_MOVE);
     }
 
     @Data

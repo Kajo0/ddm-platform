@@ -51,6 +51,18 @@ class WorkerProcessSpec extends Specification {
         }
     }
 
+    def "a short stage is answered by the first poll"() {
+        when:
+        def polls = (1..5).collect {
+            int before = agents[1].polls.get()
+            transport.runAll(tasks([fail: 'nap']))
+            agents[1].polls.get() - before
+        }
+
+        then:
+        polls.min() == 1
+    }
+
     def "failure on a worker is reported with its node"() {
         when:
         transport.runAll(tasks([fail: fail]))

@@ -13,6 +13,7 @@ import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -132,7 +133,7 @@ public class AppRunner {
         log.info("Launching driver on master '{}' with args: '{}'.", masterNode, jsonArgs);
         driver = new ProcessBuilder(
                 Path.of(System.getProperty("java.home"), "bin", "java").toString(),
-                "-Xmx" + params.memoryInGb + "g",
+                "-Xmx" + Objects.requireNonNullElse(params.driverMemoryInGb, params.memoryInGb) + "g",
                 "-XX:ActiveProcessorCount=" + params.cpuCount,
                 "-cp", String.join(File.pathSeparator, classpath),
                 DRIVER_CLASS,
@@ -163,8 +164,11 @@ public class AppRunner {
         stopRequested = true;
         driver.destroyForcibly();
         driver.onExit().join();
-        executionStatusPersister.stop(executionId);
-        stopWorkers(executionId, runningWorkers);
+        try {
+            executionStatusPersister.stop(executionId);
+        } finally {
+            stopWorkers(executionId, runningWorkers);
+        }
         return true;
     }
 
@@ -179,9 +183,14 @@ public class AppRunner {
         if (stopRequested || !executionId.equals(runningExecutionId)) {
             return;
         }
-        if (executionStatusPersister.failUnlessCompleted(executionId,
-                "Driver process exited with code " + process.exitValue() + ". See the central log.")) {
-            stopWorkers(executionId, runningWorkers);
+        boolean failed = true;
+        try {
+            failed = executionStatusPersister.failUnlessCompleted(executionId,
+                    "Driver process exited with code " + process.exitValue() + ". See the central log.");
+        } finally {
+            if (failed) {
+                stopWorkers(executionId, runningWorkers);
+            }
         }
     }
 
@@ -249,6 +258,7 @@ public class AppRunner {
 
         private Integer cpuCount;
         private Integer memoryInGb;
+        private Integer driverMemoryInGb;
     }
 
     @Data

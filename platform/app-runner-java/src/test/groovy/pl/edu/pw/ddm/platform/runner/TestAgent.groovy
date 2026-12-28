@@ -9,12 +9,14 @@ import java.net.http.HttpResponse
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.concurrent.atomic.AtomicInteger
 
 class TestAgent implements AutoCloseable {
 
     private final Path dir
     private final HttpClient client = HttpClient.newHttpClient()
     private final HttpServer server = HttpServer.create(new InetSocketAddress('127.0.0.1', 0), 0)
+    final AtomicInteger polls = new AtomicInteger()
     Process worker
     private int workerPort
 
@@ -39,6 +41,9 @@ class TestAgent implements AutoCloseable {
                 startWorker(parts[0], exchange)
                 reply(exchange, 200, new byte[0])
             } else {
+                if (exchange.requestMethod == 'GET') {
+                    polls.incrementAndGet()
+                }
                 forward(exchange, '/' + parts[1])
             }
         } catch (Exception e) {

@@ -75,8 +75,16 @@ class InstanceConfig {
                 .forEach(as -> as.remove(algorithmId));
     }
 
-    boolean updateData(String id, String dataId, String strategyName, String strategyParams, String distanceFunction, Long seed) {
-        var scatter = InstanceInfo.ScatteringInfo.of(strategyName, strategyParams, distanceFunction, seed);
+    boolean updateDistanceFunction(String id, String distanceFunctionId) {
+        var scatter = instanceMap.get(id)
+                .info
+                .distanceFunctionScatter;
+        return !scatter.contains(distanceFunctionId) && scatter.add(distanceFunctionId);
+    }
+
+    boolean updateData(String id, String dataId, String strategyName, String strategyParams, String distanceFunction,
+                       Long seed, Map<String, Map<String, Long>> labelCounts) {
+        var scatter = InstanceInfo.ScatteringInfo.of(strategyName, strategyParams, distanceFunction, seed, labelCounts);
         return instanceMap.get(id)
                 .info
                 .dataScatter
@@ -145,6 +153,7 @@ class InstanceConfig {
 
         private Map<String, ScatteringInfo> dataScatter = new HashMap<>();
         private List<String> algorithmScatter = new ArrayList<>();
+        private List<String> distanceFunctionScatter = new ArrayList<>();
 
         @Getter
         @Value(staticConstructor = "of")
@@ -154,6 +163,7 @@ class InstanceConfig {
             private String strategyParams;
             private String distanceFunction;
             private Long seed;
+            private Map<String, Map<String, Long>> labelCounts;
         }
 
         @Override

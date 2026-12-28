@@ -1,5 +1,7 @@
 package pl.edu.pw.ddm.platform.core.results;
 
+import java.util.Map;
+
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -46,6 +48,10 @@ public class ValidationResultsFacade {
 
         MetricsSummary summary = validationService.validate(request.executionId, dataId, algorithmDesc.getAlgorithmType(), request.metrics);
         return MetricsResultsMapper.INSTANCE.map(summary);
+    }
+
+    public Map<String, Double> savedMetrics(@NonNull String executionId) {
+        return validationService.savedMetrics(executionId);
     }
 
     @Builder

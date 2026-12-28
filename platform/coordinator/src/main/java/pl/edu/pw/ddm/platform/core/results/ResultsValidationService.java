@@ -11,6 +11,8 @@ interface ResultsValidationService {
 
     MetricsSummary validate(@NonNull String executionId, String dataId, String algorithmType, String[] metrics);
 
+    Map<String, Double> savedMetrics(@NonNull String executionId);
+
     @Data
     class ValidationMetrics {
 

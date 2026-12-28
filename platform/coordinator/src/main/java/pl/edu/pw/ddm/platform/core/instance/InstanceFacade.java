@@ -3,6 +3,7 @@ package pl.edu.pw.ddm.platform.core.instance;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import com.google.common.base.Preconditions;
@@ -135,6 +136,11 @@ public class InstanceFacade {
         instanceConfig.clearAlgorithm(algorithmId);
     }
 
+    public boolean updateDistanceFunctionScatter(@NonNull String instanceId, @NonNull String distanceFunctionId) {
+        Preconditions.checkNotNull(instanceConfig.get(instanceId), "No instance with id '%s'.", instanceId);
+        return instanceConfig.updateDistanceFunction(instanceId, distanceFunctionId);
+    }
+
     public boolean updateDataScatter(@NonNull DataScatteredRequest request) {
         var instance = instanceConfig.get(request.instanceId);
         Preconditions.checkNotNull(instance, "No instance with id '%s'.", request.instanceId);
@@ -145,7 +151,8 @@ public class InstanceFacade {
                 request.strategyName,
                 request.strategyParams,
                 request.distanceFunction,
-                request.seed
+                request.seed,
+                request.labelCounts
         );
         if (updated) {
             log.info("Data '{}' scatter info already present for instance '{}'.", request.instanceId,
@@ -291,6 +298,7 @@ public class InstanceFacade {
         private final String strategyParams;
         private final String distanceFunction;
         private final Long seed;
+        private final Map<String, Map<String, Long>> labelCounts;
     }
 
     @Value(staticConstructor = "of")

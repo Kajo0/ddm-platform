@@ -20,11 +20,32 @@ class InMemoryExecutionStarterSpec extends Specification {
         def master = new InstanceAddrDto(type: 'master', address: 'localhost', agentPort: '1', memory: 4)
 
         when:
-        new InMemoryExecutionStarter(rest).start(master, 'i', 'a', 't', null, null, 'none', 1, 2, [:])
+        new InMemoryExecutionStarter(rest).start(master, 'i', 'a', 't', null, null, 'none', 1, 2, [:], null)
 
         then:
         (sent as MultiValueMap).getFirst('memoryInGb') == '2'
         (sent as MultiValueMap).getFirst('driverMemoryInGb') == '4'
+    }
+
+    def "keeps the partitioning used by the execution"() {
+        given:
+        def rest = new RestTemplate() {
+            @Override
+            <T> T postForObject(String url, Object request, Class<T> type, Object... variables) {
+                'exec' as T
+            }
+        }
+        def starter = new InMemoryExecutionStarter(rest)
+        def master = new InstanceAddrDto(type: 'master', address: 'localhost', agentPort: '1')
+        def partitioning = '{"strategyName":"uniform"}'
+
+        when:
+        starter.start(master, 'i', 'a', 't', null, null, 'none', 1, 2, [:], partitioning)
+
+        then:
+        def desc = starter.allExecutionsInfo()['exec']
+        desc.trainPartitioning == partitioning
+        ExecutionDtosMapper.INSTANCE.map(desc).trainPartitioning == partitioning
     }
 
 }

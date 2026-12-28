@@ -2,6 +2,7 @@ package pl.edu.pw.ddm.platform.core.data;
 
 import java.io.File;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import lombok.Builder;
@@ -78,14 +79,14 @@ public class DataFacade {
             throw new IllegalArgumentException("No data with id: " + request.dataId);
         }
 
-        String result;
+        Map<String, Map<String, Long>> labelCounts;
         switch (DataLoader.TypeCode.fromCode(request.typeCode)) {
             case TRAIN:
-                result = dataPartitioner.scatterTrain(addr, data, request.strategy, request.distanceFunction,
+                labelCounts = dataPartitioner.scatterTrain(addr, data, request.strategy, request.distanceFunction,
                         request.strategyParams, request.seed);
                 break;
             case TEST:
-                result = dataPartitioner.scatterTestEqually(addr, data, request.distanceFunction, request.seed);
+                labelCounts = dataPartitioner.scatterTestEqually(addr, data, request.distanceFunction, request.seed);
                 break;
 
             default:
@@ -99,10 +100,11 @@ public class DataFacade {
                 .strategyParams(request.strategyParams)
                 .distanceFunction(request.distanceFunction)
                 .seed(request.seed)
+                .labelCounts(labelCounts)
                 .build();
         instanceFacade.updateDataScatter(scatterReq);
 
-        return result;
+        return "ok_process-id";
     }
 
     public DataDescDto description(@NonNull DescriptionRequest request) {

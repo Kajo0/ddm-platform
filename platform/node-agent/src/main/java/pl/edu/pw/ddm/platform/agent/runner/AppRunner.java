@@ -150,7 +150,7 @@ public class AppRunner {
     }
 
     public synchronized boolean isProgramRunning() {
-        return driver != null && driver.isAlive();
+        return driver != null && driver.isAlive() && !executionStatusPersister.completed(runningExecutionId);
     }
 
     public synchronized boolean stopProgram(String executionId, String appId) {

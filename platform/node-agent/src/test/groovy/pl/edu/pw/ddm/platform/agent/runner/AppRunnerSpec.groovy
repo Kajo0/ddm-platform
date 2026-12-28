@@ -51,6 +51,20 @@ class AppRunnerSpec extends AgentSpec {
         log(id, 'central.log').contains('Time Summary')
     }
 
+    def "next run is accepted as soon as the previous one reports FINISHED"() {
+        given:
+        def first = run([:])
+        new PollingConditions(timeout: 40, initialDelay: 0, delay: 0.01).eventually {
+            assert status(first)?.stage == 'FINISHED'
+        }
+
+        when:
+        def second = run([:])
+
+        then:
+        eventually.eventually { assert status(second)?.stage == 'FINISHED' }
+    }
+
     def "second run while running is rejected"() {
         given:
         def id = run([fail: 'sleep'])

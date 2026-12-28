@@ -23,6 +23,17 @@ class LocalExecutionStatusPersister {
         persister(executionId).stop("Stop on demand.");
     }
 
+    boolean completed(String executionId) {
+        try {
+            return Files.exists(statusFile(executionId))
+                    && COMPLETED.contains(ExecutionStatusPersister.of(executionPath, executionId)
+                    .load(executionId)
+                    .getStage());
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     boolean failUnlessCompleted(String executionId, String message) {
         var persister = persister(executionId);
         if (COMPLETED.contains(persister.load(executionId).getStage())) {
@@ -34,10 +45,14 @@ class LocalExecutionStatusPersister {
 
     private ExecutionStatusPersister persister(String executionId) {
         var persister = ExecutionStatusPersister.of(executionPath, executionId);
-        if (Files.notExists(Path.of(executionPath, executionId, statusFilename))) {
+        if (Files.notExists(statusFile(executionId))) {
             persister.init(executionId);
         }
         return persister;
+    }
+
+    private Path statusFile(String executionId) {
+        return Path.of(executionPath, executionId, statusFilename);
     }
 
 }

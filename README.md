@@ -29,21 +29,20 @@ Then run Coordinator app as described in [README](./platform/coordinator/README.
 | What | Limit | Where it comes from |
 |---|---|---|
 | Dataset file uploaded to the coordinator | 1000 MB | `spring.servlet.multipart` in the coordinator's [`application.yml`](./platform/coordinator/src/main/resources/application.yml) |
-| Part of the dataset sent to one worker | about 480 MB | Node agent heap of 512 MB (`-Xmx512m` in the [worker entrypoint](./platform/coordinator/docker/worker/entrypoint.sh)); 480 MB was accepted, 500 MB failed |
-| Algorithm, strategy or distance function jar | 1000 MB | Same upload setting, in the coordinator and the node agent |
+| Part of the dataset sent to one worker | 1000 MB | The same setting in the node agent's [`application.yml`](./platform/node-agent/src/main/resources/application.yml) |
+| Algorithm, strategy or distance function jar | 1000 MB | The same settings |
 | One model sent between nodes | below 2 GB | Java array size; tested with 600 MB in both directions |
 | Worker not responding | 60 s, then the execution fails | `worker.response-timeout` in the node agent's [`application.yml`](./platform/node-agent/src/main/resources/application.yml) |
 | Executions at the same time | 1 per instance | Node agent on the master |
 
-In practice the **largest dataset is 1000 MB, and no worker may get more than about 480 MB of it**. A 900 MB file
-therefore needs at least 2 workers with an even split, and more with a strategy that gives one worker most of the data.
+The **largest dataset is 1000 MB**, also when one worker gets all of it.
 
 The dataset must also fit in memory. Each worker loads its whole part into a heap of the size set as the worker memory
 of the instance, and the parsed data can take several times more space than the file. The coordinator reads the
 whole file into memory as well.
 
-These are technical limits, not tested sizes: since the move to Java 25, complete executions were checked only on the
-small iris dataset. The largest sample used by the development script has about 100 MB.
+Tested sizes: a 700 MB file was uploaded and sent to one worker, without running an algorithm on it. The largest
+complete execution was DK-means on `synthetic-kdd-like-12g-100k.csv` (98 MB, 1.2 million rows, 3 workers with 4 GB).
 
 After changing a node agent setting, build the images again with
 [`prepareImages.sh`](./platform/coordinator/docker/prepareImages.sh).

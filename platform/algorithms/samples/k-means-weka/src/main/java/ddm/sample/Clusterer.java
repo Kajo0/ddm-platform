@@ -90,7 +90,7 @@ public class Clusterer implements Clustering,
         kmeans.setMaxIterations(iterations);
         kmeans.setPreserveInstancesOrder(true);
 
-        if (initMethod != null) {
+        if (method != null) {
             kmeans.setInitializationMethod(method);
         }
 

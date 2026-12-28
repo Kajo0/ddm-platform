@@ -18,4 +18,5 @@ dependencies {
     testImplementation project(':testing:interfaces-impl')
     testImplementation project(':metrics')
     testImplementation project(':strategies')
+    testImplementation libs.guava
 }

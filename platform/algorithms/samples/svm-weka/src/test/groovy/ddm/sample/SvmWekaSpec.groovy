@@ -9,6 +9,7 @@ class SvmWekaSpec extends Specification {
 
     def setup() {
         paramProvider = Stub(ParamProvider)
+        paramProvider.provide('kernel') >> null
     }
 
     def "should perform correct classification of training data"() {
@@ -66,11 +67,11 @@ class SvmWekaSpec extends Specification {
                 sample(6, 'A', [10, 10, 11, 10]),
         ])
         def sampleProvider = new SampleProviderImpl([
-                sample(null, null, [0, 7, 0, 0]),
-                sample(null, null, [5, 1, 2, 1]),
+                sample(20, null, [0, 7, 0, 0]),
+                sample(21, null, [5, 1, 2, 1]),
 
-                sample(null, null, [10, 10, 5, 7]),
-                sample(null, null, [7, 8, 1, 5]),
+                sample(22, null, [10, 10, 5, 7]),
+                sample(23, null, [7, 8, 1, 5]),
         ])
         def resultCollector = new ResultCollectorImpl()
 
@@ -81,11 +82,11 @@ class SvmWekaSpec extends Specification {
         svm.classify(sampleProvider, paramProvider, resultCollector)
 
         then: "classification is done"
-        resultCollector.results['0'] == 'B'
-        resultCollector.results['1'] == 'B'
+        resultCollector.results['20'] == 'B'
+        resultCollector.results['21'] == 'B'
 
-        resultCollector.results['2'] == 'A'
-        resultCollector.results['3'] == 'A'
+        resultCollector.results['22'] == 'A'
+        resultCollector.results['23'] == 'A'
     }
 
     def sample(def id, def label, def attrs) {
@@ -197,11 +198,6 @@ class SvmWekaSpec extends Specification {
         @Override
         void collect(String id, String result) {
             results[id] = result
-        }
-
-        @Override
-        void collect(String id, double result) {
-            results[id] = result as String
         }
     }
 

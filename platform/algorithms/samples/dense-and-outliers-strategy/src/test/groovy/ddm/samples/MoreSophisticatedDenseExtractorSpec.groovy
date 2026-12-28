@@ -27,25 +27,19 @@ class MoreSophisticatedDenseExtractorSpec extends Specification {
         ]
 
         and:
-        def extractor = new MoreSophisticatedDenseExtractor(data, new EuclideanDistance(), 0.2, 0.9)
+        def extractor = new MoreSophisticatedDenseExtractor(data, new EuclideanDistance(), percent, 0.9)
 
         when:
         def result = extractor.extract()
 
         then:
-        result
+        result.dense*.id as Set == dense as Set
+        result.outliers*.id as Set == (0..12)*.toString() - dense as Set
 
-        and:
-        result.dense.collect { it.id } as Set == ['3', '4', '5', '6', '7', '8', '9', '10'] as Set
-        result.outliers.collect { it.id } as Set == ['0', '1', '2', '11', '12'] as Set
-//        println 'dense:'
-//        result.dense
-//                .sort { it.id as int }
-//                .each { println "${it.id} - ${it.numericAttributes}" }
-//        println 'outliers:'
-//        result.outliers
-//                .sort { it.id as int }
-//                .each { println "${it.id} - ${it.numericAttributes}" }
+        where:
+        percent || dense
+        0.2     || ['8', '9']
+        0.5     || ['3', '4', '5', '6', '7', '8', '9', '10']
     }
 
 }

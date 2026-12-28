@@ -41,6 +41,7 @@ def jarProperties = {
     def runner = configurations.runnerJar
     def fixture = configurations.fixtures
     inputs.files(runner, fixture)
+    systemProperty 'java.io.tmpdir', temporaryDir
     jvmArgumentProviders.add({
         ["-Drunner.jar=${runner.singleFile}", "-Dfixture.jar=${fixture.singleFile}"]*.toString()
     } as CommandLineArgumentProvider)

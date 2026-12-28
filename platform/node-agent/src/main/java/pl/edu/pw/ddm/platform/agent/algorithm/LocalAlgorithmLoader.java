@@ -3,6 +3,7 @@ package pl.edu.pw.ddm.platform.agent.algorithm;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -29,7 +30,7 @@ class LocalAlgorithmLoader implements AlgorithmLoader {
 
     @SneakyThrows
     @Override
-    public boolean save(byte[] bytes, AlgorithmDesc algorithmDesc) {
+    public boolean save(InputStream content, AlgorithmDesc algorithmDesc) {
         Path path = Paths.get(algorithmsPath, algorithmDesc.getId(), algorithmDesc.getId());
         boolean exist = Files.exists(path.getParent());
         if (exist) {
@@ -39,7 +40,7 @@ class LocalAlgorithmLoader implements AlgorithmLoader {
         Files.createDirectories(path.getParent());
 
         log.info("Saving algorithm file with id '{}'.", algorithmDesc.getId());
-        Files.write(path, bytes);
+        Files.copy(content, path);
         saveDescription(algorithmDesc);
 
         return exist;

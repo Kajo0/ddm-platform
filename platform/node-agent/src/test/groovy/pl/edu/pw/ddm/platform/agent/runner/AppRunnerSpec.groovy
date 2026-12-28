@@ -29,11 +29,12 @@ class AppRunnerSpec extends AgentSpec {
                          "internalAddress":"127.0.0.1","internalAgentPort":"$port"}]"""
         dataset('two-rows', 2)
         def pipeline = CentralDdmPipeline.builder().local(CountLocal).global(SumGlobal).lastLocal(CountUpdate)
-        algorithmLoader.save(FIXTURE.bytes, AlgorithmDesc.builder()
+        def description = AlgorithmDesc.builder()
                 .id('fixture')
                 .packageName(CountLocal.packageName)
                 .pipeline(Json.MAPPER.writeValueAsString(pipeline))
-                .build())
+                .build()
+        FIXTURE.withInputStream { algorithmLoader.save(it, description) }
     }
 
     def cleanup() {

@@ -1,5 +1,6 @@
 package pl.edu.pw.ddm.platform.agent.data;
 
+import java.io.InputStream;
 import java.nio.file.Path;
 
 import lombok.AccessLevel;
@@ -9,7 +10,7 @@ import pl.edu.pw.ddm.platform.agent.data.dto.DistanceFunctionDesc;
 
 public interface DistanceFunctionLoader {
 
-    boolean save(byte[] bytes, DistanceFunctionDesc distanceFunctionDesc);
+    boolean save(InputStream content, DistanceFunctionDesc distanceFunctionDesc);
 
     Path pathToFile(String distanceFunctionId);
 

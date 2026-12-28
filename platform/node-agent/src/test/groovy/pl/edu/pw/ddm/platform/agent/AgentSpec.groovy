@@ -21,6 +21,7 @@ abstract class AgentSpec extends Specification {
     static volatile String addresses = '[]'
 
     static {
+        addShutdownHook { ROOT.toFile().deleteDir() }
         COORDINATOR.createContext('/') { exchange ->
             def body = addresses.bytes
             exchange.responseHeaders.add('Content-Type', 'application/json')

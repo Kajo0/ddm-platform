@@ -1,5 +1,13 @@
 package pl.edu.pw.ddm.platform.algorithms.clustering.dbirch;
 
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
+
 import elki.clustering.hierarchical.birch.BIRCHLeafClustering;
 import elki.clustering.hierarchical.birch.CFTree;
 import elki.clustering.hierarchical.birch.CentroidEuclideanDistance;
@@ -16,14 +24,6 @@ import pl.edu.pw.ddm.platform.interfaces.data.Data;
 import pl.edu.pw.ddm.platform.interfaces.data.DataProvider;
 import pl.edu.pw.ddm.platform.interfaces.data.ParamProvider;
 import pl.edu.pw.ddm.platform.interfaces.mining.Clustering;
-
-import java.util.Collection;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.stream.Collectors;
 
 @NoArgsConstructor
 public class DBirch implements LocalProcessor<LModel>, GlobalUpdater<LModel, Clustering> {

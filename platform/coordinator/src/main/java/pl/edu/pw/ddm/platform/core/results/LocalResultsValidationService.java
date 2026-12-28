@@ -1,6 +1,15 @@
 package pl.edu.pw.ddm.platform.core.results;
 
-import pl.edu.pw.ddm.platform.core.util.Json;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Collection;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -11,22 +20,13 @@ import org.springframework.stereotype.Service;
 import pl.edu.pw.ddm.platform.core.data.DataFacade;
 import pl.edu.pw.ddm.platform.core.data.dto.DataDescDto;
 import pl.edu.pw.ddm.platform.core.execution.ExecutionResultsFacade;
+import pl.edu.pw.ddm.platform.core.util.Json;
 import pl.edu.pw.ddm.platform.interfaces.mining.MiningMethod;
 import pl.edu.pw.ddm.platform.metrics.ClassificationMetrics;
 import pl.edu.pw.ddm.platform.metrics.ClusteringMetrics;
 import pl.edu.pw.ddm.platform.metrics.Metrics;
 import pl.edu.pw.ddm.platform.metrics.dto.IdLabel;
 import pl.edu.pw.ddm.platform.metrics.dto.MetricsSummary;
-
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.Collection;
-import java.util.List;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @Slf4j
 @Service

@@ -1,9 +1,7 @@
 package pl.edu.pw.ddm.platform.core.data;
 
-import pl.edu.pw.ddm.platform.core.util.Json;
 import java.util.Optional;
 
-import tools.jackson.core.JacksonException;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.NonNull;
@@ -14,6 +12,8 @@ import org.springframework.web.multipart.MultipartFile;
 import pl.edu.pw.ddm.platform.core.data.dto.DistanceFunctionDescDto;
 import pl.edu.pw.ddm.platform.core.instance.InstanceFacade;
 import pl.edu.pw.ddm.platform.core.instance.dto.InstanceAddrDto;
+import pl.edu.pw.ddm.platform.core.util.Json;
+import tools.jackson.core.JacksonException;
 
 @Slf4j
 @Service

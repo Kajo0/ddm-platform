@@ -6,6 +6,8 @@ import com.github.dockerjava.api.command.CreateContainerResponse
 import com.github.dockerjava.api.model.HostConfig
 import spock.lang.Specification
 
+import java.time.ZoneId
+
 class LocalInstanceCreatorSpec extends Specification {
 
     List<Map> containers = []
@@ -36,7 +38,8 @@ class LocalInstanceCreatorSpec extends Specification {
 
         then:
         containers.every { it.host.extraHosts as List == ['host.docker.internal:host-gateway'] }
-        containers.every { it.env == ['COORDINATOR_HOST=http://host.docker.internal', 'COORDINATOR_PORT=7000'] }
+        containers.every { it.env == ['COORDINATOR_HOST=http://host.docker.internal', 'COORDINATOR_PORT=7000',
+                                       "TZ=${ZoneId.systemDefault().id}"]*.toString() }
     }
 
     def "manual setup defaults internal address to address"() {

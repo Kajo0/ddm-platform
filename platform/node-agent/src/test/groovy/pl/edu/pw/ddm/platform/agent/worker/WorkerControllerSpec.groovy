@@ -2,11 +2,13 @@ package pl.edu.pw.ddm.platform.agent.worker
 
 import pl.edu.pw.ddm.platform.agent.AgentSpec
 import pl.edu.pw.ddm.platform.runner.InitParamsDto
+import pl.edu.pw.ddm.platform.runner.fixture.BigInput
 import pl.edu.pw.ddm.platform.runner.fixture.BigLocal
 import pl.edu.pw.ddm.platform.runner.fixture.CountLocal
 import pl.edu.pw.ddm.platform.runner.transport.HttpWorkerTransport
 import pl.edu.pw.ddm.platform.runner.transport.StageFailedException
 import pl.edu.pw.ddm.platform.runner.transport.StageKind
+import pl.edu.pw.ddm.platform.runner.transport.StageResult
 import pl.edu.pw.ddm.platform.runner.transport.StageTask
 import spock.lang.Tag
 import spock.lang.Timeout
@@ -65,6 +67,60 @@ class WorkerControllerSpec extends AgentSpec {
         then:
         def e = thrown(StageFailedException)
         e.message.contains('worker process exited with code 137')
+    }
+
+    @Timeout(40)
+    def "worker that stops responding fails the task"() {
+        given:
+        start('exec-hung', 1)
+        Thread.startDaemon {
+            sleep(1000)
+            processes(WORKER).each { ['kill', '-STOP', it.pid() as String].execute().waitFor() }
+        }
+
+        when:
+        transport.runAll([task(CountLocal, 'exec-hung', [fail: 'sleep'])])
+
+        then:
+        def e = thrown(StageFailedException)
+        e.message.contains('not responding')
+    }
+
+    @Tag('large')
+    def "forwards a 600 MB task with -Xmx256m"() {
+        given:
+        start('exec-big-task', 3)
+        def small = task(CountLocal, 'exec-big-task', [:])
+        def big = new StageTask(small.kind(), small.processorClassName(), 0, 0, small.init(), new BigInput(600))
+        def client = HttpClient.newHttpClient()
+        def tasks = "http://127.0.0.1:$port/agent/worker/exec-big-task/tasks"
+        def input = new PipedInputStream(1 << 20)
+        def output = new PipedOutputStream(input)
+        Thread.startDaemon { new ObjectOutputStream(output).withCloseable { it.writeObject(big) } }
+
+        when:
+        def submitted = client.send(HttpRequest.newBuilder(URI.create(tasks))
+                .POST(HttpRequest.BodyPublishers.ofInputStream { input })
+                .build(), HttpResponse.BodyHandlers.ofString())
+
+        then:
+        Runtime.runtime.maxMemory() <= 256L * 1024 * 1024
+        submitted.statusCode() == 202
+
+        when:
+        def get = HttpRequest.newBuilder(URI.create("$tasks/${submitted.body()}")).build()
+        def response = client.send(get, HttpResponse.BodyHandlers.ofByteArray())
+        while (response.statusCode() == 202) {
+            response = client.send(get, HttpResponse.BodyHandlers.ofByteArray())
+        }
+        def result = new ObjectInputStream(new ByteArrayInputStream(response.body())).readObject() as StageResult
+
+        then:
+        result.error() == null
+        result.wrapper().localModel.value() == 2
+
+        cleanup:
+        client?.close()
     }
 
     @Tag('large')

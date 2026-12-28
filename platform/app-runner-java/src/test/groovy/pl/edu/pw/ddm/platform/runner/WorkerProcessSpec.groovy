@@ -12,6 +12,8 @@ import spock.lang.Timeout
 import spock.util.concurrent.PollingConditions
 
 import java.nio.file.Path
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.TimeUnit
 
 @Timeout(30)
 class WorkerProcessSpec extends Specification {
@@ -71,11 +73,22 @@ class WorkerProcessSpec extends Specification {
         def e = thrown(StageFailedException)
         e.nodeIndex() == 1
         e.message.contains(message)
+        e.message.contains(agents[1].uri().authority)
 
         where:
         fail   || message
         'oom'  || 'OutOfMemoryError: fixture out of memory'
         'exit' || 'node 1'
+    }
+
+    def "worker death is noticed without a running task"() {
+        when:
+        agents[1].worker.destroyForcibly()
+        transport.failure().get(15, TimeUnit.SECONDS)
+
+        then:
+        def e = thrown(ExecutionException)
+        e.cause.message.contains('node 1')
     }
 
     private List<StageTask> tasks(Map<String, String> params) {

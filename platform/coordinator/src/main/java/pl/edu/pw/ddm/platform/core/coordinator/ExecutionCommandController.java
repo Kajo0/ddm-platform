@@ -1,11 +1,9 @@
 package pl.edu.pw.ddm.platform.core.coordinator;
 
-import pl.edu.pw.ddm.platform.core.util.Json;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
 
-import tools.jackson.core.type.TypeReference;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.SneakyThrows;
@@ -20,6 +18,8 @@ import org.springframework.web.bind.annotation.RestController;
 import pl.edu.pw.ddm.platform.core.execution.ExecutionFacade;
 import pl.edu.pw.ddm.platform.core.execution.ExecutionResultsFacade;
 import pl.edu.pw.ddm.platform.core.execution.dto.ExecutionDescDto;
+import pl.edu.pw.ddm.platform.core.util.Json;
+import tools.jackson.core.type.TypeReference;
 
 @RestController
 @RequestMapping("coordinator/command/execution")

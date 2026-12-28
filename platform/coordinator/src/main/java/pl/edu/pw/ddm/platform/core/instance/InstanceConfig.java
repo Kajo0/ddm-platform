@@ -1,18 +1,18 @@
 package pl.edu.pw.ddm.platform.core.instance;
 
-import pl.edu.pw.ddm.platform.core.util.Json;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import tools.jackson.core.JacksonException;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Value;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
+import pl.edu.pw.ddm.platform.core.util.Json;
+import tools.jackson.core.JacksonException;
 
 @Service
 class InstanceConfig {

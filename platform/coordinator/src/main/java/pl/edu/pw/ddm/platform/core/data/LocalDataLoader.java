@@ -1,7 +1,5 @@
 package pl.edu.pw.ddm.platform.core.data;
 
-import jakarta.annotation.PostConstruct;
-import jakarta.annotation.PreDestroy;
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
@@ -15,6 +13,8 @@ import java.util.Map;
 import java.util.Optional;
 
 import com.google.common.collect.Iterables;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 import lombok.NonNull;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;

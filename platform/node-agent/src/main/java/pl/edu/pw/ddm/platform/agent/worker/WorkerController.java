@@ -12,12 +12,14 @@ import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -41,6 +43,9 @@ class WorkerController {
     private final HttpClient client = HttpClient.newBuilder()
             .version(HttpClient.Version.HTTP_1_1)
             .build();
+
+    @Value("${worker.response-timeout}")
+    private Duration responseTimeout;
 
     @PostMapping
     void start(@PathVariable String executionId,
@@ -86,11 +91,13 @@ class WorkerController {
             return;
         }
         var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + worker.port() + path))
-                .method(method, body)
-                .build();
+                .method(method, body);
+        if (!path.equals("/tasks")) {
+            request.timeout(responseTimeout);
+        }
         HttpResponse<InputStream> answer;
         try {
-            answer = client.send(request, BodyHandlers.ofInputStream());
+            answer = client.send(request.build(), BodyHandlers.ofInputStream());
         } catch (IOException e) {
             workerGone(worker.process(), method.equals("GET"), e, response);
             return;

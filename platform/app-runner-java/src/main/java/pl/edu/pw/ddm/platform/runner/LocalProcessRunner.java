@@ -1,5 +1,8 @@
 package pl.edu.pw.ddm.platform.runner;
 
+import java.time.LocalDateTime;
+import java.util.Optional;
+
 import lombok.AllArgsConstructor;
 import pl.edu.pw.ddm.platform.interfaces.algorithm.central.LocalProcessor;
 import pl.edu.pw.ddm.platform.interfaces.algorithm.central.Processor;
@@ -13,9 +16,6 @@ import pl.edu.pw.ddm.platform.runner.utils.AlgorithmProcessorInitializer;
 import pl.edu.pw.ddm.platform.runner.utils.ModelPersister;
 import pl.edu.pw.ddm.platform.runner.utils.PersistentIdStamper;
 import pl.edu.pw.ddm.platform.runner.utils.TransferSizeUtil;
-
-import java.time.LocalDateTime;
-import java.util.Optional;
 
 @AllArgsConstructor
 public class LocalProcessRunner {

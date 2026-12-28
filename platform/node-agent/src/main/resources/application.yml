@@ -17,8 +17,9 @@ coordinator:
 apps:
   runner:
     path: ./app-runner-java/build/libs/app-runner-java-0.0.1-SNAPSHOT-all.jar
-  algorithms:
-    - ./algorithms/clustering/aoptkm/build/libs/aoptkm-1.0-SNAPSHOT-all.jar
+
+worker:
+  response-timeout: 60s
 
 paths:
   root: /ddm

@@ -1,6 +1,5 @@
 package pl.edu.pw.ddm.platform.agent.data;
 
-import jakarta.annotation.PostConstruct;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -10,11 +9,12 @@ import java.nio.file.Paths;
 import java.util.Properties;
 
 import com.google.common.base.Preconditions;
+import jakarta.annotation.PostConstruct;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.util.FileSystemUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.util.FileSystemUtils;
 import pl.edu.pw.ddm.platform.agent.data.dto.DistanceFunctionDesc;
 
 @Slf4j

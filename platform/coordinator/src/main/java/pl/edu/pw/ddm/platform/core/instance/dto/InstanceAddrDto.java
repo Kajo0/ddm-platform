@@ -18,6 +18,8 @@ public class InstanceAddrDto {
     private Integer cpu;
     private Integer memory;
     private Integer disk;
+    private String internalAddress;
+    private String internalAgentPort;
 
     public String agentAddress() {
         return address + ":" + agentPort;

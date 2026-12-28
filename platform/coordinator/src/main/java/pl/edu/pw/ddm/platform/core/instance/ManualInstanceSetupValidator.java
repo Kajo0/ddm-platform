@@ -3,6 +3,7 @@ package pl.edu.pw.ddm.platform.core.instance;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
+import java.util.Objects;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -49,7 +50,9 @@ class ManualInstanceSetupValidator {
                         n.getAgentPort(),
                         n.getCpu(),
                         n.getMemoryInGb(),
-                        null)
+                        null,
+                        Objects.requireNonNullElse(n.getInternalAddress(), n.getAddress()),
+                        Objects.requireNonNullElse(n.getInternalAgentPort(), n.getAgentPort()))
                 ).collect(Collectors.toMap(InstanceConfig.InstanceNode::getId, n -> n));
 
         return new InstanceConfig.InstanceData(

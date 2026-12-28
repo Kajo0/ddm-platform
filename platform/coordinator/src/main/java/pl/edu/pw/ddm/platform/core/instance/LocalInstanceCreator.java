@@ -2,14 +2,16 @@ package pl.edu.pw.ddm.platform.core.instance;
 
 import jakarta.annotation.PreDestroy;
 import java.net.ServerSocket;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.function.Supplier;
 
+import com.github.dockerjava.api.DockerClient;
 import com.github.dockerjava.api.model.HostConfig;
 import com.github.dockerjava.api.model.PortBinding;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import pl.edu.pw.ddm.platform.core.util.IdGenerator;
@@ -26,44 +28,39 @@ class LocalInstanceCreator implements InstanceCreator {
     private final InstanceConfig instanceConfig;
     private final String coordinatorPort;
     private final String nodeAgentPort;
-    private final String sparkMasterPort;
-    private final String sparkMasterUiPort;
-    private final String sparkWorkerUiPort;
+    private final Supplier<DockerClient> clients;
 
+    @Autowired
     LocalInstanceCreator(InstanceConfig instanceConfig,
                          @Value("${server.port}") String serverPort,
-                         @Value("${communiaction.node-agent-port}") String nodeAgentPort,
-                         @Value("${communiaction.spark.master-port}") String sparkMasterPort,
-                         @Value("${communiaction.spark.master-ui-port}") String sparkMasterUiPort,
-                         @Value("${communiaction.spark.worker-ui-port}") String sparkWorkerUiPort) {
+                         @Value("${communiaction.node-agent-port}") String nodeAgentPort) {
+        this(instanceConfig, serverPort, nodeAgentPort, DockerClients::create);
+    }
+
+    LocalInstanceCreator(InstanceConfig instanceConfig, String serverPort, String nodeAgentPort,
+                         Supplier<DockerClient> clients) {
         this.instanceConfig = instanceConfig;
         this.coordinatorPort = serverPort;
         this.nodeAgentPort = nodeAgentPort;
-        this.sparkMasterPort = sparkMasterPort;
-        this.sparkMasterUiPort = sparkMasterUiPort;
-        this.sparkWorkerUiPort = sparkWorkerUiPort;
+        this.clients = clients;
     }
 
     @Override
     public String create(int workers, Integer cpuCores, Integer workerMemoryInGb, Integer masterMemoryInGb,
             Integer diskInGb) {
         var instanceId = IdGenerator.instanceId();
-        var client = DockerClients.create();
+        var client = clients.get();
 
         // Create network
         var networkName = "platform-network-" + instanceId;
-        var network = client.createNetworkCmd()
+        client.createNetworkCmd()
                 .withName(networkName)
                 .exec();
 
         // Create master node
-        var uiPort = findOpenPort().toString();
-        var masterPort = findOpenPort().toString();
         var agentPort = findOpenPort().toString();
         var masterName = "platform-master-" + instanceId;
-        var hc = new HostConfig()
-                .withPortBindings(PortBinding.parse(uiPort + ":" + sparkMasterUiPort), PortBinding.parse(masterPort + ":" + sparkMasterPort), PortBinding.parse(agentPort + ":" + nodeAgentPort))
-                .withNetworkMode(networkName);
+        var hc = hostConfig(networkName, agentPort);
         if (cpuCores != null) {
 //            hc.withCpuCount(cpuCores.longValue());
             hc.withCpuShares(DEFAULT_CPU_SHARES * cpuCores);
@@ -78,7 +75,7 @@ class LocalInstanceCreator implements InstanceCreator {
         log.debug("Creating master '{}'.", masterName);
         var masterContainer = client.createContainerCmd("ddm-platform-master")
                 .withName(masterName)
-                .withEnv(prepareMasterEnv(cpuCores, masterMemoryInGb))
+                .withEnv(prepareEnv())
                 .withHostConfig(hc)
                 .exec();
         // FIXME clean on error
@@ -96,34 +93,21 @@ class LocalInstanceCreator implements InstanceCreator {
                 null,
                 null,
                 false,
-                masterPort,
-                uiPort,
+                null,
+                null,
                 agentPort,
                 cpuCores,
                 masterMemoryInGb,
-                diskInGb)
+                diskInGb,
+                masterName,
+                nodeAgentPort)
         );
-
-        // FIXME not necessary for now but in some way possible to connect by ip containers
-//        Network inspect = client.inspectNetworkCmd()
-//                .withNetworkId(network.getId())
-//                .exec();
-//        String masterIp = inspect.getContainers()
-//                .values()
-//                .stream()
-//                .findFirst()
-//                .map(Network.ContainerNetworkConfig::getIpv4Address)
-//                .map(ipWithMask -> StringUtils.substringBefore(ipWithMask, "/"))
-//                .orElseThrow(() -> new IllegalStateException("Cannot find master ip address"));
 
         // Create worker nodes
         for (int i = 1; i <= workers; ++i) {
-            var port = findOpenPort().toString();
             var workerAgentPort = findOpenPort().toString();
-            var hcw = new HostConfig()
-                    .withPortBindings(PortBinding.parse(port + ":" + sparkWorkerUiPort), PortBinding.parse(workerAgentPort + ":" + nodeAgentPort))
-//                    .withExtraHosts("spark-master:" + masterIp) // FIXME for master cannot be done and name is in node-agent application.yml so commented fo now
-                    .withNetworkMode(networkName);
+            var containerName = "platform-worker-" + i + "-" + instanceId;
+            var hcw = hostConfig(networkName, workerAgentPort);
             if (cpuCores != null) {
 //                hcw.withCpuCount(cpuCores.longValue());
                 hcw.withCpuShares(DEFAULT_CPU_SHARES * cpuCores);
@@ -135,11 +119,10 @@ class LocalInstanceCreator implements InstanceCreator {
                 hcw.withDiskQuota(diskInGb.longValue() * GB_BYTE_MULTIPLIER);
             }
 
-            var containerName = "platform-worker-" + i + "-" + instanceId;
             log.debug("Creating worker '{}'.", containerName);
             var container = client.createContainerCmd("ddm-platform-worker")
                     .withName(containerName)
-                    .withEnv(prepareWorkerEnv(masterName, cpuCores, workerMemoryInGb))
+                    .withEnv(prepareEnv())
                     .withHostConfig(hcw)
                     .exec();
             // FIXME clean on error
@@ -157,12 +140,14 @@ class LocalInstanceCreator implements InstanceCreator {
                     null,
                     null,
                     false,
-                    port,
+                    null,
                     null,
                     workerAgentPort,
                     cpuCores,
                     workerMemoryInGb,
-                    diskInGb)
+                    diskInGb,
+                    containerName,
+                    nodeAgentPort)
             );
         }
 
@@ -188,7 +173,7 @@ class LocalInstanceCreator implements InstanceCreator {
             return false;
         }
 
-        var client = DockerClients.create();
+        var client = clients.get();
         // FIXME first workers, then master
         instance.getNodes()
                 .values()
@@ -234,46 +219,15 @@ class LocalInstanceCreator implements InstanceCreator {
         }
     }
 
-    private List<String> prepareMasterEnv(Integer cpuCount, Integer memoryInGb) {
-        List<String> envs = new ArrayList<>();
-        envs.add("INIT_DAEMON_STEP=setup_spark");
-        envs.add("COORDINATOR_HOST=");
-        envs.add("COORDINATOR_PORT=" + coordinatorPort);
-
-        if (cpuCount != null) {
-            log.info("Setting master cores count={}.", cpuCount);
-            envs.add("SPARK_WORKER_CORES=" + cpuCount);
-            envs.add("SPARK_EXECUTOR_CORES=" + cpuCount);
-        }
-        if (memoryInGb != null) {
-            log.info("Setting master memory in gb={}.", memoryInGb);
-            envs.add("SPARK_DRIVER_MEMORY=" + memoryInGb + "G");
-            envs.add("SPARK_EXECUTOR_MEMORY=" + memoryInGb + "G");
-            envs.add("SPARK_WORKER_MEMORY=" + memoryInGb + "g");
-        }
-
-        return envs;
+    private HostConfig hostConfig(String networkName, String publishedAgentPort) {
+        return new HostConfig()
+                .withPortBindings(PortBinding.parse("127.0.0.1:" + publishedAgentPort + ":" + nodeAgentPort))
+                .withExtraHosts("host.docker.internal:host-gateway")
+                .withNetworkMode(networkName);
     }
 
-    private List<String> prepareWorkerEnv(String masterName, Integer cpuCount, Integer memoryInGb) {
-        List<String> envs = new ArrayList<>();
-        envs.add("SPARK_MASTER=spark://" + masterName + ":" + sparkMasterPort);
-        envs.add("COORDINATOR_HOST=");
-        envs.add("COORDINATOR_PORT=" + coordinatorPort);
-
-        if (cpuCount != null) {
-            log.info("Setting worker cores count={}.", cpuCount);
-            envs.add("SPARK_WORKER_CORES=" + cpuCount);
-            envs.add("SPARK_EXECUTOR_CORES=" + cpuCount);
-        }
-        if (memoryInGb != null) {
-            log.info("Setting worker memory in gb={}.", memoryInGb);
-            envs.add("SPARK_DRIVER_MEMORY=" + memoryInGb + "G");
-            envs.add("SPARK_EXECUTOR_MEMORY=" + memoryInGb + "G");
-            envs.add("SPARK_WORKER_MEMORY=" + memoryInGb + "g");
-        }
-
-        return envs;
+    private List<String> prepareEnv() {
+        return List.of("COORDINATOR_HOST=http://host.docker.internal", "COORDINATOR_PORT=" + coordinatorPort);
     }
 
 }

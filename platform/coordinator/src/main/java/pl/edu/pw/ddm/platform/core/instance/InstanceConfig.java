@@ -127,6 +127,8 @@ class InstanceConfig {
         private Integer cpu;
         private Integer memory;
         private Integer disk;
+        private String internalAddress;
+        private String internalAgentPort;
 
         @Override
         public String toString() {

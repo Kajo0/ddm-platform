@@ -5,5 +5,3 @@ apps:
   algorithms:
     - /apps/aoptkm.jar
 
-spark:
-  master-host: spark-master

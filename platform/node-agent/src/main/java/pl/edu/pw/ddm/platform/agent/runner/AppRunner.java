@@ -1,6 +1,10 @@
 package pl.edu.pw.ddm.platform.agent.runner;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
+import java.util.ArrayList;
+import org.springframework.web.client.RestClientException;
+import pl.edu.pw.ddm.platform.runner.utils.Json;
+import jakarta.annotation.PostConstruct;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
@@ -18,8 +22,6 @@ import java.util.StringTokenizer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Iterables;
 import lombok.Builder;
 import lombok.Data;
@@ -28,8 +30,6 @@ import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
-import org.apache.spark.launcher.SparkAppHandle;
-import org.apache.spark.launcher.SparkLauncher;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.core.env.Environment;
@@ -48,6 +48,8 @@ import pl.edu.pw.ddm.platform.distfunc.EuclideanDistance;
 @EnableConfigurationProperties({AppAlgorithmsConfig.class, CoordinatorApiConfig.class})
 public class AppRunner {
 
+    private static final String DRIVER_CLASS = "pl.edu.pw.ddm.platform.runner.CentralRunner";
+
     @Value("${paths.datasets}")
     private String datasetsPath;
 
@@ -57,33 +59,21 @@ public class AppRunner {
     @Value("${paths.execution.logs.central-filename}")
     private String centralLogFilename;
 
-    @Value("${spark.master-host:}")
-    private String sparkMasterHost;
-
-    @Value("${spark.master-port}")
-    private String sparkMasterPort;
-
-    // TODO extract all sparkXXX to properties component
-    @Value("${spark.driver-port}")
-    private String sparkDriverPort;
-
-    @Value("${spark.block-manager-port}")
-    private String sparkBlockManagerPort;
-
     private final RestTemplate restTemplate;
     private final AlgorithmLoader algorithmLoader;
     private final DistanceFunctionLoader distanceFunctionLoader;
     private final LocalExecutionStatusPersister executionStatusPersister;
     private final CoordinatorApiConfig coordinatorApiConfig;
-    private final String sparkHome;
     private final String runnerJarPath;
-    private final String runnerMainClass;
     private final List<String> algorithmsJarsPaths;
     private final boolean agentOnMasterNode;
 
     private String coordinatorBaseUrl;
 
-    private SparkAppHandle runningApp;
+    private Process driver;
+    private String runningExecutionId;
+    private List<String> runningWorkers = List.of();
+    private boolean stopRequested;
 
     AppRunner(RestTemplate restTemplate,
               AlgorithmLoader algorithmLoader,
@@ -91,67 +81,36 @@ public class AppRunner {
               LocalExecutionStatusPersister executionStatusPersister,
               AppAlgorithmsConfig algorithmsConfig,
               CoordinatorApiConfig coordinatorApiConfig,
-              Environment env,
-              @Value("${spark.home}") String sparkHome) {
+              Environment env) {
         this.restTemplate = restTemplate;
         this.algorithmLoader = algorithmLoader;
         this.distanceFunctionLoader = distanceFunctionLoader;
         this.executionStatusPersister = executionStatusPersister;
-        this.sparkHome = sparkHome;
         this.coordinatorApiConfig = coordinatorApiConfig;
         this.runnerJarPath = algorithmsConfig.getRunner().getPath();
-        this.runnerMainClass = algorithmsConfig.getRunner().getMainClass();
         this.algorithmsJarsPaths = algorithmsConfig.getAlgorithms();
         this.agentOnMasterNode = env.acceptsProfiles(Profiles.of(ProfileConstants.NON_DEVELOPMENT_MASTER_NODE));
 
         this.coordinatorBaseUrl = coordinatorApiConfig.getBaseUrl();
     }
 
-    public String run(AppRunnerParamsDto params) throws IOException {
+    public synchronized String run(AppRunnerParamsDto params) throws IOException {
         if (isProgramRunning()) {
             throw new IllegalStateException("App already running");
         }
 
         String executionId = IdGenerator.generate();
-
         Pair<String, String> nodeAddresses = getNodesAddresses(params.instanceId);
         String masterNode = nodeAddresses.getLeft();
         String workerNodes = nodeAddresses.getRight();
 
         // TODO make one log with marked errors
         File logFile = prepareMasterLogFile(executionId);
-
-        SparkLauncher launcher = new SparkLauncher()
-                .setSparkHome(sparkHome)
-                .setMaster("spark://" + masterNode)
-                .setAppName(params.algorithmId + " (" + params.trainDataId + ") " + executionId) // FIXME
-                .setAppResource(runnerJarPath)
-                .setMainClass(runnerMainClass)
-                .redirectOutput(logFile)
-                .redirectError(logFile)
-                .addSparkArg("spark.locality.wait", "3600s")
-                .setDeployMode("client")
-                .setConf("spark.task.maxFailures", "1")
-                .setConf("spark.driver.port", sparkDriverPort)
-                .setConf("spark.blockManager.port", sparkBlockManagerPort)
-                .setConf("spark.shuffle.io.connectionTimeout", "1s")
-                .setConf("spark.shuffle.io.maxRetries", "1")
-                .setConf("spark.network.timeout", "10000000")
-                .setConf("spark.executor.heartbeatInterval", "10000000")
-                .setConf("spark.rpc.message.maxSize", "512")
-                .setConf(SparkLauncher.EXECUTOR_CORES, String.valueOf(params.cpuCount))
-                .setConf(SparkLauncher.EXECUTOR_MEMORY, params.memoryInGb + "g");
-
-        if (StringUtils.isNotBlank(sparkMasterHost)) {
-            launcher.setConf("spark.driver.host", sparkMasterHost);
-        }
-
         ArgJsonBuilder.ArgJsonBuilderBuilder jsonArgsBuilder = ArgJsonBuilder.toBuilder(params, masterNode, workerNodes, executionId);
+        List<String> jars = new ArrayList<>();
+        jars.add(algorithmLoader.pathToFile(params.algorithmId).toAbsolutePath().toString());
 
-        Path algPath = algorithmLoader.pathToFile(params.algorithmId);
-        launcher.addJar(algPath.toString());
         // TODO optionally add predefined if requested
-
         AlgorithmDesc algDesc = algorithmLoader.description(params.algorithmId);
         jsonArgsBuilder.algorithmPackageName(algDesc.getPackageName());
         jsonArgsBuilder.pipeline(algDesc.getPipeline());
@@ -159,7 +118,7 @@ public class AppRunner {
         if (params.distanceFunctionId != null) {
             log.info("Adding jar with custom distance function with id '{}' and name '{}'.", params.distanceFunctionId, params.distanceFunctionName);
             Path funcPath = distanceFunctionLoader.pathToFile(params.distanceFunctionId);
-            launcher.addJar(funcPath.toString());
+            jars.add(funcPath.toAbsolutePath().toString());
 
             jsonArgsBuilder.distanceFunctionPackageName(distanceFunctionLoader.description(params.distanceFunctionId).getPackageName());
         } else {
@@ -167,43 +126,78 @@ public class AppRunner {
             jsonArgsBuilder.distanceFunctionPackageName(EuclideanDistance.class.getPackage().getName());
         }
 
-        String jsonArgs = jsonArgsBuilder.datasetsPath(datasetsPath)
+        String jsonArgs = Json.MAPPER.writeValueAsString(jsonArgsBuilder.datasetsPath(datasetsPath)
                 .executionPath(executionPath)
-                .build()
-                .toJsonArgs();
-        log.info("Launching spark process on master '{}' with args: '{}'.", masterNode, jsonArgs);
-        runningApp = launcher.addAppArgs(jsonArgs)
-                .startApplication(new AppHandleListener());
+                .workerJars(jars)
+                .build());
+
+        var classpath = new ArrayList<String>();
+        classpath.add(runnerJarPath);
+        classpath.addAll(jars);
+
+        log.info("Launching driver on master '{}' with args: '{}'.", masterNode, jsonArgs);
+        driver = new ProcessBuilder(
+                Path.of(System.getProperty("java.home"), "bin", "java").toString(),
+                "-Xmx" + params.memoryInGb + "g",
+                "-XX:ActiveProcessorCount=" + params.cpuCount,
+                "-cp", String.join(File.pathSeparator, classpath),
+                DRIVER_CLASS,
+                jsonArgs)
+                .redirectErrorStream(true)
+                .redirectOutput(logFile)
+                .start();
+        runningExecutionId = executionId;
+        runningWorkers = List.of(workerNodes.split(","));
+        stopRequested = false;
+        driver.onExit()
+                .thenAccept(process -> onDriverExit(process, executionId));
 
         return executionId;
     }
 
-    public boolean isProgramRunning() {
-        return runningApp != null && !runningApp.getState().isFinal();
+    public synchronized boolean isProgramRunning() {
+        return driver != null && driver.isAlive();
     }
 
-    public boolean stopProgram(String executionId, String appId) {
-        // TODO make use of arguments
-        if (!isProgramRunning()) {
+    public synchronized boolean stopProgram(String executionId, String appId) {
+        if (!isProgramRunning() || !executionId.equals(runningExecutionId)) {
             log.warn("No App is not running.");
             return false;
-        } else {
-            // TODO check for events if really stopped and eventually kill it
-            log.warn("Stopping program with executionId '{}' and appId '{}'.", executionId, appId);
-            runningApp.stop();
+        }
+
+        log.warn("Stopping program with executionId '{}' and appId '{}'.", executionId, appId);
+        stopRequested = true;
+        driver.destroyForcibly();
+        driver.onExit().join();
+        executionStatusPersister.stop(executionId);
+        stopWorkers(executionId, runningWorkers);
+        return true;
+    }
+
+    @PreDestroy
+    void destroy() {
+        if (isProgramRunning()) {
+            stopProgram(runningExecutionId, runningExecutionId);
+        }
+    }
+
+    private synchronized void onDriverExit(Process process, String executionId) {
+        if (stopRequested || !executionId.equals(runningExecutionId)) {
+            return;
+        }
+        if (executionStatusPersister.failUnlessCompleted(executionId,
+                "Driver process exited with code " + process.exitValue() + ". See the central log.")) {
+            stopWorkers(executionId, runningWorkers);
+        }
+    }
+
+    private void stopWorkers(String executionId, List<String> workers) {
+        for (String worker : workers) {
             try {
-                executionStatusPersister.stop(executionId);
-            } catch (IOException e) {
-                log.warn("Status not found so creating stopped one for executionId '{}' and appId '{}'.", executionId, appId);
-                executionStatusPersister.init(executionId, appId);
-                try {
-                    executionStatusPersister.stop(executionId);
-                } catch (IOException ex) {
-                    log.error("Exception during saving stop status for app.", ex);
-                    // ignore
-                }
+                restTemplate.delete("http://" + worker + "/agent/worker/" + executionId);
+            } catch (RestClientException e) {
+                log.warn("Could not stop worker on '{}': {}", worker, e.getMessage());
             }
-            return true;
         }
     }
 
@@ -216,7 +210,7 @@ public class AppRunner {
 
     /**
      * @param instanceId
-     * @return comma separated master and workers addresses with ports eg. (sparkmaster:1234;worker1:1111,worker2:2222)
+     * @return comma separated master and workers addresses with ports eg. (master:1234;worker1:1111,worker2:2222)
      */
     @SneakyThrows
     private Pair<String, String> getNodesAddresses(String instanceId) {
@@ -228,8 +222,8 @@ public class AppRunner {
 
         String master;
         if (agentOnMasterNode) {
-            master = InetAddress.getLocalHost().getHostName() + ":" + sparkMasterPort;
-            log.info("Setting spark master address to: '{}'.", master);
+            master = InetAddress.getLocalHost().getHostName();
+            log.info("Setting master address to: '{}'.", master);
         } else {
             master = Optional.of(map.get("master"))
                     .map(Iterables::getOnlyElement)
@@ -309,6 +303,9 @@ public class AppRunner {
         private String distanceFunctionName;
         private String executionId;
         private Map<String, String> executionParams;
+        private List<String> workerJars;
+        private int cpuCount;
+        private int memoryInGb;
 
         private static ArgJsonBuilderBuilder toBuilder(AppRunnerParamsDto params, String masterNode, String workerNodes, String executionId) {
             return ArgJsonBuilder.builder()
@@ -321,11 +318,9 @@ public class AppRunner {
                     .testDataId(params.testDataId)
                     .distanceFunctionId(params.distanceFunctionId)
                     .distanceFunctionName(params.distanceFunctionName)
-                    .executionParams(params.executionParams);
-        }
-
-        private String toJsonArgs() throws JsonProcessingException {
-            return new ObjectMapper().writeValueAsString(this);
+                    .executionParams(params.executionParams)
+                    .cpuCount(params.cpuCount)
+                    .memoryInGb(params.memoryInGb);
         }
     }
 

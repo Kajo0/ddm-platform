@@ -13,18 +13,10 @@ coordinator:
     port: ${COORDINATOR_PORT:7000}
     addresses: /coordinator/command/instance/info/
 
-spark:
-  home: ${SPARK_HOME}
-  master-host:
-  master-port: 7077
-  driver-port: 11000
-  block-manager-port: 12000
-
 # TODO AppAlgorithmsConfig include as dependency and run
 apps:
   runner:
     path: ./app-runner-java/build/libs/app-runner-java-0.0.1-SNAPSHOT-all.jar
-    main-class: pl.edu.pw.ddm.platform.runner.CentralRunner
   algorithms:
     - ./algorithms/clustering/aoptkm/build/libs/aoptkm-1.0-SNAPSHOT-all.jar
 
@@ -46,4 +38,7 @@ paths:
 # ^^^   don't change as ControlFileNames is source of truth ^^^
     logs:
       central-filename: central.log
-      spark-work-dir: /spark/work
+      worker-filename: worker.log
+
+springdoc:
+  paths-to-match: /agent/**

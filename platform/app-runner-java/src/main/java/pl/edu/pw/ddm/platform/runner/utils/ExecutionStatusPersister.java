@@ -73,8 +73,11 @@ public class ExecutionStatusPersister {
         next(ExecutionStage.SUMMARIZING);
     }
 
-    public void stop() {
-        next(ExecutionStage.STOPPED);
+    public void stop(String message) {
+        ExecutionStatus status = load(executionId);
+        status.next(ExecutionStage.STOPPED);
+        status.setMessage(message);
+        save(status);
     }
 
     public void finish() {

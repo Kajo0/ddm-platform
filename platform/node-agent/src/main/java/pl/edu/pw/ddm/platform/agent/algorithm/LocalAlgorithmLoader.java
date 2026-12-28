@@ -1,6 +1,6 @@
 package pl.edu.pw.ddm.platform.agent.algorithm;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -12,7 +12,7 @@ import java.util.Properties;
 import com.google.common.base.Preconditions;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.io.FileUtils;
+import org.springframework.util.FileSystemUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import pl.edu.pw.ddm.platform.agent.algorithm.dto.AlgorithmDesc;
@@ -35,7 +35,7 @@ class LocalAlgorithmLoader implements AlgorithmLoader {
         if (exist) {
             log.info("Previous algorithm file deleted.");
         }
-        FileUtils.deleteDirectory(path.getParent().toFile());
+        FileSystemUtils.deleteRecursively(path.getParent());
         Files.createDirectories(path.getParent());
 
         log.info("Saving algorithm file with id '{}'.", algorithmDesc.getId());

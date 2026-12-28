@@ -17,7 +17,6 @@ class AppAlgorithmsConfig {
     static class RunnerConfig {
 
         private String path;
-        private String mainClass;
     }
 
 }

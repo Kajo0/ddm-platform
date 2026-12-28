@@ -1,6 +1,6 @@
 package pl.edu.pw.ddm.platform.agent.data;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;

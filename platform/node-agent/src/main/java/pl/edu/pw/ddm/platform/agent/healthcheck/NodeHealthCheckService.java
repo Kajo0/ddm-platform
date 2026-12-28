@@ -5,11 +5,11 @@ import org.springframework.stereotype.Service;
 
 @Slf4j
 @Service
-class SparkHealthCheckService implements HealthCheckService {
+class NodeHealthCheckService implements HealthCheckService {
 
     @Override
     public boolean ready() {
-        // TODO check if spark master/worker is working connected etc
+        // TODO check if the node is working and connected etc
         log.info("Checking health (ok).");
         return true;
     }

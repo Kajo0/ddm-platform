@@ -1,52 +1,22 @@
 plugins {
     id 'java'
     id 'groovy'
-    id 'maven-publish'
-}
-
-group 'pl.edu.pw.ddm.platform'
-version '0.0.1-SNAPSHOT'
-
-sourceCompatibility = JavaVersion.VERSION_12
-
-repositories {
-    mavenLocal()
-    mavenCentral()
-}
-
-publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            from components.java
-        }
-    }
 }
 
 dependencies {
-    implementation 'pl.edu.pw.ddm.platform:model-interface:0.0.1-SNAPSHOT'
+    implementation project(':model-interface')
 
-    implementation 'com.google.guava:guava:29.0-jre'
-    implementation 'org.apache.commons:commons-math3:3.6.1'
-    compileOnly 'org.slf4j:slf4j-api:1.7.30'
+    implementation libs.guava
+    implementation libs.commons.math3
+    compileOnly libs.slf4j.api
 
-    compileOnly 'org.projectlombok:lombok:1.18.12'
-    annotationProcessor 'org.projectlombok:lombok:1.18.12'
+    compileOnly libs.lombok
+    annotationProcessor libs.lombok
 
-    testImplementation 'pl.edu.pw.ddm.platform.testing:interfaces-impl:0.0.1-SNAPSHOT'
-    testImplementation 'org.slf4j:slf4j-api:1.7.30'
-    testImplementation 'org.slf4j:slf4j-simple:1.7.30'
+    testImplementation project(':testing:interfaces-impl')
+    testImplementation libs.slf4j.api
+    testImplementation libs.slf4j.simple
 
-    testImplementation platform('org.spockframework:spock-bom:2.0-M1-groovy-2.5')
-    testImplementation 'org.spockframework:spock-core'
-    testImplementation 'de.lmu.ifi.dbs.elki:elki-data-generator:0.7.5'
-    testImplementation 'jfree:jfreechart:1.0.13'
-    testRuntime 'net.bytebuddy:byte-buddy:1.9.3'
-}
-
-test {
-    useJUnitPlatform()
-
-    testLogging {
-        showStandardStreams = true
-    }
+    testImplementation libs.elki.generator
+    testImplementation libs.jfreechart
 }

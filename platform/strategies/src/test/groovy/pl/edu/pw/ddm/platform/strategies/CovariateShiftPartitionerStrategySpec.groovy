@@ -2,10 +2,10 @@ package pl.edu.pw.ddm.platform.strategies
 
 import org.apache.commons.math3.stat.descriptive.SummaryStatistics
 import org.jfree.chart.ChartFactory
-import org.jfree.chart.ChartUtilities
+import org.jfree.chart.ChartUtils
 import org.jfree.chart.plot.PlotOrientation
 import org.jfree.data.function.NormalDistributionFunction2D
-import org.jfree.data.general.DatasetUtilities
+import org.jfree.data.general.DatasetUtils
 import org.jfree.data.statistics.HistogramDataset
 import org.jfree.data.xy.XYSeriesCollection
 import pl.edu.pw.ddm.platform.interfaces.data.strategy.PartitionerStrategy
@@ -36,8 +36,8 @@ class CovariateShiftPartitionerStrategySpec extends Specification {
 
         // for more data tests:
         // use imports for generator below:
-        //   import de.lmu.ifi.dbs.elki.data.synthetic.bymodel.GeneratorSingleCluster
-        //   import de.lmu.ifi.dbs.elki.math.statistics.distribution.NormalDistribution
+        //   import elki.data.synthetic.bymodel.GeneratorSingleCluster
+        //   import elki.math.statistics.distribution.NormalDistribution
 //        def classes = ['A', 'B', 'C', 'D']
 //        def rand = new Random()
 //        (201..600).each {
@@ -125,7 +125,7 @@ class CovariateShiftPartitionerStrategySpec extends Specification {
                     .each { values[i++] = it }
 
             def n1 = new NormalDistributionFunction2D(stats.getMean(), stats.getStandardDeviation())
-            def s1 = DatasetUtilities.sampleFunction2DToSeries(n1, stats.getMin(), stats.getMax(), (int) stats.getN() as int, "split " + splitK)
+            def s1 = DatasetUtils.sampleFunction2DToSeries(n1, stats.getMin(), stats.getMax(), (int) stats.getN() as int, "split " + splitK)
             lineDataset.addSeries(s1)
 
             histogramDataset.addSeries("split " + splitK, values, 50)
@@ -149,8 +149,8 @@ class CovariateShiftPartitionerStrategySpec extends Specification {
                 true)
 
         Files.createDirectories(Path.of(DEBUG_PATH))
-        ChartUtilities.saveChartAsPNG(new File("${DEBUG_PATH}histogram.png"), histChart, 600, 400)
-        ChartUtilities.saveChartAsPNG(new File("${DEBUG_PATH}distribution.png"), lineChart, 600, 400)
+        ChartUtils.saveChartAsPNG(new File("${DEBUG_PATH}histogram.png"), histChart, 600, 400)
+        ChartUtils.saveChartAsPNG(new File("${DEBUG_PATH}distribution.png"), lineChart, 600, 400)
 
         true
     }
@@ -178,7 +178,7 @@ class CovariateShiftPartitionerStrategySpec extends Specification {
                     true)
 
             Files.createDirectories(Path.of(DEBUG_PATH))
-            ChartUtilities.saveChartAsPNG(new File("${DEBUG_PATH}histogram_" + splitK + ".png"), chart, 600, 400)
+            ChartUtils.saveChartAsPNG(new File("${DEBUG_PATH}histogram_" + splitK + ".png"), chart, 600, 400)
         }
 
         true

@@ -10,6 +10,11 @@ smile = "7.4.0"
 commons-lang3 = "3.22.0"
 byte-buddy = "1.18.17"
 
+commons-math3 = "3.6.1"
+slf4j = "2.0.20"
+elki = "0.8.0"
+jfreechart = "1.5.6"
+
 [libraries]
 groovy = { module = "org.apache.groovy:groovy", version.ref = "groovy" }
 groovy-nio = { module = "org.apache.groovy:groovy-nio", version.ref = "groovy" }
@@ -23,6 +28,13 @@ weka = { module = "nz.ac.waikato.cms.weka:weka-stable", version.ref = "weka" }
 smile-core = { module = "com.github.haifengl:smile-core", version.ref = "smile" }
 commons-lang3 = { module = "org.apache.commons:commons-lang3", version.ref = "commons-lang3" }
 byte-buddy = { module = "net.bytebuddy:byte-buddy", version.ref = "byte-buddy" }
+
+commons-math3 = { module = "org.apache.commons:commons-math3", version.ref = "commons-math3" }
+slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
+slf4j-simple = { module = "org.slf4j:slf4j-simple", version.ref = "slf4j" }
+elki-all = { module = "io.github.elki-project:elki", version.ref = "elki" }
+elki-generator = { module = "io.github.elki-project:elki-data-generator", version.ref = "elki" }
+jfreechart = { module = "org.jfree:jfreechart", version.ref = "jfreechart" }
 
 [plugins]
 shadow = { id = "com.gradleup.shadow", version = "9.6.1" }

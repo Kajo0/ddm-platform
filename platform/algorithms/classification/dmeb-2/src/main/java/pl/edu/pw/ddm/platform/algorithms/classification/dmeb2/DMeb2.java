@@ -16,8 +16,8 @@ import java.util.Random;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import de.lmu.ifi.dbs.elki.data.synthetic.bymodel.GeneratorSingleCluster;
-import de.lmu.ifi.dbs.elki.math.statistics.distribution.NormalDistribution;
+import elki.data.synthetic.bymodel.GeneratorSingleCluster;
+import elki.math.statistics.distribution.NormalDistribution;
 import pl.edu.pw.ddm.platform.algorithms.classification.dmeb2.utils.DummySVMModel;
 import pl.edu.pw.ddm.platform.algorithms.classification.dmeb2.utils.LabeledObservation;
 import pl.edu.pw.ddm.platform.algorithms.classification.dmeb2.utils.LabelledWrapper;
@@ -347,7 +347,7 @@ public class DMeb2 implements LocalProcessor<LocalMinMaxModel>,
                     GeneratorSingleCluster gsc = new GeneratorSingleCluster("dummy", lw.getElements(), 1, rand);
 
                     for (int i = 0; i < lw.getFeatures().length; ++i) {
-                        gsc.addGenerator(new NormalDistribution(lw.getMean()[i], lw.getStddev()[i], rand));
+                        gsc.addGenerator(new NormalDistribution(lw.getMean()[i], lw.getStddev()[i]), rand);
                     }
 
                     double percentf = percent;

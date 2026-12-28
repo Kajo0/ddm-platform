@@ -26,8 +26,6 @@ class AlgorithmCommandController {
     @SneakyThrows
     @PostMapping("load")
     String loadAlgorithm(@RequestParam("file") MultipartFile file) {
-        Preconditions.checkState("application/x-java-archive".equals(file.getContentType()),
-                "File is not application/x-java-archive");
         Preconditions.checkState(FilenameUtils.isExtension(file.getOriginalFilename(), "jar"), "File is not .jar");
 
         var req = AlgorithmFacade.LoadRequest.builder()

@@ -64,13 +64,13 @@ export class RestService {
     return this.http.get<DataConfig>(`${this.baseUrl}/data/info`);
   }
 
-  dataUpload(file: File, separator: string, labelIndex: number, idIndex?: number, vectorizeStrings?: boolean, deductType?: boolean, extractTrainPercentage?: number, expandAmount?: number, seed?: number): Observable<any> {
+  dataUpload(file: File, separator: string, labelIndex: number, idIndex?: number | null, vectorizeStrings?: boolean, deductType?: boolean, extractTrainPercentage?: number, expandAmount?: number, seed?: number): Observable<any> {
     const formData = new FormData();
     formData.append('dataFile', file, file.name);
     formData.append('separator', separator);
     formData.append('labelIndex', String(labelIndex));
 
-    if (idIndex !== undefined) {
+    if (idIndex != null) {
       formData.append('idIndex', String(idIndex));
     }
     if (vectorizeStrings) {
@@ -86,10 +86,10 @@ export class RestService {
       formData.append('expandAmount', String(expandAmount));
     }
     if (seed) {
-      formData.append('expandAmount', String(seed));
+      formData.append('seed', String(seed));
     }
 
-    return this.http.post(`${this.baseUrl}/data/load/file`, formData);
+    return this.http.post(`${this.baseUrl}/data/load/file`, formData, {responseType: 'text'});
   }
 
   dataDistanceFunctionsLoadInfo(): Observable<DistanceFunctionConfig> {

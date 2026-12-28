@@ -165,11 +165,6 @@ class KmeansWekaSpec extends Specification {
         void collect(String id, String result) {
             results[id] = result
         }
-
-        @Override
-        void collect(String id, double result) {
-            results[id] = result as String
-        }
     }
 
 }

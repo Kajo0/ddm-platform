@@ -1,5 +1,7 @@
 package pl.edu.pw.ddm.platform.agent.data;
 
+import java.io.InputStream;
+
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -7,7 +9,7 @@ import pl.edu.pw.ddm.platform.agent.data.dto.DataDesc;
 
 public interface DataLoader {
 
-    boolean save(byte[] bytes, DataType type, DataDesc dataDesc);
+    boolean save(InputStream content, DataType type, DataDesc dataDesc);
 
     @Getter
     @AllArgsConstructor(access = AccessLevel.PRIVATE)

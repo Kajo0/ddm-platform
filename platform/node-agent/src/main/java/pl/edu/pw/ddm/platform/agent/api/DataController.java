@@ -40,7 +40,9 @@ class DataController {
                 .colTypes(colTypes.split(","))
                 .build();
         DataLoader.DataType dataType = DataLoader.DataType.ofType(typeCode);
-        dataLoader.save(dataFile.getBytes(), dataType, desc);
+        try (var content = dataFile.getInputStream()) {
+            dataLoader.save(content, dataType, desc);
+        }
         return "ok";
     }
 
@@ -54,7 +56,9 @@ class DataController {
                 .packageName(distanceFunctionPackage)
                 .functionName(distanceFunctionName)
                 .build();
-        distanceFunctionLoader.save(distanceFunctionFile.getBytes(), desc);
+        try (var content = distanceFunctionFile.getInputStream()) {
+            distanceFunctionLoader.save(content, desc);
+        }
         return "ok";
     }
 

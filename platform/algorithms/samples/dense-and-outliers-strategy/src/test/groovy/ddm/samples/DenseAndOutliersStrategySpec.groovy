@@ -22,67 +22,46 @@ class DenseAndOutliersStrategySpec extends Specification {
     def setupSpec() {
         sourceFile = tempFileCreator.create('setup.txt')
         sourceFile.append("1,0,A\n")
-        sourceFile.append("2,1,A\n")
-        sourceFile.append("3,5,A\n")
-        sourceFile.append("4,2,B\n")
-        sourceFile.append("5,2,B\n")
-        sourceFile.append("6,8,B\n")
-        sourceFile.append("7,7,C\n")
-        sourceFile.append("8,5,C\n")
-        sourceFile.append("9,17,C\n")
+        sourceFile.append("2,9,A\n")
+        sourceFile.append("3,10,A\n")
+        sourceFile.append("4,11,A\n")
+        sourceFile.append("5,20,A\n")
+        sourceFile.append("6,100,B\n")
+        sourceFile.append("7,109,B\n")
+        sourceFile.append("8,110,B\n")
+        sourceFile.append("9,111,B\n")
+        sourceFile.append("10,120,B\n")
     }
 
     def cleanupSpec() {
         tempFileCreator.cleanup()
     }
 
-    def "should prepare more dense data distribution"() {
-        setup:
-        def partitioner = new DenseAndOutliersStrategy()
-        def dataDesc = new PartitionerStrategy.DataDesc(
-                numberOfSamples: 9,
-                separator: ',',
-                idIndex: 0,
-                labelIndex: 2,
-                attributesAmount: 1,
-                colTypes: [NUMERIC, NUMERIC, NOMINAL],
-                filesLocations: [sourceFile.toString()]
-        )
-        def params = PartitionerStrategy.StrategyParameters.builder()
-                .partitions(2)
-                .customParams('0.5')
-                .distanceFunction(new EuclideanDistance())
-                .build()
-
+    def "should put dense samples of every label on the first node and outliers on the second"() {
         when:
-        def partitions = partitioner.partition(dataDesc, params, tempFileCreator)
+        def partitions = partition('0.5')
 
         then:
-        partitions.size() == 2
-
-        and:
-        def lines0 = partitions[0].readLines()
-        lines0.size() == 4
-        lines0[0] == '2,1,A'
-        lines0[1] == '4,2,B'
-        lines0[2] == '5,2,B'
-        lines0[3] == '7,7,C'
-
-
-        def lines1 = partitions[1].readLines()
-        lines1.size() == 5
-        lines1[0] == '1,0,A'
-        lines1[1] == '3,5,A'
-        lines1[2] == '6,8,B'
-        lines1[3] == '8,5,C'
-        lines1[4] == '9,17,C'
+        partitions*.readLines() == [
+                ['3,10,A', '2,9,A', '4,11,A', '8,110,B', '7,109,B', '9,111,B'],
+                ['1,0,A', '5,20,A', '6,100,B', '10,120,B']
+        ]
     }
 
-    def "should prepare more outliers data distribution"() {
-        setup:
-        def partitioner = new DenseAndOutliersStrategy()
+    def "should keep only samples nearest to the center as dense for a small percent"() {
+        when:
+        def partitions = partition('0.2')
+
+        then:
+        partitions*.readLines() == [
+                ['3,10,A', '8,110,B'],
+                ['2,9,A', '4,11,A', '1,0,A', '5,20,A', '7,109,B', '9,111,B', '6,100,B', '10,120,B']
+        ]
+    }
+
+    private List<Path> partition(String percent) {
         def dataDesc = new PartitionerStrategy.DataDesc(
-                numberOfSamples: 9,
+                numberOfSamples: 10,
                 separator: ',',
                 idIndex: 0,
                 labelIndex: 2,
@@ -92,32 +71,10 @@ class DenseAndOutliersStrategySpec extends Specification {
         )
         def params = PartitionerStrategy.StrategyParameters.builder()
                 .partitions(2)
-                .customParams('0.9')
+                .customParams(percent)
                 .distanceFunction(new EuclideanDistance())
                 .build()
-
-        when:
-        def partitions = partitioner.partition(dataDesc, params, tempFileCreator)
-
-        then:
-        partitions.size() == 2
-
-        and:
-        def lines0 = partitions[0].readLines()
-        lines0.size() == 6
-        lines0[0] == '2,1,A'
-        lines0[1] == '1,0,A'
-        lines0[2] == '4,2,B'
-        lines0[3] == '5,2,B'
-        lines0[4] == '7,7,C'
-        lines0[5] == '8,5,C'
-
-
-        def lines1 = partitions[1].readLines()
-        lines1.size() == 3
-        lines1[0] == '3,5,A'
-        lines1[1] == '6,8,B'
-        lines1[2] == '9,17,C'
+        new DenseAndOutliersStrategy().partition(dataDesc, params, tempFileCreator)
     }
 
 }

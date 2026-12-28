@@ -1,5 +1,6 @@
 package pl.edu.pw.ddm.platform.agent.algorithm;
 
+import java.io.InputStream;
 import java.nio.file.Path;
 
 import lombok.AccessLevel;
@@ -9,7 +10,7 @@ import pl.edu.pw.ddm.platform.agent.algorithm.dto.AlgorithmDesc;
 
 public interface AlgorithmLoader {
 
-    boolean save(byte[] bytes, AlgorithmDesc algorithmDesc);
+    boolean save(InputStream content, AlgorithmDesc algorithmDesc);
 
     Path pathToFile(String algorithmId);
 

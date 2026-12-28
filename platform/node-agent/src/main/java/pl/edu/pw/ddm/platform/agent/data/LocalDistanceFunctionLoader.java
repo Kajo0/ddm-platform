@@ -3,6 +3,7 @@ package pl.edu.pw.ddm.platform.agent.data;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -29,7 +30,7 @@ class LocalDistanceFunctionLoader implements DistanceFunctionLoader {
 
     @SneakyThrows
     @Override
-    public boolean save(byte[] bytes, DistanceFunctionDesc distanceFunctionDesc) {
+    public boolean save(InputStream content, DistanceFunctionDesc distanceFunctionDesc) {
         Path path = Paths.get(distanceFunctionsPath, distanceFunctionDesc.getId(), distanceFunctionDesc.getId());
         boolean exist = Files.exists(path.getParent());
         if (exist) {
@@ -39,7 +40,7 @@ class LocalDistanceFunctionLoader implements DistanceFunctionLoader {
         Files.createDirectories(path.getParent());
 
         log.info("Saving distance function '{}' with id '{}'.", distanceFunctionDesc.getFunctionName(), distanceFunctionDesc.getId());
-        Files.write(path, bytes);
+        Files.copy(content, path);
         saveDescription(distanceFunctionDesc);
 
         return exist;

@@ -29,7 +29,9 @@ class AlgorithmController {
                 .packageName(algorithmPackageName)
                 .pipeline(pipeline)
                 .build();
-        algorithmLoader.save(algorithmFile.getBytes(), desc);
+        try (var content = algorithmFile.getInputStream()) {
+            algorithmLoader.save(content, desc);
+        }
         return "ok";
     }
 

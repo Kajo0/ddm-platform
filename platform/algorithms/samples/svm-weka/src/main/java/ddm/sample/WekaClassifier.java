@@ -48,11 +48,11 @@ public class WekaClassifier extends SMO implements Classifier, AlgorithmConfig {
         Instances dataset = new Instances("evaluationSet", attrs, 1);
         dataset.setClass(classAttr);
 
-        int[] i = new int[]{0};
         while (sampleProvider.hasNext()) {
-            Instance instance = new DenseInstance(1.0, sampleProvider.next().getNumericAttributes());
+            SampleData sample = sampleProvider.next();
+            Instance instance = new DenseInstance(1.0, sample.getNumericAttributes());
             instance.setDataset(dataset);
-            resultCollector.collect(String.valueOf(i[0]++), labelMap.get((int) this.classifyInstance(instance)));
+            resultCollector.collect(sample.getId(), labelMap.get((int) this.classifyInstance(instance)));
         }
     }
 

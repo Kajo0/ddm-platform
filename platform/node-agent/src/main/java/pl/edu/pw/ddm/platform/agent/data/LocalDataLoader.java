@@ -1,6 +1,7 @@
 package pl.edu.pw.ddm.platform.agent.data;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -22,7 +23,7 @@ class LocalDataLoader implements DataLoader {
 
     @SneakyThrows
     @Override
-    public boolean save(byte[] bytes, DataType type, DataDesc dataDesc) {
+    public boolean save(InputStream content, DataType type, DataDesc dataDesc) {
         Path path = Paths.get(datasetsPath, dataDesc.getId(), type.getCode());
         Files.createDirectories(path.getParent());
 
@@ -32,7 +33,7 @@ class LocalDataLoader implements DataLoader {
         }
 
         log.info("Saving {} data with id '{}'.", type, dataDesc.getId());
-        Files.write(path, bytes);
+        Files.copy(content, path);
         saveDescription(dataDesc);
 
         return exist;

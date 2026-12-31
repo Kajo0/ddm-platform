@@ -329,7 +329,7 @@ def startExecution(instanceId, algorithmId, trainDataId, testDataId=None, distan
     })
 
     if not params:
-        # FIXME setup default params
+        # SETUP default params
         params = {
             'seed': str(int(round(time.time()))),
             'groups': '6',
@@ -498,19 +498,19 @@ def loadLast(oneNode):
 
 
 def setupDefault(workers=2, cpu=2, workerMemory=2, masterMemory=2, oneNode=False):
-    # FIXME setup some algorithm to check that loading works
+    # SETUP some algorithm to check that loading works
     algorithmId = None
     if oneNode:
         algorithmId = loadJar('./samples/k-means-weka.jar')
     else:
         algorithmId = loadJar('./samples/dkmeans.jar')
 
-    # FIXME setup some data to check that loading works
+    # SETUP some data to check that loading works
     trainDataId = loadData('./samples/iris.data', 4, ',', None)
     testDataId = loadData('./samples/iris.test', 4, ',', None)
-    # FIXME setup some distance function to check that loading works
+    # SETUP some distance function to check that loading works
     distanceFunctionId = loadDistanceFunction('./samples/equality-distance.jar')
-    # FIXME setup some partitioning strategy to check that loading works
+    # SETUP some partitioning strategy to check that loading works
     partitioningStrategyId = loadPartitioningStrategy('./samples/dense-and-outliers-strategy.jar')
 
     instanceId = createInstance(workers, cpu, workerMemory, masterMemory, 10)  # cpu, workerMemory, masterMemory disk
@@ -534,7 +534,7 @@ def reload(oneNode=False):
     last = loadLast(oneNode)
     instanceId = last.get('instance_id')
 
-    # FIXME setup default reload algorithm
+    # SETUP default reload algorithm
     algorithmId = None
     if oneNode:
         algorithmId = loadJar('./samples/k-means-weka.jar')
@@ -550,25 +550,25 @@ def reload(oneNode=False):
         # algorithmId = loadJar('./samples/random-classifier.jar')
         # algorithmId = loadJar('./samples/naive-bayes.jar')
 
-    # FIXME setup default reload string vectorization
+    # SETUP default reload string vectorization
     vectorizeStrings = False
     # vectorizeStrings = True
 
-    # FIXME setup default reload training percentage
+    # SETUP default reload training percentage
     trainPercentage = None
     # trainPercentage = 10
     if not trainPercentage:
-        # FIXME setup default reload training sample numerical data
+        # SETUP default reload training sample numerical data
         # trainDataId = loadData('./samples/iris.data', 4, ',', None, vectorizeStrings, trainPercentage)
         trainDataId = loadData('./samples/iris_numeric.data', 4, ',', None, vectorizeStrings, trainPercentage)
         # testDataId = loadData('./samples/iris.test', 4, ',', None, vectorizeStrings, trainPercentage)
         testDataId = loadData('./samples/iris_numeric.test', 4, ',', None, vectorizeStrings, trainPercentage)
     else:
-        # FIXME setup default reload training sample nominal data
+        # SETUP default reload training sample nominal data
         ids = loadData('./samples/iris.data', 4, ',', None, vectorizeStrings, trainPercentage)
         trainDataId, testDataId = ids.split(',')
 
-    # FIXME setup non-default one-time data for reload
+    # SETUP non-default one-time data for reload
     trainDataId = loadData(
         './samples/iris_numeric.data',  # path
         4,  # label index
@@ -592,21 +592,21 @@ def reload(oneNode=False):
         None  # expand amount
     )
 
-    # FIXME setup non-default one-time distance function for reload
+    # SETUP non-default one-time distance function for reload
     distanceFunctionId = loadDistanceFunction('./samples/equality-distance.jar')
-    # FIXME setup non-default one-time partitioning strategy for reload
+    # SETUP non-default one-time partitioning strategy for reload
     partitioningStrategyId = loadPartitioningStrategy('./samples/dense-and-outliers-strategy.jar')
 
     broadcastJar(instanceId, algorithmId)
 
-    # FIXME setup non-default seed for partitioning scatter when non-deterministic
+    # SETUP non-default seed for partitioning scatter when non-deterministic
     seed = None
     # seed = 8008135
 
     if oneNode:
         scatterData(instanceId, trainDataId, 'uniform', None, None, 'train', seed)
     else:
-        # FIXME setup non-default partitioning data scattering
+        # SETUP non-default partitioning data scattering
         scatterData(instanceId, trainDataId, 'uniform', '', None, 'train', seed)  # 'iid-u'
         # scatterData(instanceId, trainDataId, 'dense-and-outliers', '0.7', 'euclidean', 'train', seed)  # 'cs-dao'
         # scatterData(instanceId, trainDataId, 'covariate-shift', 'attribute=0;shift=0.3;splits=3;method=0', None, 'train', seed)  # 'cs-dsad'
@@ -648,7 +648,7 @@ def execute(oneNode=False):
     distanceFunctionId = last.get('distance_function_id')
     partitioningStrategyId = last.get('partitioning_strategy_id')
 
-    # FIXME setup non-default one-time execution distance function by name or identifier
+    # SETUP non-default one-time execution distance function by name or identifier
     executionId = startExecution(instanceId, algorithmId, trainDataId, testDataId)
     # executionId = startExecution(instanceId, algorithmId, trainDataId, testDataId, 'euclidean')
     # executionId = startExecution(instanceId, algorithmId, trainDataId, testDataId, distanceFunctionId)
@@ -680,7 +680,7 @@ def lastlog(oneNode=False):
         n = nodes[nodeId]
         logs[nodeId] = {}
         logs[nodeId]['type'] = n['type']
-        logs[nodeId]['log'] = fetchLogs(executionId, nodeId, -100)  # FIXME setup by default fetch all logs, negative value means last 'n' lines
+        logs[nodeId]['log'] = fetchLogs(executionId, nodeId, -100)  # SETUP by default fetch all logs, negative value means last 'n' lines
 
     for log in logs:
         print('\n\n     =====================================================> ' + logs[log]['type'] + ' [' + log + ']')
@@ -700,7 +700,7 @@ def stats(oneNode=False):
 def validate(oneNode=False):
     last = loadLast(oneNode)
     validateResults(last.get('execution_id'),
-                    'accuracy,recall,precision,f-measure,ARI')  # AMI - long time calculation when more data  # FIXME setup default all measures
+                    'accuracy,recall,precision,f-measure,ARI')  # AMI - long time calculation when more data  # SETUP default all measures
 
 
 def clear():
@@ -732,7 +732,7 @@ def schedule():
     strategySeed = 2022
     executionSeed = None
 
-    # FIXME setup schedule data
+    # SETUP schedule data
     # train data id, test data id, groups number
     irisNumeric = (loadData('./samples/iris_numeric.data', 4, ',', None, False, None, dataSeed, False),
                    loadData('./samples/iris_numeric.test', 4, ',', None, False, None, dataSeed, False),
@@ -740,7 +740,7 @@ def schedule():
 
     data = [irisNumeric]
 
-    # FIXME setup schedule instances
+    # SETUP schedule instances
     # workers cpus workerMemory masterMemory
     instances = [
         # (1, 2, 8, 8),
@@ -749,14 +749,14 @@ def schedule():
         # (12, 1, 2, 4)
     ]
 
-    # FIXME setup schedule partitioning strategies to avoid in multi node execution
+    # SETUP schedule partitioning strategies to avoid in multi node execution
     avoidMultiNodeStrategiesAlias = []
-    # FIXME setup schedule load external partitioning strategy
+    # SETUP schedule load external partitioning strategy
     denseOutliersStrategyId = loadPartitioningStrategy('./samples/dense-and-outliers-strategy.jar', False)
 
     #     printAlias strategy seed custom-params multiNode distanceFunction
     strategies = [
-        # FIXME setup schedule uniform as default
+        # SETUP schedule uniform as default
         # ('iid-u', 'uniform', strategySeed, '', False, None),
 
         # ### for dataset: iris_numeric.data
@@ -877,26 +877,26 @@ def schedule():
         # ('u-ul', 'unbalancedness', strategySeed, 'unbalancedness=0.1;nodeThreshold=2;proportional=0;', True, None),
     ]
 
-    # FIXME setup schedule one-node sample algorithms
+    # SETUP schedule one-node sample algorithms
     # onenode
     # wekaKmeans = loadJar('./samples/k-means-weka.jar', False)
     # wekaSvm = loadJar('./samples/svm-weka.jar', False)
 
-    # FIXME setup schedule multinode-node sample clustering algorithms
+    # SETUP schedule multinode-node sample clustering algorithms
     # multinode - clustering
     dkm = loadJar('./samples/dkmeans.jar', False)
     # aoptkm = loadJar('./samples/aoptkm.jar', False)
     # lct = loadJar('./samples/lct.jar', False)
     # dbirch = loadJar('./samples/dbirch.jar', False)
 
-    # FIXME setup schedule multinode-node sample classification algorithms
+    # SETUP schedule multinode-node sample classification algorithms
     # multinode - classification
     # bayes = loadJar('./samples/naive-bayes.jar', False)
     # svm2lvl = loadJar('./samples/svm-2lvl.jar', False)
     # dmeb = loadJar('./samples/dmeb.jar', False)
     # dmeb2 = loadJar('./samples/dmeb-2.jar', False)
 
-    # FIXME setup schedule default set of parameters to override
+    # SETUP schedule default set of parameters to override
     # default params
     kernel = 'rbf'
     groups = 3
@@ -927,7 +927,7 @@ def schedule():
                                    'local_method_name': 'only_with_svs',
                                    'first_level_classification_result': 'true'}
 
-    # FIXME setup schedule default execution multiplier
+    # SETUP schedule default execution multiplier
     multiply = 3
     executionsMultiplied = [  # alg, params, distance func. name, distance func. id, isMultinode
                                # (wekaKmeans, {'groups': groups, 'iterations': '20', 'preCalcCentroids': 'true'}, 'euclidean', None, False),
@@ -942,7 +942,7 @@ def schedule():
                                # (lct, dict(clusteringDefaultParams, **{}), 'euclidean', None, True),
                                # (dbirch, dict(clusteringDefaultParams, **{}), 'euclidean', None, True),
 
-                               # FIXME setup schedule sample extend & override default params
+                               # SETUP schedule sample extend & override default params
                                # (aoptkm, dict(clusteringDefaultParams, **{'minKGroups': 'true', 'noOneGroup': 'false'}), 'euclidean', None, True), # shuttle
                            ] * multiply
     executions = executionsMultiplied
@@ -1240,10 +1240,10 @@ if len(sys.argv) > 2 and sys.argv[2] == 'onenode':
 
 if command == 'setup':
     if oneNode:
-        # FIXME setup default single node instance parameters
+        # SETUP default single node instance parameters
         setupDefault(1, 2, 4, 4, True)
     else:
-        # FIXME setup default multi node instance parameters
+        # SETUP default multi node instance parameters
         setupDefault(4, 2, 3, 3, False)
 elif command == 'inststatus':
     instStatus(oneNode)

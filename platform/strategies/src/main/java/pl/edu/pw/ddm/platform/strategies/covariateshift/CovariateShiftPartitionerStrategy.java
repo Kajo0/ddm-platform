@@ -42,33 +42,43 @@ public class CovariateShiftPartitionerStrategy implements PartitionerStrategy {
     }
 
     @Override
+    public String description() {
+        return "Nodes see different ranges of one attribute.";
+    }
+
+    @Override
+    public boolean changesFeatures() {
+        return true;
+    }
+
+    @Override
     public List<CustomParamDesc> availableParameters() {
         return List.of(
-                // TODO add more features/shifts eg. 0.1|0.2 for features 2|4
-                CustomParamDesc.of("shift", Double.class, "shift ratio between next splits with range (0, 1/splits>"),
-                CustomParamDesc.of("splits",
-                        Integer.class,
-                        "how split data attribute distributions among nodes",
-                        "-1 - equal/disjunction split on every node eg. for 4 nodes 1,2|3,4|5,6|7,8",
-                        "2 - split on two parts with one border like 1,2|3,4",
-                        "3 - split on 3 equal parts with two borders like 1,2,3|4,5,6|7,8,9"),
-                CustomParamDesc.of("method",
-                        Integer.class,
-                        "which split method to use",
-                        "0 - EQUAL_SPLIT_RANDOM_WITH_ROLLBACK",
-                        "1 - EQUAL_SPLIT_RANDOM",
-                        "2 - EQUAL_SPLIT_BORDER",
-                        "3 - RANDOM_SPLIT_RANDOM_WITH_ROLLBACK",
-                        "4 - RANDOM_SPLIT_RANDOM",
-                        "5 - RANDOM_SPLIT_BORDER"),
-                CustomParamDesc.of("attribute",
-                        Integer.class,
-                        "attribute column number to shift excluding id and label",
-                        "0 - means first attribute column",
-                        "1 - means second attribute column",
-                        "1 - means second column 'col1' when: col0,col1,label",
-                        "1 - means third column 'col1' when: id,col0,col1,label",
-                        "1 - means fourth column 'col1' when: id,col0,label,col1")
+                CustomParamDesc.of("attribute", Integer.class,
+                        "Number of the attribute to shift, from 0, not counting the id and the label. Required",
+                        "0 - the first attribute")
+                        .startWith("0"),
+                CustomParamDesc.of("shift", Double.class,
+                        "Distance between the mean values of neighbouring ranges, as a share of the whole range. "
+                                + "Above 0, at most 1/splits. Required",
+                        "0.3 - 30% of the range")
+                        .startWith("0.3"),
+                CustomParamDesc.of("splits", Integer.class,
+                        "Number of ranges",
+                        "2 - low values and high values",
+                        "-1 - half of the number of nodes, at least 2")
+                        .defaultsTo("-1")
+                        .startWith("2"),
+                CustomParamDesc.of("method", Integer.class,
+                        "How samples are divided and then swapped until the shift is reached",
+                        "0 - equal parts, random swaps, only those that help",
+                        "1 - equal parts, random swaps",
+                        "2 - equal parts, swaps at the borders",
+                        "3 - random parts, random swaps, only those that help",
+                        "4 - random parts, random swaps",
+                        "5 - random parts, swaps at the borders")
+                        .defaultsTo("0")
+                        .startWith("0")
         );
     }
 

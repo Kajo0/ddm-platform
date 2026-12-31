@@ -44,23 +44,30 @@ public class UnbalancedPartitionerStrategy implements PartitionerStrategy {
     }
 
     @Override
+    public String description() {
+        return "Some nodes get much less data than others.";
+    }
+
+    @Override
     public List<CustomParamDesc> availableParameters() {
         return List.of(
-                CustomParamDesc.of("proportional",
-                        Boolean.class,
-                        "whenever classes be scattered with equal proportions",
-                        "0 - random",
-                        "1 - proportional"),
-                CustomParamDesc.of("unbalancedness",
-                        Double.class,
-                        "how big unbalancenes should be in range (0, 0.5>",
-                        "0.1 - means that data amount ratio for small data to large node is 0.1"),
-                CustomParamDesc.of("nodeThreshold",
-                        Integer.class,
-                        "threshold for nodes that will contain more and less amount of data",
-                        "eg. '1' - if 2 nodes then 1. will contain more, 2. less data",
-                        "eg. '2' - if 3 nodes then 1. and 2. will contain more, 3. less data",
-                        "etc.")
+                CustomParamDesc.of("proportional", Integer.class,
+                        "If every node keeps the proportions of labels",
+                        "1 - keeps them",
+                        "0 - random")
+                        .defaultsTo("0")
+                        .startWith("1"),
+                CustomParamDesc.of("nodeThreshold", Integer.class,
+                        "How many of the first nodes get more data. Must be lower than the number of nodes",
+                        "1 - the first node gets more, all others less",
+                        "2 - the first two nodes get more")
+                        .defaultsTo("half of the nodes")
+                        .startWith("1"),
+                CustomParamDesc.of("unbalancedness", Double.class,
+                        "Size of a small node compared with a large one. Above 0, at most 0.5",
+                        "0.1 - ten times less data")
+                        .defaultsTo("0.5")
+                        .startWith("0.1")
         );
     }
 

@@ -78,6 +78,52 @@ public class AoptkmDDM implements LocalProcessor<LModel, GModel, AoptkmDDM>,
     }
 
     @Override
+    public String description() {
+        return "Runs K-means on every node, then groups the centroids by density with OPTICS. The number of global "
+                + "groups follows from the data, unless limited by the parameters.";
+    }
+
+    @Override
+    public boolean onlyNumerical() {
+        return true;
+    }
+
+    @Override
+    public List<CustomParamDesc> availableParameters() {
+        return List.of(
+                CustomParamDesc.of("groups", Integer.class, "2",
+                        "Number of groups to find on every node",
+                        "3 - three groups")
+                        .startWith(CustomParamDesc.LABEL_COUNT),
+                CustomParamDesc.of("iterations", Integer.class, "10", "Most K-means iterations allowed")
+                        .startWith("20"),
+                CustomParamDesc.of("epsilon", Double.class, "0.1",
+                        "K-means stops when its error is below this value",
+                        "0.002 - more exact, slower")
+                        .startWith("0.002"),
+                CustomParamDesc.of("init_kmeans_method", String.class, null,
+                        "How K-means chooses its first centroids. Without it the algorithm uses its own "
+                                + "method",
+                        "k-means++ - spread over the data",
+                        "Random - random samples",
+                        "Canopy",
+                        "Farthest first")
+                        .startWith("k-means++"),
+                CustomParamDesc.of("seed", Integer.class, null,
+                        "The same seed repeats a run. Without it every run is different")
+                        .startWith(CustomParamDesc.RANDOM_SEED),
+                CustomParamDesc.of("noOneGroup", Boolean.class, "false", "Try to find at least 2 global groups"),
+                CustomParamDesc.of("minKGroups", Boolean.class, "false",
+                        "Try to find at least as many global groups as in groups"),
+                CustomParamDesc.of("exactKGroups", Boolean.class, "false",
+                        "Merge the closest global groups until there are not more than in groups"),
+                CustomParamDesc.of("increaseModel", Double.class, null,
+                        "Share of the samples nearest to each centroid that is also sent to the global step",
+                        "0.1 - 10% of the samples")
+        );
+    }
+
+    @Override
     public DdmPipeline pipeline() {
         return CentralDdmPipeline.builder()
                 .local(this.getClass())

@@ -5,7 +5,6 @@ import pl.edu.pw.ddm.platform.interfaces.algorithm.AlgorithmConfig;
 import pl.edu.pw.ddm.platform.interfaces.algorithm.DdmPipeline;
 import pl.edu.pw.ddm.platform.interfaces.algorithm.central.CentralDdmPipeline;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @NoArgsConstructor
@@ -34,38 +33,36 @@ public class DBirchConfig implements AlgorithmConfig {
     }
 
     @Override
+    public String description() {
+        return "Builds a BIRCH tree on every node, then another one from the local means. Samples join the closest "
+                + "global mean.";
+    }
+
+    @Override
     public List<CustomParamDesc> availableParameters() {
-        List<CustomParamDesc> params = new ArrayList<>();
-        params.add(CustomParamDesc.of("branching_factor",
-                Integer.class,
-                "50",
-                "Maximum number of CF sub-cluster in each node",
-                "50 - when new sample occurs and 51. sub-cluster should be created, then split of the node is performed"));
-        params.add(CustomParamDesc.of("threshold",
-                Double.class,
-                "0.5",
-                "Minimum value of radius to start new sub-cluster",
-                "0.1 - more splits",
-                "10.0 - less splits, etc."));
-        params.add(CustomParamDesc.of("groups",
-                Integer.class,
-                null,
-                "Number of final groups (max leaves)",
-                "3 - maximum 3 leaves allowed",
-                "30 - maximum 30 leaves allowed"));
-        params.add(CustomParamDesc.of("g_threshold",
-                Double.class,
-                "0.5",
-                "Minimum value of radius to start new sub-cluster for global step",
-                "0.1 - more splits",
-                "10.0 - less splits, etc."));
-        params.add(CustomParamDesc.of("g_groups",
-                Integer.class,
-                null,
-                "Number of final groups (max leaves) for global step",
-                "3 - maximum 3 leaves allowed",
-                "30 - maximum 30 leaves allowed"));
-        return params;
+        return List.of(
+                CustomParamDesc.of("groups", Integer.class, null,
+                        "Most groups (leaves of the tree) on every node",
+                        "30 - maximum 30 leaves")
+                        .startWith(CustomParamDesc.LABEL_COUNT),
+                CustomParamDesc.of("g_groups", Integer.class, null,
+                        "Most groups (leaves of the tree) in the global step",
+                        "3 - maximum 3 leaves")
+                        .startWith(CustomParamDesc.LABEL_COUNT),
+                CustomParamDesc.of("branching_factor", Integer.class, "50",
+                        "Most sub-clusters in a tree node. One more splits the node")
+                        .startWith("50"),
+                CustomParamDesc.of("threshold", Double.class, "0.5",
+                        "Radius above which a new sub-cluster starts on a node",
+                        "0.1 - more sub-clusters",
+                        "10.0 - fewer sub-clusters")
+                        .startWith("0.01"),
+                CustomParamDesc.of("g_threshold", Double.class, "0.5",
+                        "Radius above which a new sub-cluster starts in the global step",
+                        "0.1 - more sub-clusters",
+                        "10.0 - fewer sub-clusters")
+                        .startWith("0.01")
+        );
     }
 
 }

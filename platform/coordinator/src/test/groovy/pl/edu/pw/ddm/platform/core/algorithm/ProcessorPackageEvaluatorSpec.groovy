@@ -2,6 +2,8 @@ package pl.edu.pw.ddm.platform.core.algorithm
 
 import pl.edu.pw.ddm.platform.core.FixtureJar
 import pl.edu.pw.ddm.platform.core.fixture.FixtureClustering
+import pl.edu.pw.ddm.platform.core.fixture.FixtureDescribedAlgorithm
+import pl.edu.pw.ddm.platform.core.fixture.FixtureUndescribedAlgorithm
 import spock.lang.Specification
 
 class ProcessorPackageEvaluatorSpec extends Specification {
@@ -14,6 +16,36 @@ class ProcessorPackageEvaluatorSpec extends Specification {
         result.packageName == FixtureClustering.packageName
         result.algorithmName == 'fixture'
         result.algorithmType == 'clustering'
+    }
+
+    def "reads how an algorithm describes itself"() {
+        when:
+        def result = new ProcessorPackageEvaluator().callForAlgorithmConfig(FixtureJar.of(FixtureClustering, FixtureDescribedAlgorithm))
+
+        then:
+        result.description == 'Finds groups.'
+        result.onlyNumerical
+        !result.onlyNominal
+        !result.onlySingleNode
+        result.parameters*.name == ['groups', 'epsilon']
+        with(result.parameters[0]) {
+            type == 'Integer'
+            defaultValue == null
+            startValue == '${label-count}'
+            description == 'Number of groups'
+            examples == ['3 - three groups']
+        }
+        result.parameters[1].defaultValue == '0.1'
+        result.parameters[1].startValue == null
+    }
+
+    def "an algorithm that describes nothing has no parameters"() {
+        when:
+        def result = new ProcessorPackageEvaluator().callForAlgorithmConfig(FixtureJar.of(FixtureClustering, FixtureUndescribedAlgorithm))
+
+        then:
+        result.description == ''
+        result.parameters == null
     }
 
 }

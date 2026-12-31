@@ -1,6 +1,7 @@
 package pl.edu.pw.ddm.platform.algorithms.clustering.lct;
 
 import java.util.Comparator;
+import java.util.List;
 
 import lombok.NoArgsConstructor;
 import pl.edu.pw.ddm.platform.distfunc.EuclideanDistance;
@@ -47,6 +48,43 @@ public class LightweightClusterer implements Clustering,
     @Override
     public String name() {
         return "LCT";
+    }
+
+    @Override
+    public String description() {
+        return "Runs K-means on every node, then merges the local clusters by their variance. The number of global "
+                + "clusters follows from the data.";
+    }
+
+    @Override
+    public boolean onlyNumerical() {
+        return true;
+    }
+
+    @Override
+    public List<CustomParamDesc> availableParameters() {
+        return List.of(
+                CustomParamDesc.of("groups", Integer.class, null,
+                        "Number of groups to find on every node",
+                        "3 - three groups")
+                        .startWith(CustomParamDesc.LABEL_COUNT),
+                CustomParamDesc.of("iterations", Integer.class, null, "Most K-means iterations allowed")
+                        .startWith("20"),
+                CustomParamDesc.of("init_kmeans_method", String.class, "Random",
+                        "How K-means chooses its first centroids",
+                        "k-means++ - spread over the data",
+                        "Random - random samples",
+                        "Canopy",
+                        "Farthest first")
+                        .startWith("k-means++"),
+                CustomParamDesc.of("b", Integer.class, null,
+                        "How many border sub-clusters of every global cluster are checked for moving to "
+                                + "another one. Required")
+                        .startWith("2"),
+                CustomParamDesc.of("seed", Integer.class, null,
+                        "The same seed repeats a run. Without it every run is different")
+                        .startWith(CustomParamDesc.RANDOM_SEED)
+        );
     }
 
     @Override

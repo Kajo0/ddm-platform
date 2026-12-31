@@ -22,6 +22,16 @@ public class UniformPartitionerStrategy implements PartitionerStrategy {
     }
 
     @Override
+    public String description() {
+        return "Samples are spread at random. Every node gets the same number, with a similar mix of labels.";
+    }
+
+    @Override
+    public List<CustomParamDesc> availableParameters() {
+        return List.of();
+    }
+
+    @Override
     public List<Path> partition(DataDesc dataDesc, StrategyParameters strategyParameters, PartitionFileCreator partitionFileCreator) throws IOException {
         int workers = strategyParameters.getPartitions();
         Long samplesCount = dataDesc.getNumberOfSamples();

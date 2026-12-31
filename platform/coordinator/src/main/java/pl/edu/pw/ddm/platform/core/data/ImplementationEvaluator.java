@@ -26,7 +26,7 @@ class ImplementationEvaluator {
         }
     }
 
-    NamePackageDto callForPartitionerStrategyName(File jar) throws IOException, NoSuchMethodException, IllegalAccessException, InvocationTargetException, InstantiationException {
+    StrategyDescription callForPartitionerStrategyDescription(File jar) throws IOException, NoSuchMethodException, IllegalAccessException, InvocationTargetException, InstantiationException {
         var url = new URL[]{jar.toURI().toURL()};
         try (URLClassLoader loader = new URLClassLoader(url)) {
             PartitionerStrategy clazz = JarReflections.implementations(loader, PartitionerStrategy.class)
@@ -35,7 +35,7 @@ class ImplementationEvaluator {
                     .getDeclaredConstructor()
                     .newInstance();
 
-            return NamePackageDto.of(clazz.getClass().getPackageName(), clazz.name());
+            return StrategyDescription.of(clazz);
         }
     }
 

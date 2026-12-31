@@ -32,7 +32,7 @@ class SeparateByLabelsPartitionerStrategySpec extends Specification {
         tempFileCreator.cleanup()
     }
 
-    def "should prepare separate by labels data distribution"() {
+    def "should prepare separate by labels data distribution for '#customParams'"() {
         setup:
         def partitioner = new SeparateByLabelsPartitionerStrategy()
         def dataDesc = new PartitionerStrategy.DataDesc(
@@ -43,7 +43,7 @@ class SeparateByLabelsPartitionerStrategySpec extends Specification {
         )
         def params = PartitionerStrategy.StrategyParameters.builder()
                 .partitions(2)
-                .customParams('A|B,C')
+                .customParams(customParams)
                 .build()
 
         when:
@@ -67,6 +67,9 @@ class SeparateByLabelsPartitionerStrategySpec extends Specification {
         lines1[0] == '7,C'
         lines1[1] == '8,C'
         lines1[2] == '9,C'
+
+        where:
+        customParams << ['A|B,C', 'labels=A|B,C']
     }
 
 }

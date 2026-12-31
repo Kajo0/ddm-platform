@@ -442,6 +442,84 @@ public class Svm2Lvl implements LocalProcessor<LocalMinMaxModel>,
     }
 
     @Override
+    public String description() {
+        return "Every node trains a local SVM and sends it with representatives. A global SVM gives the first "
+                + "answer and the nearest neighbours choose the local SVMs for the final one. Labels must be numbers.";
+    }
+
+    @Override
+    public boolean onlyNumerical() {
+        return true;
+    }
+
+    @Override
+    public List<CustomParamDesc> availableParameters() {
+        return List.of(
+                CustomParamDesc.of("kernel", String.class, null,
+                        "Kernel of the SVM. Required",
+                        "rbf - curved borders between labels",
+                        "linear - straight borders")
+                        .startWith("rbf"),
+                CustomParamDesc.of("groups", Integer.class, "-1",
+                        "Number of K-means clusters on every node, for methods that use clusters",
+                        "-1 - calculated from the number of samples",
+                        "-2 - as -1, multiplied by the number of labels")
+                        .startWith(CustomParamDesc.LABEL_COUNT),
+                CustomParamDesc.of("knn_k", Integer.class, "-1",
+                        "Number of nearest neighbours that choose the local SVMs for a sample",
+                        "-1 - twice the number of nodes")
+                        .startWith("3"),
+                CustomParamDesc.of("local_method_name", String.class, "centroids",
+                        "What a node sends as representatives",
+                        "only_with_svs - its support vectors",
+                        "centroids - the centroids of its clusters",
+                        "centroids_per_class - centroids for every label",
+                        "centroid_with_metrics - centroids and spread, used to generate samples in the global step",
+                        "convex_hull - the outer samples of the clusters and the centroids",
+                        "just_random - random samples",
+                        "centroids_per_class_add_random, convex_hull_add_random - with random samples added")
+                        .startWith("only_with_svs"),
+                CustomParamDesc.of("first_level_classification_result", Boolean.class, "false",
+                        "Keep the answer of the global SVM as the final one")
+                        .startWith("true"),
+                CustomParamDesc.of("use_local_classifier", Boolean.class, "false", "Every node uses only its own SVM")
+                        .startWith("false"),
+                CustomParamDesc.of("init_kmeans_method", String.class, "k-means++",
+                        "How K-means chooses its first centroids",
+                        "k-means++ - spread over the data",
+                        "Random - random samples",
+                        "Canopy",
+                        "Farthest first")
+                        .startWith("k-means++"),
+                CustomParamDesc.of("seed", Integer.class, null,
+                        "The same seed repeats a run. Without it every run is different")
+                        .startWith(CustomParamDesc.RANDOM_SEED),
+                CustomParamDesc.of("random_percent", Double.class, "-0.1",
+                        "Share of samples for the random methods",
+                        "0.1 - 10%",
+                        "below 0 - calculated from the density of the samples"),
+                CustomParamDesc.of("global_expand_percent", Double.class, "-0.1",
+                        "Share of samples generated in the global step for centroid_with_metrics",
+                        "below 0 - calculated from the density of the cluster"),
+                CustomParamDesc.of("local_filtering_method", String.class, "none",
+                        "Use only a part of the training data on every node",
+                        "random - random samples",
+                        "class_random - random samples of every label",
+                        "partitioning_random - random samples of every cluster, needs groups above 0"),
+                CustomParamDesc.of("local_filtering_percent", Double.class, null,
+                        "Share of training data kept by local_filtering_method. Required with it",
+                        "0.5 - half"),
+                CustomParamDesc.of("each_votes", Boolean.class, "false",
+                        "The local SVMs of all nodes vote, instead of those chosen by the nearest neighbours"),
+                CustomParamDesc.of("use_first_global_level_only", Boolean.class, "false",
+                        "Train and use only the global SVM"),
+                CustomParamDesc.of("global_normalization", Boolean.class, "false",
+                        "Normalize attributes with the ranges from all nodes"),
+                CustomParamDesc.of("debug", Boolean.class, "false", "Write more to the log")
+        );
+    }
+
+    @Override
     public DdmPipeline pipeline() {
         return CentralDdmPipeline.builder()
                 .local(Svm2Lvl.class)

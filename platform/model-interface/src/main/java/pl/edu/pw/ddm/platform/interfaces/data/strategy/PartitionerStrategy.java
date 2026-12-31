@@ -19,6 +19,24 @@ public interface PartitionerStrategy {
 
     String name();
 
+    /**
+     * What the nodes get, in one or two sentences
+     */
+    default String description() {
+        return "";
+    }
+
+    /**
+     * If samples of the same label differ between nodes, so label counts do not show the whole effect
+     */
+    default boolean changesFeatures() {
+        return false;
+    }
+
+    default boolean usesDistanceFunction() {
+        return false;
+    }
+
     default Random prepareRandom(StrategyParameters strategyParameters) {
         if (strategyParameters.getSeed() != null) {
             return new Random(strategyParameters.getSeed());
@@ -41,6 +59,10 @@ public interface PartitionerStrategy {
                 str.append(param.key);
                 str.append(" [");
                 str.append(param.type.getSimpleName());
+                if (param.defaultValue != null) {
+                    str.append(", default=");
+                    str.append(param.defaultValue);
+                }
                 str.append("]: ");
                 str.append(param.desc);
                 Arrays.stream(param.options)
@@ -72,14 +94,32 @@ public interface PartitionerStrategy {
     @Value
     class CustomParamDesc {
 
+        /**
+         * Start value: one of the labels in the dataset
+         */
+        public static final String ANY_LABEL = "${any-label}";
+
         public static CustomParamDesc of(String key, Class<?> type, String desc, String... options) {
-            return new CustomParamDesc(key, type, desc, options);
+            return new CustomParamDesc(key, type, desc, options, null, null);
+        }
+
+        public CustomParamDesc defaultsTo(String value) {
+            return new CustomParamDesc(key, type, desc, options, value, startValue);
+        }
+
+        /**
+         * Value to fill in for a new partitioning. A parameter without it is optional.
+         */
+        public CustomParamDesc startWith(String value) {
+            return new CustomParamDesc(key, type, desc, options, defaultValue, value);
         }
 
         String key;
         Class<?> type;
         String desc;
         String[] options;
+        String defaultValue;
+        String startValue;
     }
 
     @Data

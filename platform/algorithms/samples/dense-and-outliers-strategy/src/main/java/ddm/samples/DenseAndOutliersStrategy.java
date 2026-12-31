@@ -43,6 +43,27 @@ public class DenseAndOutliersStrategy implements PartitionerStrategy {
     }
 
     @Override
+    public String description() {
+        return "Typical samples of every label go to one half of the nodes, outliers to the other. Needs at "
+                + "least 2 nodes.";
+    }
+
+    @Override
+    public boolean usesDistanceFunction() {
+        return true;
+    }
+
+    @Override
+    public List<CustomParamDesc> availableParameters() {
+        return List.of(
+                CustomParamDesc.of("densePercent", Double.class,
+                        "Share of samples nearest to the center of their label. Above 0, below 1. Required",
+                        "0.7 - 70% are typical, 30% are outliers")
+                        .startWith("0.7")
+        );
+    }
+
+    @Override
     public List<Path> partition(DataDesc dataDesc, StrategyParameters strategyParameters, PartitionFileCreator partitionFileCreator) throws IOException {
         int workers = strategyParameters.getPartitions();
         Preconditions.checkState(workers >= 2, "Strategy not applicable for less than 2 nodes.");
@@ -50,7 +71,8 @@ public class DenseAndOutliersStrategy implements PartitionerStrategy {
         DistanceFunction func = strategyParameters.getDistanceFunction();
         Preconditions.checkNotNull(func, "Distance function cannot be null.");
 
-        Double densePercent = Doubles.tryParse(strategyParameters.getCustomParams());
+        String percent = strategyParameters.getCustomParams().replaceFirst("^densePercent=", "");
+        Double densePercent = Doubles.tryParse(percent);
         Preconditions.checkNotNull(densePercent, "'densePercent' is not number: '%s'", strategyParameters.getCustomParams());
         Preconditions.checkState(densePercent > 0 && densePercent < 1, "'densePercent' value '%s' outside range (0, 1)", densePercent);
 

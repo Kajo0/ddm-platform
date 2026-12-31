@@ -19,30 +19,41 @@ public class MostOfOnePlusSomePartitionerStrategy implements PartitionerStrategy
 
     @Override
     public String name() {
-        return PartitionerStrategies.SEPARATE_LABELS;
+        return PartitionerStrategies.MOST_OF_ONE_PLUS_SOME;
+    }
+
+    @Override
+    public String description() {
+        return "Every node gets most of one label and a small part of others.";
     }
 
     @Override
     public List<CustomParamDesc> availableParameters() {
         return List.of(
-                CustomParamDesc.of("additionalClassesNumber",
-                        Integer.class,
-                        "how many additional classes should exist in the partition despite the initial number of labels present in the partition",
-                        "0 - no additional classes",
-                        "> 0 - number of additional classes to add",
-                        "< 0 - number of additional classes to remove"),
-                CustomParamDesc.of("emptyWorkerFill",
-                        Integer.class,
-                        "how many labels add to the empty partitions",
-                        "0 - empty workers left empty"),
-                CustomParamDesc.of("fillEmptyButPercent",
-                        Double.class,
-                        "1 - fillEmptyButPercent = maximum percentage of the data that should be used to fill empty partitions",
-                        "eg. 0.8 - will use 20% of data to fill empty partitions"),
-                CustomParamDesc.of("additionalClassesPercent",
-                        Double.class,
-                        "how much data should be used as additional padding for other partitions, except it will be trimmed to be less than half of (1 - fillEmptyButPercent)",
-                        "eg. 0.1 - will use 10% of data to fill with additional classes")
+                CustomParamDesc.of("additionalClassesNumber", Integer.class,
+                        "How many other labels to add to a node",
+                        "2 - two more labels",
+                        "0 - none",
+                        "-1 - all but one of the missing labels")
+                        .defaultsTo("0")
+                        .startWith("2"),
+                CustomParamDesc.of("emptyWorkerFill", Integer.class,
+                        "How many labels a node gets when there are more nodes than labels",
+                        "1 - one label",
+                        "0 - all labels")
+                        .defaultsTo("0")
+                        .startWith("8"),
+                CustomParamDesc.of("fillEmptyButPercent", Double.class,
+                        "Share of a label that stays on its own node, the rest goes to nodes that would be "
+                                + "empty. From 0, below 1",
+                        "0.8 - 20% goes to empty nodes")
+                        .defaultsTo("0.8")
+                        .startWith("0.8"),
+                CustomParamDesc.of("additionalClassesPercent", Double.class,
+                        "Share of data used for the added labels. Must be below 1 - fillEmptyButPercent",
+                        "0.05 - 5%")
+                        .defaultsTo("0.05")
+                        .startWith("0.05")
         );
     }
 

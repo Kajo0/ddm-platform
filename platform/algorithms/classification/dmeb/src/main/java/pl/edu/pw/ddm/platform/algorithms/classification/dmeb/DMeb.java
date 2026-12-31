@@ -153,6 +153,45 @@ public class DMeb implements LocalProcessor<MEBBaseMethodLocalRepresentatives>,
     }
 
     @Override
+    public String description() {
+        return "Every node clusters its data into balls (MEB) and sends representatives. The global step finds "
+                + "support vectors and asks only for the samples around them to train one SVM. Labels must be "
+                + "numbers.";
+    }
+
+    @Override
+    public boolean onlyNumerical() {
+        return true;
+    }
+
+    @Override
+    public List<CustomParamDesc> availableParameters() {
+        return List.of(
+                CustomParamDesc.of("kernel", String.class, null,
+                        "Kernel of the SVM. Required",
+                        "rbf - curved borders between labels",
+                        "linear - straight borders")
+                        .startWith("rbf"),
+                CustomParamDesc.of("meb_clusters", Integer.class, "32",
+                        "Number of clusters on every node",
+                        "-1 - calculated from the number of samples",
+                        "-2 - as -1, multiplied by the number of labels")
+                        .startWith("-1"),
+                CustomParamDesc.of("init_kmeans_method", String.class, "k-means++",
+                        "How K-means chooses its first centroids",
+                        "k-means++ - spread over the data",
+                        "Random - random samples",
+                        "Canopy",
+                        "Farthest first")
+                        .startWith("k-means++"),
+                CustomParamDesc.of("seed", Integer.class, null,
+                        "The same seed repeats a run. Without it every run is different")
+                        .startWith(CustomParamDesc.RANDOM_SEED),
+                CustomParamDesc.of("debug", Boolean.class, "false", "Write more to the log")
+        );
+    }
+
+    @Override
     public DdmPipeline pipeline() {
         return CentralDdmPipeline.builder()
                 .local(DMeb.class)

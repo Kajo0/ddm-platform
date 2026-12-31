@@ -9,6 +9,7 @@ import pl.edu.pw.ddm.platform.interfaces.data.DataProvider;
 import pl.edu.pw.ddm.platform.interfaces.data.ParamProvider;
 
 import java.util.Collection;
+import java.util.List;
 
 public class NaiveBayes implements LocalProcessor<LModel>,
         GlobalUpdater<LModel, GlobalClassifier>,
@@ -34,6 +35,22 @@ public class NaiveBayes implements LocalProcessor<LModel>,
         GModel model = new StatsAggregator(localModels, attrAmount).aggregate();
 
         return new GlobalClassifier(model);
+    }
+
+    @Override
+    public String description() {
+        return "Every node sends the statistics of its attributes for every label. The global step joins them into "
+                + "one Naive Bayes classifier.";
+    }
+
+    @Override
+    public boolean onlyNumerical() {
+        return true;
+    }
+
+    @Override
+    public List<CustomParamDesc> availableParameters() {
+        return List.of();
     }
 
     @Override

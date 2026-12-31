@@ -62,6 +62,33 @@ public class WekaClassifier extends SMO implements Classifier, AlgorithmConfig {
     }
 
     @Override
+    public String description() {
+        return "SVM from Weka without any distribution. A reference for one node with all the data.";
+    }
+
+    @Override
+    public boolean onlyNumerical() {
+        return true;
+    }
+
+    @Override
+    public List<CustomParamDesc> availableParameters() {
+        return List.of(
+                CustomParamDesc.of("kernel", String.class, "linear",
+                        "Kernel of the SVM",
+                        "rbf - curved borders between labels",
+                        "linear - straight borders")
+                        .startWith("rbf"),
+                CustomParamDesc.of("seed", Integer.class, null,
+                        "The same seed repeats a run. Without it every run is different")
+                        .startWith(CustomParamDesc.RANDOM_SEED),
+                CustomParamDesc.of("options", String.class, null,
+                        "Options of Weka SMO that replace the ones set by the platform, also the kernel",
+                        "-C 12.5 -L 0.001")
+        );
+    }
+
+    @Override
     public DdmPipeline pipeline() {
         return CentralDdmPipeline.builder()
                 .onlyLocal(SvmWeka.class);

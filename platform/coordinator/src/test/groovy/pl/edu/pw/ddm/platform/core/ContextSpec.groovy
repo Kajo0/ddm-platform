@@ -3,6 +3,7 @@ package pl.edu.pw.ddm.platform.core
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalServerPort
 import org.springframework.test.context.ActiveProfiles
+import pl.edu.pw.ddm.platform.core.util.Json
 import spock.lang.Specification
 
 import java.net.http.HttpClient
@@ -33,6 +34,20 @@ class ContextSpec extends Specification {
         then:
         response.statusCode() == 200
         response.body().contains("/coordinator/command/instance/info")
+    }
+
+    def "built-in strategies describe themselves"() {
+        when:
+        def response = get("/coordinator/command/data/info/partitioning-strategies/built-in")
+        def strategies = Json.API.readValue(response.body(), List)
+
+        then:
+        response.statusCode() == 200
+        strategies*.strategyName == ['uniform', 'separate-labels', 'most-of-one-plus-some', 'unbalancedness',
+                                     'covariate-shift', 'concept-drift', 'concept-shift']
+        strategies.every { it.description }
+        strategies.find { it.strategyName == 'concept-drift' }.parameters*.name == ['drifts', 'discreteRanges', 'label']
+        strategies.findAll { it.changesFeatures }*.strategyName == ['covariate-shift', 'concept-drift', 'concept-shift']
     }
 
     def "the web ui may use #method"() {

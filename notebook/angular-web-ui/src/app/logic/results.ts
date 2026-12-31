@@ -9,7 +9,7 @@ export function metricName(metric: string): string {
 }
 
 export function metricsFor(algorithmType: string): string[] {
-  return algorithmType === 'clustering' ? ['ARI', 'AMI'] : ['accuracy', 'precision', 'recall', 'f-measure'];
+  return algorithmType === 'clustering' ? ['ARI'] : ['accuracy', 'precision', 'recall', 'f-measure'];
 }
 
 export function quality(metrics?: Metrics): { name: string; value: number } | null {

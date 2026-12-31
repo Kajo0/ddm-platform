@@ -81,6 +81,21 @@ describe('ExperimentStore', () => {
     expect(rest['executionStatus']).not.toHaveBeenCalled();
   });
 
+  it('calculates AMI only when asked, because it can take minutes', async () => {
+    await store.load();
+    await vi.advanceTimersByTimeAsync(4000);
+    expect(rest['resultsValidate']).toHaveBeenCalledExactlyOnceWith('r', ['ARI']);
+
+    rest['resultsValidate'].mockImplementation(() => of({ARI: 0.5, AMI: 0.6}));
+    const calculation = store.calculateAmi('r');
+    expect(store.calculatingAmi()['r']).toBe(true);
+    await calculation;
+
+    expect(rest['resultsValidate']).toHaveBeenLastCalledWith('r', ['ARI', 'AMI']);
+    expect(store.metrics()['r']).toEqual({ARI: 0.5, AMI: 0.6});
+    expect(store.calculatingAmi()['r']).toBe(false);
+  });
+
   it('uses saved metrics instead of calculating them again', async () => {
     rest['resultsSaved'].mockImplementation(() => of({ARI: 0.7}));
     rest['executionLoadInfo'].mockImplementation(() => of({r: {...run, status: 'FINISHED'}}));

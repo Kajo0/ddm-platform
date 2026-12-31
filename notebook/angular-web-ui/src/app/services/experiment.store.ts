@@ -28,6 +28,7 @@ export class ExperimentStore implements OnDestroy {
   readonly metrics = signal<Record<string, Metrics>>({});
   readonly stats = signal<Record<string, ExecutionStats>>({});
   readonly resultErrors = signal<Record<string, unknown>>({});
+  readonly calculatingAmi = signal<Record<string, boolean>>({});
   readonly selectedInstanceId = signal<string | null>(null);
   readonly selectedRunId = signal<string | null>(null);
 
@@ -167,6 +168,18 @@ export class ExperimentStore implements OnDestroy {
       this.put(this.resultErrors, run.id, e);
     } finally {
       this.loadingResults.delete(run.id);
+    }
+  }
+
+  async calculateAmi(runId: string): Promise<void> {
+    this.put(this.calculatingAmi, runId, true);
+    this.put(this.resultErrors, runId, null);
+    try {
+      this.put(this.metrics, runId, await firstValueFrom(this.rest.resultsValidate(runId, ['ARI', 'AMI'])));
+    } catch (e) {
+      this.put(this.resultErrors, runId, e);
+    } finally {
+      this.put(this.calculatingAmi, runId, false);
     }
   }
 

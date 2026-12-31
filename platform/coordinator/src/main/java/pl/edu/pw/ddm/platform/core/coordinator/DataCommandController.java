@@ -153,6 +153,11 @@ class DataCommandController {
         return partitioningStrategyFacade.info();
     }
 
+    @GetMapping(value = "info/partitioning-strategies/built-in", produces = MediaType.APPLICATION_JSON_VALUE)
+    String builtInPartitioningStrategies() {
+        return partitioningStrategyFacade.builtInInfo();
+    }
+
     private String invokeLoadRequest(Integer extractTrainPercentage, DataFacade.LoadRequest req) {
         if (extractTrainPercentage != null) {
             // FIXME improve or extract separated endpoint

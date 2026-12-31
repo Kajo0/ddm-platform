@@ -59,6 +59,21 @@ class DenseAndOutliersStrategySpec extends Specification {
         ]
     }
 
+    def "should accept the percent with its name"() {
+        expect:
+        partition('densePercent=0.2')*.readLines() == partition('0.2')*.readLines()
+    }
+
+    def "should describe itself and its parameter"() {
+        given:
+        def strategy = new DenseAndOutliersStrategy()
+
+        expect:
+        strategy.description()
+        strategy.usesDistanceFunction()
+        strategy.availableParameters()*.key == ['densePercent']
+    }
+
     private List<Path> partition(String percent) {
         def dataDesc = new PartitionerStrategy.DataDesc(
                 numberOfSamples: 10,

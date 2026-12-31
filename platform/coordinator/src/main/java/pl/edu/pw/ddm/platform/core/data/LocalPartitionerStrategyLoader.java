@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -33,6 +34,16 @@ import pl.edu.pw.ddm.platform.strategies.mostof.MostOfOnePlusSomePartitionerStra
 @Service
 class LocalPartitionerStrategyLoader implements PartitionerStrategyLoader {
 
+    private static final List<String> BUILT_IN = List.of(
+            PartitionerStrategies.UNIFORM,
+            PartitionerStrategies.SEPARATE_LABELS,
+            PartitionerStrategies.MOST_OF_ONE_PLUS_SOME,
+            PartitionerStrategies.UNBALANCEDNESS,
+            PartitionerStrategies.COVARIATE_SHIFT,
+            PartitionerStrategies.CONCEPT_DRIFT,
+            PartitionerStrategies.CONCEPT_SHIFT
+    );
+
     @Value("${paths.partitioner-strategies}")
     private String partitionerStrategiesPath;
 
@@ -49,19 +60,25 @@ class LocalPartitionerStrategyLoader implements PartitionerStrategyLoader {
         Files.write(funcPath, file.getBytes());
 
         try {
-            var namePackage = new ImplementationEvaluator()
-                    .callForPartitionerStrategyName(funcPath.toFile());
-            if (isPredefined(namePackage.getImplName())) {
-                log.warn("Tried to add strategy with one of predefined names: '{}'.", namePackage.getImplName());
+            var description = new ImplementationEvaluator()
+                    .callForPartitionerStrategyDescription(funcPath.toFile());
+            if (isPredefined(description.strategyName())) {
+                log.warn("Tried to add strategy with one of predefined names: '{}'.", description.strategyName());
                 throw new IllegalArgumentException("Predefined strategy name is forbidden.");
             }
             var func = new StrategyDesc(id,
                     file.getOriginalFilename(),
-                    namePackage.getPackageName(),
-                    namePackage.getImplName(),
+                    description.packageName(),
+                    description.strategyName(),
                     file.getSize(),
-                    funcPath.toString());
+                    funcPath.toString(),
+                    description.description(),
+                    description.parameters(),
+                    description.changesFeatures(),
+                    description.usesDistanceFunction());
 
+            removeOthersNamed(description.strategyName(), id);
+            partitionerStrategiesImplMap.remove(id);
             if (partitionerStrategiesMap.put(id, func) != null) {
                 log.warn("Loaded probably the same strategy as before with id '{}'.", id);
             }
@@ -133,6 +150,27 @@ class LocalPartitionerStrategyLoader implements PartitionerStrategyLoader {
     @Override
     public Map<String, StrategyDesc> allStrategiesInfo() {
         return partitionerStrategiesMap;
+    }
+
+    @Override
+    public List<StrategyDescription> builtInStrategiesInfo() {
+        return BUILT_IN.stream()
+                .map(this::getStrategyImpl)
+                .map(StrategyDescription::of)
+                .toList();
+    }
+
+    private void removeOthersNamed(String strategyName, String id) throws IOException {
+        var replaced = partitionerStrategiesMap.values()
+                .stream()
+                .filter(desc -> desc.getStrategyName().equals(strategyName) && !desc.getId().equals(id))
+                .toList();
+        for (var desc : replaced) {
+            log.info("Replacing strategy '{}' with id '{}' by '{}'.", strategyName, desc.getId(), id);
+            partitionerStrategiesMap.remove(desc.getId());
+            partitionerStrategiesImplMap.remove(desc.getId());
+            Files.deleteIfExists(Path.of(desc.getLocation()));
+        }
     }
 
     private boolean isPredefined(String name) {

@@ -46,16 +46,21 @@ class LocalAlgorithmLoader implements AlgorithmLoader {
         try {
             var packageEvaluator = new ProcessorPackageEvaluator();
             var typePackage = packageEvaluator.callForPackageName(algPath.toFile());
-            var pipeline = packageEvaluator.callForAlgorithmConfig(algPath.toFile());
+            var config = packageEvaluator.callForAlgorithmConfig(algPath.toFile());
             var alg = new AlgorithmDesc(
                     id,
                     name,
                     typePackage.getPackageName(),
-                    Json.FILE.writeValueAsString(pipeline),
+                    Json.FILE.writeValueAsString(config.getPipeline()),
                     typePackage.getAlgorithmType(),
                     typePackage.getAlgorithmName(),
                     (long) jar.length,
-                    algPath.toString()
+                    algPath.toString(),
+                    config.getDescription(),
+                    config.getParameters(),
+                    config.isOnlyNumerical(),
+                    config.isOnlyNominal(),
+                    config.isOnlySingleNode()
             );
 
             if (algorithmMap.putIfAbsent(id, alg) != null) {

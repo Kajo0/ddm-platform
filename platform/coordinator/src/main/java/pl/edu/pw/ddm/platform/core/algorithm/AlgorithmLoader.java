@@ -1,9 +1,11 @@
 package pl.edu.pw.ddm.platform.core.algorithm;
 
 import java.io.File;
+import java.util.List;
 import java.util.Map;
 
 import lombok.Value;
+import pl.edu.pw.ddm.platform.core.util.ParamDescription;
 
 interface AlgorithmLoader {
 
@@ -26,6 +28,11 @@ interface AlgorithmLoader {
         private String algorithmName;
         private Long sizeInBytes;
         private String location;
+        private String description;
+        private List<ParamDescription> parameters;
+        private boolean onlyNumerical;
+        private boolean onlyNominal;
+        private boolean onlySingleNode;
     }
 
 }

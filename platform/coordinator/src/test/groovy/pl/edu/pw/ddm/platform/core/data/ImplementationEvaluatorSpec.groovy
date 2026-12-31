@@ -1,7 +1,9 @@
 package pl.edu.pw.ddm.platform.core.data
 
 import pl.edu.pw.ddm.platform.core.FixtureJar
+import pl.edu.pw.ddm.platform.core.fixture.FixtureDescribedStrategy
 import pl.edu.pw.ddm.platform.core.fixture.FixtureDistance
+import pl.edu.pw.ddm.platform.core.fixture.FixtureUndescribedStrategy
 import spock.lang.Specification
 
 class ImplementationEvaluatorSpec extends Specification {
@@ -11,6 +13,37 @@ class ImplementationEvaluatorSpec extends Specification {
         new ImplementationEvaluator()
                 .callForDistanceFunctionName(FixtureJar.of(FixtureDistance))
                 .implName == 'fixture-distance'
+    }
+
+    def "reads how a strategy describes itself"() {
+        when:
+        def result = new ImplementationEvaluator()
+                .callForPartitionerStrategyDescription(FixtureJar.of(FixtureDescribedStrategy))
+
+        then:
+        result.strategyName == 'fixture-strategy'
+        result.packageName == FixtureDescribedStrategy.packageName
+        result.description == 'Splits the data.'
+        result.usesDistanceFunction
+        result.changesFeatures
+        with(result.parameters[0]) {
+            name == 'share'
+            type == 'Double'
+            defaultValue == '0.5'
+            startValue == '0.7'
+            examples == ['0.7 - most of it']
+        }
+    }
+
+    def "a strategy that describes nothing has no parameters"() {
+        when:
+        def result = new ImplementationEvaluator()
+                .callForPartitionerStrategyDescription(FixtureJar.of(FixtureUndescribedStrategy))
+
+        then:
+        result.description == ''
+        result.parameters == null
+        !result.usesDistanceFunction
     }
 
 }

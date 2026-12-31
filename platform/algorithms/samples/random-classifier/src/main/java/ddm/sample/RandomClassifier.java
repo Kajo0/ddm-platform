@@ -1,6 +1,7 @@
 package ddm.sample;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -80,6 +81,16 @@ public class RandomClassifier implements LocalProcessor<LModel, GModel, Classifi
     @Override
     public String name() {
         return "Random-Classifier";
+    }
+
+    @Override
+    public String description() {
+        return "Gives every sample a random label. A baseline that any real classifier should beat.";
+    }
+
+    @Override
+    public List<CustomParamDesc> availableParameters() {
+        return List.of();
     }
 
     @Override

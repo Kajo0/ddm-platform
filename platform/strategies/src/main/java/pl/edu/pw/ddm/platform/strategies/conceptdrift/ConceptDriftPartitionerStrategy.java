@@ -37,23 +37,33 @@ public class ConceptDriftPartitionerStrategy implements PartitionerStrategy {
     }
 
     @Override
+    public String description() {
+        return "One label has different attribute values on different nodes. Other labels are divided equally.";
+    }
+
+    @Override
+    public boolean changesFeatures() {
+        return true;
+    }
+
+    @Override
     public List<CustomParamDesc> availableParameters() {
         return List.of(
-                CustomParamDesc.of("drifts",
-                        Integer.class,
-                        "On how many separation parts should divide data",
-                        "2 - split on 2 separated sets",
-                        "-1 - split on separated set for every node"),
-                // TODO make it more sophisticated like to <0,1),<1,10> where cardinality is more equal
-                CustomParamDesc.of("discreteRanges",
-                        Integer.class,
-                        "On how many ranges data should be discretized for numerical attributes",
-                        "2 - eg. <0, 10> => <0, 5), <5, 10>",
-                        "-1 - number of ranges is equal to max(2 * ln(max - min), 4) on every attr separately"),
-                CustomParamDesc.of("label",
-                        String.class,
-                        "Which class should be drifted, while other will be scattered with uniform distribution",
-                        "A - samples with label 'A' will be drifted")
+                CustomParamDesc.of("drifts", Integer.class,
+                        "Number of separate parts of the label. At least 2, at most the number of nodes",
+                        "2 - two different parts",
+                        "-1 - one part for every node")
+                        .defaultsTo("-1")
+                        .startWith("2"),
+                CustomParamDesc.of("discreteRanges", Integer.class,
+                        "Number of ranges numeric attributes are cut into to compare them",
+                        "2 - <0, 10> becomes <0, 5) and <5, 10>",
+                        "-1 - calculated from the data for every attribute")
+                        .defaultsTo("-1")
+                        .startWith("40"),
+                CustomParamDesc.of("label", String.class,
+                        "The label to drift. Required")
+                        .startWith(CustomParamDesc.ANY_LABEL)
         );
     }
 

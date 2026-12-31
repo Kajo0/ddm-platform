@@ -1,0 +1,33 @@
+package pl.edu.pw.ddm.platform.core.fixture;
+
+import java.util.List;
+
+import pl.edu.pw.ddm.platform.interfaces.algorithm.AlgorithmConfig;
+import pl.edu.pw.ddm.platform.interfaces.algorithm.DdmPipeline;
+
+public class FixtureDescribedAlgorithm extends FixtureClustering implements AlgorithmConfig {
+
+    @Override
+    public DdmPipeline pipeline() {
+        return null;
+    }
+
+    @Override
+    public String description() {
+        return "Finds groups.";
+    }
+
+    @Override
+    public boolean onlyNumerical() {
+        return true;
+    }
+
+    @Override
+    public List<CustomParamDesc> availableParameters() {
+        return List.of(
+                CustomParamDesc.of("groups", Integer.class, null, "Number of groups", "3 - three groups")
+                        .startWith(CustomParamDesc.LABEL_COUNT),
+                CustomParamDesc.of("epsilon", Double.class, "0.1", "Stop below this error"));
+    }
+
+}

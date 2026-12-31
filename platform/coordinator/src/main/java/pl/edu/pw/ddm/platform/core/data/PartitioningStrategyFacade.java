@@ -29,6 +29,10 @@ public class PartitioningStrategyFacade {
         }
     }
 
+    public String builtInInfo() {
+        return Json.FILE.writeValueAsString(partitionerStrategyLoader.builtInStrategiesInfo());
+    }
+
     @Value(staticConstructor = "of")
     public static class LoadRequest {
 

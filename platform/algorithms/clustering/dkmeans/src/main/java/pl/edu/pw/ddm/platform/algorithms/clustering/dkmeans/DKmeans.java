@@ -2,6 +2,7 @@ package pl.edu.pw.ddm.platform.algorithms.clustering.dkmeans;
 
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.List;
 import java.util.stream.Collectors;
 
 import pl.edu.pw.ddm.platform.distfunc.EuclideanDistance;
@@ -98,6 +99,39 @@ public class DKmeans implements LocalProcessor<LModel, GModel, Clustering>,
     @Override
     public String name() {
         return "DK-means";
+    }
+
+    @Override
+    public String description() {
+        return "Runs K-means on every node, then K-means again on the centroids from all nodes. Samples join the "
+                + "closest global centroid.";
+    }
+
+    @Override
+    public boolean onlyNumerical() {
+        return true;
+    }
+
+    @Override
+    public List<CustomParamDesc> availableParameters() {
+        return List.of(
+                CustomParamDesc.of("groups", Integer.class, null,
+                        "Number of groups to find on every node and in the global step",
+                        "3 - three groups")
+                        .startWith(CustomParamDesc.LABEL_COUNT),
+                CustomParamDesc.of("iterations", Integer.class, null, "Most K-means iterations allowed")
+                        .startWith("20"),
+                CustomParamDesc.of("init_kmeans_method", String.class, "Random",
+                        "How K-means chooses its first centroids",
+                        "k-means++ - spread over the data",
+                        "Random - random samples",
+                        "Canopy",
+                        "Farthest first")
+                        .startWith("k-means++"),
+                CustomParamDesc.of("seed", Integer.class, null,
+                        "The same seed repeats a run. Without it every run is different")
+                        .startWith(CustomParamDesc.RANDOM_SEED)
+        );
     }
 
     @Override

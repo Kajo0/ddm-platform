@@ -369,6 +369,79 @@ public class DMeb2 implements LocalProcessor<LocalMinMaxModel>,
     }
 
     @Override
+    public String description() {
+        return "Every node trains a local SVM and sends it with chosen samples. A global SVM gives the first "
+                + "answer and the nearest neighbours choose the local SVM for the final one. Labels must be numbers.";
+    }
+
+    @Override
+    public boolean onlyNumerical() {
+        return true;
+    }
+
+    @Override
+    public List<CustomParamDesc> availableParameters() {
+        return List.of(
+                CustomParamDesc.of("kernel", String.class, null,
+                        "Kernel of the SVM. Required",
+                        "rbf - curved borders between labels",
+                        "linear - straight borders")
+                        .startWith("rbf"),
+                CustomParamDesc.of("meb_clusters", Integer.class, "32",
+                        "Number of clusters on every node",
+                        "-1 - calculated from the number of samples",
+                        "-2 - as -1, multiplied by the number of labels")
+                        .startWith("-1"),
+                CustomParamDesc.of("knn_k", Integer.class, "3",
+                        "Number of nearest neighbours that choose the local SVMs for a sample")
+                        .startWith("3"),
+                CustomParamDesc.of("use_local_classifier", Boolean.class, "false", "Every node uses only its own SVM")
+                        .startWith("false"),
+                CustomParamDesc.of("init_kmeans_method", String.class, "k-means++",
+                        "How K-means chooses its first centroids",
+                        "k-means++ - spread over the data",
+                        "Random - random samples",
+                        "Canopy",
+                        "Farthest first")
+                        .startWith("k-means++"),
+                CustomParamDesc.of("seed", Integer.class, null,
+                        "The same seed repeats a run. Without it every run is different")
+                        .startWith(CustomParamDesc.RANDOM_SEED),
+                CustomParamDesc.of("local_method_for_svs_clusters", String.class, "all_with_svs",
+                        "Which samples a node sends besides its support vectors",
+                        "all_with_svs - all from clusters with more than one label",
+                        "all_with - all from clusters with support vectors",
+                        "close_to - those closest to support vectors",
+                        "random - random ones from clusters with several labels or support vectors",
+                        "leave_border - only the borders of those clusters",
+                        "svs_only - none",
+                        "just_random - random samples of all data instead of support vectors and clusters"),
+                CustomParamDesc.of("local_method_for_non_multiclass_clusters", String.class, "squash_to_centroid",
+                        "What a node sends for clusters with one label",
+                        "squash_to_centroid - the centroid",
+                        "squash_to_median - the median",
+                        "random - random samples",
+                        "leave_border - the border",
+                        "metrics_collect - the centroid and spread, used to generate samples in the global step"),
+                CustomParamDesc.of("random_percent", Double.class, "0.2",
+                        "Share of samples for the random methods (0.1 by default for clusters with one "
+                                + "label)",
+                        "0.2 - 20%",
+                        "-0.2 - with just_random: 20% of every label"),
+                CustomParamDesc.of("close_to_percent", Double.class, "0.2",
+                        "Share of samples for close_to",
+                        "0.2 - 20%"),
+                CustomParamDesc.of("global_expand_percent", Double.class, "0.2",
+                        "Share of samples generated in the global step for metrics_collect",
+                        "-1 - calculated from the density of the cluster"),
+                CustomParamDesc.of("use_first_level_only", Boolean.class, "false", "Use only the global SVM"),
+                CustomParamDesc.of("global_normalization", Boolean.class, "false",
+                        "Normalize attributes with the ranges from all nodes"),
+                CustomParamDesc.of("debug", Boolean.class, "false", "Write more to the log")
+        );
+    }
+
+    @Override
     public DdmPipeline pipeline() {
         return CentralDdmPipeline.builder()
                 .local(DMeb2.class)

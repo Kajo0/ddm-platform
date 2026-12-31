@@ -5,9 +5,11 @@ import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.util.List;
 
 import lombok.Value;
 import pl.edu.pw.ddm.platform.core.util.JarReflections;
+import pl.edu.pw.ddm.platform.core.util.ParamDescription;
 import pl.edu.pw.ddm.platform.interfaces.algorithm.AlgorithmConfig;
 import pl.edu.pw.ddm.platform.interfaces.algorithm.DdmPipeline;
 import pl.edu.pw.ddm.platform.interfaces.mining.MiningMethod;
@@ -27,7 +29,7 @@ class ProcessorPackageEvaluator {
         }
     }
 
-    DdmPipeline callForAlgorithmConfig(File jar) throws IOException, NoSuchMethodException, IllegalAccessException, InvocationTargetException, InstantiationException {
+    AlgorithmConfigDto callForAlgorithmConfig(File jar) throws IOException, NoSuchMethodException, IllegalAccessException, InvocationTargetException, InstantiationException {
         var url = new URL[]{jar.toURI().toURL()};
         try (URLClassLoader loader = new URLClassLoader(url)) {
             var clazz = JarReflections.implementations(loader, AlgorithmConfig.class)
@@ -36,7 +38,8 @@ class ProcessorPackageEvaluator {
                     .getConstructor()
                     .newInstance();
 
-            return clazz.pipeline();
+            return AlgorithmConfigDto.of(clazz.pipeline(), clazz.description(), ParamDescription.of(clazz),
+                    clazz.onlyNumerical(), clazz.onlyNominal(), clazz.onlySingleNode());
         }
     }
 
@@ -46,6 +49,17 @@ class ProcessorPackageEvaluator {
         private String packageName;
         private String algorithmType;
         private String algorithmName;
+    }
+
+    @Value(staticConstructor = "of")
+    static class AlgorithmConfigDto {
+
+        private DdmPipeline pipeline;
+        private String description;
+        private List<ParamDescription> parameters;
+        private boolean onlyNumerical;
+        private boolean onlyNominal;
+        private boolean onlySingleNode;
     }
 
 }

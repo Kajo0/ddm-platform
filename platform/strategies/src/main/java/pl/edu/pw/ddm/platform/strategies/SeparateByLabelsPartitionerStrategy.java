@@ -31,6 +31,21 @@ public class SeparateByLabelsPartitionerStrategy implements PartitionerStrategy 
     }
 
     @Override
+    public String description() {
+        return "Every label goes to one node. With more labels than nodes, say in labels which ones go together.";
+    }
+
+    @Override
+    public List<CustomParamDesc> availableParameters() {
+        return List.of(
+                CustomParamDesc.of("labels", String.class,
+                        "Labels of every node, nodes separated by a comma, labels of one node by |. All labels "
+                                + "must be used",
+                        "77|88,99 - 77 and 88 on the first node, 99 on the second")
+        );
+    }
+
+    @Override
     public List<Path> partition(DataDesc dataDesc, StrategyParameters strategyParameters, PartitionFileCreator partitionFileCreator) throws IOException {
         int workers = strategyParameters.getPartitions();
 
@@ -87,7 +102,7 @@ public class SeparateByLabelsPartitionerStrategy implements PartitionerStrategy 
     }
 
     private Map<Integer, String[]> evaluateParams(String params, int workers, Set<String> labels) {
-        String[] separated = params.split(SEPARATION_SIGN);
+        String[] separated = params.replaceFirst("^labels=", "").split(SEPARATION_SIGN);
         if (separated.length > workers) {
             throw new IllegalArgumentException("Not enough workers to divide data.");
         }

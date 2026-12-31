@@ -28,18 +28,27 @@ public class ConceptShiftPartitionerStrategy implements PartitionerStrategy {
     }
 
     @Override
+    public String description() {
+        return "Similar samples of one label get a different label on some nodes. Other labels are divided equally.";
+    }
+
+    @Override
+    public boolean changesFeatures() {
+        return true;
+    }
+
+    @Override
     public List<CustomParamDesc> availableParameters() {
         return List.of(
-                CustomParamDesc.of("shifts",
-                        Integer.class,
-                        "How many shifts to extract from label data set, while other data will be scattered with uniform distribution without label shift",
-                        "1 - extract 1/workers of data for given label for the next node but with different label",
-                        "2 - extract 2*(1/workers) of data for given label for the next two nodes but each with different label",
-                        "-1 - shifts data with given label for every node separately but equally with uniform distribution"),
-                CustomParamDesc.of("label",
-                        Integer.class,
-                        "Which class should be shifted, while other will be scattered with uniform distribution",
-                        "A - samples with label 'A' will be shifted")
+                CustomParamDesc.of("shifts", Integer.class,
+                        "How many nodes get a new label in place of the chosen one. At least 1, lower than the "
+                                + "number of nodes. Required",
+                        "1 - one node",
+                        "2 - two nodes, each with its own new label")
+                        .startWith("1"),
+                CustomParamDesc.of("label", String.class,
+                        "The label to replace. Required")
+                        .startWith(CustomParamDesc.ANY_LABEL)
         );
     }
 

@@ -14,4 +14,5 @@ This project contains partitioning strategies that are embedded in the Coordinat
 | Same label, different features | `concept-drift`         | [ConceptDriftPartitionerStrategy](./src/main/java/pl/edu/pw/ddm/platform/strategies/conceptdrift/ConceptDriftPartitionerStrategy.java)       | `{"drifts":3;"discreteRanges":40;"label":1}`                                                                  |
 | Same features, different label | `concept-shift`         | [ConceptShiftPartitionerStrategy](./src/main/java/pl/edu/pw/ddm/platform/strategies/conceptshift/ConceptShiftPartitionerStrategy.java)       | `{"shifts":2;"label":1}`                                                                                      |
 
-[^1]: Described within ::availableParameters methods of the strategy impl.
+[^1]: Described in the `availableParameters` method of each strategy. The notebook shows these descriptions, and
+`GET /coordinator/command/data/info/partitioning-strategies/built-in` returns them.

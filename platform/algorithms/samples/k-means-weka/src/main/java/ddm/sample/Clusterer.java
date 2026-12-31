@@ -2,6 +2,7 @@ package ddm.sample;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Random;
 
 import lombok.AllArgsConstructor;
@@ -126,6 +127,42 @@ public class Clusterer implements Clustering,
     @Override
     public String name() {
         return "WEKA K-means";
+    }
+
+    @Override
+    public String description() {
+        return "K-means from Weka without any distribution. A reference for one node with all the data.";
+    }
+
+    @Override
+    public boolean onlyNumerical() {
+        return true;
+    }
+
+    @Override
+    public List<CustomParamDesc> availableParameters() {
+        return List.of(
+                CustomParamDesc.of("groups", Integer.class, null,
+                        "Number of groups to find",
+                        "3 - three groups")
+                        .startWith(CustomParamDesc.LABEL_COUNT),
+                CustomParamDesc.of("iterations", Integer.class, null, "Most K-means iterations allowed")
+                        .startWith("20"),
+                CustomParamDesc.of("preCalcCentroids", Boolean.class, "false",
+                        "true finds centroids in the training data and assigns samples to them, false "
+                                + "clusters the test data itself")
+                        .startWith("true"),
+                CustomParamDesc.of("init_kmeans_method", String.class, "Random",
+                        "How K-means chooses its first centroids",
+                        "k-means++ - spread over the data",
+                        "Random - random samples",
+                        "Canopy",
+                        "Farthest first")
+                        .startWith("k-means++"),
+                CustomParamDesc.of("seed", Integer.class, null,
+                        "The same seed repeats a run. Without it every run is different")
+                        .startWith(CustomParamDesc.RANDOM_SEED)
+        );
     }
 
     @Override

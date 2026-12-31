@@ -11,6 +11,13 @@ public interface AlgorithmConfig {
     DdmPipeline pipeline();
 
     /**
+     * What the algorithm does, in one or two sentences
+     */
+    default String description() {
+        return "";
+    }
+
+    /**
      * If the algorithm works only with numerical data
      */
     default boolean onlyNumerical() {
@@ -65,12 +72,29 @@ public interface AlgorithmConfig {
     @Value
     class CustomParamDesc {
 
+        /**
+         * Start value: number of labels in the training data
+         */
+        public static final String LABEL_COUNT = "${label-count}";
+
+        /**
+         * Start value: a new random number
+         */
+        public static final String RANDOM_SEED = "${random-seed}";
+
         public static CustomParamDesc of(String key,
                                          Class<?> type,
                                          String defaultValue,
                                          String desc,
                                          String... options) {
-            return new CustomParamDesc(key, type, defaultValue, desc, options);
+            return new CustomParamDesc(key, type, defaultValue, desc, options, null);
+        }
+
+        /**
+         * Value to fill in for a new run. A parameter without it is optional.
+         */
+        public CustomParamDesc startWith(String value) {
+            return new CustomParamDesc(key, type, defaultValue, desc, options, value);
         }
 
         String key;
@@ -78,6 +102,7 @@ public interface AlgorithmConfig {
         String defaultValue;
         String desc;
         String[] options;
+        String startValue;
     }
 
 }

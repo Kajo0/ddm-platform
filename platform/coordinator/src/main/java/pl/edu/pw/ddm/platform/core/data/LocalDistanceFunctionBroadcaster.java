@@ -21,7 +21,6 @@ import pl.edu.pw.ddm.platform.core.instance.dto.InstanceAddrDto;
 @Service
 @AllArgsConstructor(access = AccessLevel.PACKAGE)
 class LocalDistanceFunctionBroadcaster implements DistanceFunctionBroadcaster {
-    // TODO map of current scattered distance functions
 
     private final DistanceFunctionLoader distanceFunctionLoader;
     private final RestTemplate restTemplate;

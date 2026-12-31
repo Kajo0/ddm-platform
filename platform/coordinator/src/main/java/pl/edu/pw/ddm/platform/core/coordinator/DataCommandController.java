@@ -158,6 +158,13 @@ class DataCommandController {
         return partitioningStrategyFacade.builtInInfo();
     }
 
+    @GetMapping(value = "{dataId}/preview", produces = MediaType.APPLICATION_JSON_VALUE)
+    String previewData(@PathVariable String dataId,
+                       @RequestParam(required = false, defaultValue = "head") String part,
+                       @RequestParam(required = false, defaultValue = "10") int rows) {
+        return dataFacade.preview(DataFacade.PreviewRequest.of(dataId, part, rows));
+    }
+
     private String invokeLoadRequest(Integer extractTrainPercentage, DataFacade.LoadRequest req) {
         if (extractTrainPercentage != null) {
             // FIXME improve or extract separated endpoint

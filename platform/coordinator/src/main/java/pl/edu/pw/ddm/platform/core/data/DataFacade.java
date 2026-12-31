@@ -126,6 +126,14 @@ public class DataFacade {
         }
     }
 
+    public String preview(@NonNull PreviewRequest request) {
+        var data = dataLoader.getDataDesc(request.dataId);
+        if (data == null) {
+            throw new IllegalArgumentException("No data with id: " + request.dataId);
+        }
+        return Json.FILE.writeValueAsString(DatasetPreview.of(data, request.part, request.rows));
+    }
+
     public File dataFile(@NonNull LoadDataFileRequest request) {
         return dataLoader.load(request.dataId);
     }
@@ -213,6 +221,18 @@ public class DataFacade {
 
         @NonNull
         private final String dataId;
+    }
+
+    @Value(staticConstructor = "of")
+    public static class PreviewRequest {
+
+        @NonNull
+        private final String dataId;
+
+        @NonNull
+        private final String part;
+
+        private final int rows;
     }
 
 }

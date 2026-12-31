@@ -4,5 +4,4 @@ SVM implementation for the single node processing from the [WEKA](https://dl.acm
 
 ## Parameters
 
-TODO: describe and impl. ::availableParameters method
-in [WekaClassifier.java](./src/main/java/ddm/sample/WekaClassifier.java)
+See the [sample guide](../../../coordinator/scripts/samples/README.md).

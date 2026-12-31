@@ -1,5 +1,7 @@
 # Local setup
 
+For a normal start follow the [main README](../../README.md). This page describes the details.
+
 Coordinator app by default works with profile `instance-local-docker` using local docker creation for workers
 
 To run app use build and run command from `platform/`:
@@ -128,6 +130,5 @@ curl -X POST --location "http://localhost:7000/coordinator/command/instance/setu
 
 # TODO
 
-- All TODO and FIXME left in the code
 - Change returned `ok_process-id` string into real future API
 - Handle evaluating uploaded dependencies running Coordinator app as fat-jar

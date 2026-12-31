@@ -4,5 +4,4 @@
 
 ## Parameters
 
-TODO: describe and impl. ::availableParameters method
-in [AoptkmDDM.java](./src/main/java/pl/edu/pw/ddm/platform/algorithms/clustering/aoptkm/impl/AoptkmDDM.java)
+See the [sample guide](../../../coordinator/scripts/samples/README.md).

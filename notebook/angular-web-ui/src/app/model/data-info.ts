@@ -1,3 +1,5 @@
+import {ParamInfo} from './param-info';
+
 export interface DataConfig {
   [key: string]: DataInfo;
 }
@@ -39,11 +41,28 @@ export interface DistanceFunction {
   location: string;
 }
 
-export interface PartitionStrategy {
-  id: string;
-  originalName: string;
+export interface StrategyInfo {
   packageName: string;
   strategyName: string;
+  description: string;
+  parameters: ParamInfo[] | null;
+  changesFeatures: boolean;
+  usesDistanceFunction: boolean;
+}
+
+export interface PartitionStrategy extends StrategyInfo {
+  id: string;
+  originalName: string;
   sizeInBytes: number;
   location: string;
+}
+
+export type PreviewPart = 'head' | 'tail' | 'random';
+
+export interface DatasetPreview {
+  columns: { role: 'id' | 'label' | 'attribute'; attribute: number | null }[];
+  rows: string[][];
+  labelCounts: Record<string, number> | null;
+  samples: number;
+  attributesAmount: number;
 }

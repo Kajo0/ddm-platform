@@ -1,0 +1,49 @@
+<details [open]="open()" (toggle)="open.set($any($event.target).open)">
+  <summary>Look at the data</summary>
+  <div class="stack">
+    <div class="parts" role="radiogroup" aria-label="Rows to show">
+      <label><input type="radio" name="part" value="head" [(ngModel)]="part"> First</label>
+      <label><input type="radio" name="part" value="tail" [(ngModel)]="part"> Last</label>
+      <label><input type="radio" name="part" value="random" [(ngModel)]="part"> Random</label>
+      @if (part() === 'random') {
+        <button matButton type="button" [disabled]="preview.isLoading()" (click)="again()">Other rows</button>
+      }
+    </div>
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
+    @if (shown(); as all) {
+      <div class="scroll" tabindex="0" role="region" aria-label="Rows of the dataset">
+        <table>
+          <thead>
+            <tr>
+              @for (column of all.columns; track $index) {
+                <th scope="col" [class.label]="column.role === 'label'">
+                  {{ column.role === 'id' ? 'Id' : column.role === 'label' ? 'Label' : column.attribute }}
+                </th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of all.rows; track $index) {
+              <tr>
+                @for (value of row; track $index) {
+                  <td [class.label]="all.columns[$index].role === 'label'" [class.id]="all.columns[$index].role === 'id'">{{ value }}</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="soft">
+        Columns with a number are attributes, counted from 0 without the id and the label.
+        @if (attributes() < all.attributesAmount) { These are the first {{ attributes() }} of {{ all.attributesAmount }} attributes. }
+      </p>
+      <p>
+        @if (labels()) { Samples per label: {{ labels() }} } @else { More than 100 labels, so they are not counted. }
+      </p>
+    } @else if (preview.isLoading()) {
+      <p class="soft" role="status">Reading the dataset…</p>
+    }
+  </div>
+</details>

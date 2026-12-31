@@ -4,12 +4,35 @@
     <ul>
       @for (algorithm of store.algorithms(); track algorithm.id) {
         <li>
-          <span>{{ algorithm.algorithmName }} <span class="soft">{{ algorithm.algorithmType }}</span></span>
-          @if (onInstance(algorithm.id)) {
-            <span class="soft">On the instance</span>
-          } @else {
-            <button matButton [disabled]="!store.ready() || !!action.busy()" (click)="send(algorithm.id)">Send to instance</button>
-          }
+          <div class="row">
+            <span>{{ algorithm.algorithmName }} <span class="soft">{{ algorithm.algorithmType }}</span></span>
+            @if (onInstance(algorithm.id)) {
+              <span class="soft">On the instance</span>
+            } @else {
+              <button matButton [disabled]="!store.ready() || !!action.busy()" (click)="send(algorithm.id)">Send to instance</button>
+            }
+          </div>
+          <details>
+            <summary>About</summary>
+            <div class="stack about">
+              @if (algorithm.description) { <p>{{ algorithm.description }}</p> }
+              <p class="soft">{{ needs(algorithm) }}</p>
+              @if (!algorithm.parameters) {
+                <p class="soft">This jar does not describe its parameters.</p>
+              } @else if (algorithm.parameters.length) {
+                <dl>
+                  @for (param of algorithm.parameters; track param.name) {
+                    <div>
+                      <dt>{{ param.name }}</dt>
+                      <dd><app-param-help [param]="param"/></dd>
+                    </div>
+                  }
+                </dl>
+              } @else {
+                <p class="soft">No parameters.</p>
+              }
+            </div>
+          </details>
         </li>
       }
     </ul>

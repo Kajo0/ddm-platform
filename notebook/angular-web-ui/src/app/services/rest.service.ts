@@ -3,7 +3,9 @@ import {inject, Injectable} from '@angular/core';
 import {Observable} from 'rxjs';
 import {CONFIG} from '../config';
 import {AlgorithmConfig} from '../model/algorithm-info';
-import {DataConfig, DistanceFunctionConfig, PartitionStrategyConfig} from '../model/data-info';
+import {
+  DataConfig, DatasetPreview, DistanceFunctionConfig, PartitionStrategyConfig, PreviewPart, StrategyInfo
+} from '../model/data-info';
 import {Execution, ExecutionInfo, ExecutionStats, Metrics} from '../model/execution-info';
 import {InstanceConfig} from '../model/instance-info';
 
@@ -116,6 +118,14 @@ export class RestService {
 
   dataPartitioningStrategiesLoadInfo(): Observable<PartitionStrategyConfig> {
     return this.http.get<PartitionStrategyConfig>(`${this.baseUrl}/data/info/partitioning-strategies`);
+  }
+
+  dataBuiltInStrategiesLoadInfo(): Observable<StrategyInfo[]> {
+    return this.http.get<StrategyInfo[]>(`${this.baseUrl}/data/info/partitioning-strategies/built-in`);
+  }
+
+  dataPreview(dataId: string, part: PreviewPart, rows: number): Observable<DatasetPreview> {
+    return this.http.get<DatasetPreview>(`${this.baseUrl}/data/${dataId}/preview`, {params: {part, rows}});
   }
 
   dataScatter(instanceId: string, dataId: string, options: Partitioning & { typeCode: DataRole }): Observable<string> {

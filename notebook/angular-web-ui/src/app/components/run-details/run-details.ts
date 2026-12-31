@@ -5,10 +5,10 @@ import {MatTab, MatTabGroup} from '@angular/material/tabs';
 import {firstValueFrom} from 'rxjs';
 import {CONFIG} from '../../config';
 import {errorText} from '../../logic/error-text';
-import {formatBytes, formatDuration} from '../../logic/format';
+import {formatBytes, formatDuration, formatShare} from '../../logic/format';
 import {bytesRatio, metricName, metricsFor, stageBytes, stageTimes} from '../../logic/results';
 import {runStatus} from '../../logic/run-status';
-import {STRATEGIES} from '../../logic/strategies';
+import {readableParams} from '../../logic/strategies';
 import {Execution} from '../../model/execution-info';
 import {InstanceDataScatter} from '../../model/instance-info';
 import {ExperimentStore, isActive} from '../../services/experiment.store';
@@ -40,6 +40,8 @@ export class RunDetails {
 
   readonly formatBytes = formatBytes;
   readonly formatDuration = formatDuration;
+  readonly formatShare = formatShare;
+  readonly readableParams = readableParams;
 
   readonly runId = computed(() => this.run().id);
   readonly status = computed(() => runStatus(this.run().status));
@@ -53,7 +55,7 @@ export class RunDetails {
   });
   readonly partitioning = computed<InstanceDataScatter | null>(() => JSON.parse(this.run().trainPartitioning ?? 'null'));
   readonly changesFeatures = computed(() =>
-    !!STRATEGIES.find(strategy => strategy.name === this.partitioning()?.strategyName)?.changesFeatures);
+    !!this.store.strategy(this.partitioning()?.strategyName ?? '')?.changesFeatures);
   readonly params = computed(() => Object.entries(JSON.parse(this.run().executionParams || '{}') as Record<string, string>)
     .sort(([a], [b]) => a.localeCompare(b)));
 

@@ -71,4 +71,12 @@ describe('RestService', () => {
     expect(body.has('distanceFunction')).toBe(false);
   });
 
+  it('asks for a part of a dataset', () => {
+    service.dataPreview('d', 'tail', 10).subscribe();
+
+    const request = http.expectOne(r => r.url.endsWith('/data/d/preview')).request;
+    expect(request.params.get('part')).toBe('tail');
+    expect(request.params.get('rows')).toBe('10');
+  });
+
 });

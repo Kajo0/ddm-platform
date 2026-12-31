@@ -1,17 +1,24 @@
-import {Component, computed, model, signal} from '@angular/core';
+import {Component, computed, input, model, signal} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
+import {MatMenu, MatMenuItem, MatMenuTrigger} from '@angular/material/menu';
+import {optionalParams} from '../../logic/described-params';
 import {Param, parseParams, toJson} from '../../logic/params';
+import {ParamInfo} from '../../model/param-info';
+import {ParamHelp} from '../param-help/param-help';
 
 @Component({
   selector: 'app-params-editor',
-  imports: [FormsModule, MatButton],
+  imports: [FormsModule, MatButton, MatMenu, MatMenuItem, MatMenuTrigger, ParamHelp],
   templateUrl: './params-editor.html',
   styleUrl: './params-editor.scss'
 })
 export class ParamsEditor {
 
   readonly params = model.required<Param[]>();
+  readonly described = input<ParamInfo[] | null>(null);
+
+  readonly optional = computed(() => optionalParams(this.described(), this.params()));
 
   readonly text = signal<string | null>(null);
   readonly error = computed(() => {
@@ -23,8 +30,12 @@ export class ParamsEditor {
     this.params.update(params => params.map((param, i) => i === index ? {...param, ...part} : param));
   }
 
-  add(): void {
-    this.params.update(params => [...params, {name: '', value: ''}]);
+  help(name: string): ParamInfo | undefined {
+    return this.described()?.find(param => param.name === name);
+  }
+
+  add(param?: ParamInfo): void {
+    this.params.update(params => [...params, {name: param?.name ?? '', value: param?.defaultValue ?? ''}]);
   }
 
   remove(index: number): void {

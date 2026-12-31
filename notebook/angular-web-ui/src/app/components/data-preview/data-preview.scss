@@ -1,0 +1,43 @@
+.stack {
+  padding-top: .5rem;
+}
+
+.parts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.25rem;
+  min-height: 2.25rem;
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+  }
+
+  input {
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    accent-color: var(--action);
+  }
+}
+
+th, td {
+  padding: .25rem .5rem;
+  white-space: nowrap;
+}
+
+.id {
+  color: var(--ink-soft);
+}
+
+.label {
+  color: var(--ink);
+  font-weight: 600;
+  background: var(--selected);
+}
+
+[role=alert] {
+  color: var(--failed);
+}

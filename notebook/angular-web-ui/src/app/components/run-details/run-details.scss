@@ -48,6 +48,10 @@ section {
 
 .summary table {
   width: 100%;
+
+  .number {
+    white-space: nowrap;
+  }
 }
 
 td {

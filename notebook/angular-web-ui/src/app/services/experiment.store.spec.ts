@@ -24,7 +24,9 @@ describe('ExperimentStore', () => {
       algorithmLoadInfo: vi.fn(() => of({a: {id: 'a', algorithmType: 'clustering'}})),
       dataLoadInfo: vi.fn(() => of({})),
       dataDistanceFunctionsLoadInfo: vi.fn(() => of({})),
-      dataPartitioningStrategiesLoadInfo: vi.fn(() => of({})),
+      dataPartitioningStrategiesLoadInfo: vi.fn(() => of({s: {id: 's', strategyName: 'own'}})),
+      dataBuiltInStrategiesLoadInfo: vi.fn(() => of([{strategyName: 'uniform'}])),
+      dataPreview: vi.fn(() => of({labelCounts: {'9': 1, '10': 2}})),
       executionLoadInfo: vi.fn(() => of({r: run})),
       executionStatus: vi.fn(() => of({...run, status: 'FINISHED'})),
       executionCollectResults: vi.fn(() => of('ok')),
@@ -44,6 +46,21 @@ describe('ExperimentStore', () => {
   afterEach(() => {
     store.ngOnDestroy();
     vi.useRealTimers();
+  });
+
+  it('knows built-in and uploaded strategies by name', async () => {
+    await store.load();
+
+    expect(store.strategy('uniform')).toEqual({strategyName: 'uniform'});
+    expect(store.strategy('own')?.strategyName).toBe('own');
+  });
+
+  it('asks for the labels of a dataset once', async () => {
+    await store.loadLabels('d');
+    await store.loadLabels('d');
+
+    expect(store.labels()['d']).toEqual(['9', '10']);
+    expect(rest['dataPreview']).toHaveBeenCalledTimes(1);
   });
 
   it('shows a new instance as starting until it responds', async () => {

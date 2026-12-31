@@ -91,26 +91,31 @@ Open http://localhost:4200. The files below are in `platform/coordinator/scripts
 
 ![Instance with three workers](./readme-img/1_instance.png)
 
-**2. Data.** Choose `iris_numeric.data`, *Label column* 4, *Load dataset*. Then select a strategy and choose *Scatter to
-nodes*. The bars show how many samples of each label every node got.
+**2. Data.** Choose `iris_numeric.data`, *Label column* 4, *Load dataset*. *Look at the data* shows some rows and
+the labels. Then select a strategy, which explains its parameters, and choose *Scatter to nodes*. The bars show how many
+samples of each label every node got.
 
-![Data scattered to the nodes](./readme-img/2_data.png)
+![Rows of the dataset with the label column](./readme-img/2_data.png)
+
+![Strategy, its parameters and the label spread](./readme-img/3_partitioning.png)
 
 For classification also load `iris_numeric.test` with *Label column* 4 and scatter it as *Test data*.
 
-**3. Algorithm.** Choose `dkmeans.jar`, *Upload algorithm*, then *Send to instance*.
+**3. Algorithm.** Choose `dkmeans.jar`, *Upload algorithm*, then *Send to instance*. *About* explains the
+algorithm and its parameters.
 
-![Algorithm on the instance](./readme-img/3_algorithm.png)
+![Algorithm on the instance](./readme-img/4_algorithm.png)
 
 **4. Run.** Select the algorithm and the training data, change the parameters if needed and choose *Start run*. For
 classification select the test data too.
 
-![Run settings and the finished run](./readme-img/4_run.png)
+![Run settings and the finished run](./readme-img/5_run.png)
 
 **5. Results.** Select a run in the table to see its quality, time, transfer, parameters and logs. *Calculate
-AMI* is a separate button because it can take minutes on large datasets.
+AMI* is a separate button because it can take minutes on large datasets. *Models sent, compared with training data* below 100%
+means that less was sent than by copying all data to one place.
 
-![Time of every stage](./readme-img/5_results.png)
+![Time of every stage](./readme-img/6_results.png)
 
 To compare algorithms or strategies, scatter or send another one and run again: all runs stay in the table until the
 coordinator stops.

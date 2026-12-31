@@ -26,6 +26,11 @@ form, .options {
   }
 }
 
+.param {
+  display: grid;
+  gap: .25rem;
+}
+
 .files {
   list-style: none;
   overflow-wrap: anywhere;

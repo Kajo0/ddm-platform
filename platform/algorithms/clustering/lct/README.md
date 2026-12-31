@@ -4,5 +4,4 @@
 
 ## Parameters
 
-TODO: describe and impl. ::availableParameters method
-in [LightweightClusterer.java](./src/main/java/pl/edu/pw/ddm/platform/algorithms/clustering/lct/LightweightClusterer.java)
+See the [sample guide](../../../coordinator/scripts/samples/README.md).

@@ -5,5 +5,4 @@ given distance measure
 
 ## Parameters
 
-TODO: describe and impl. ::availableParameters method
-in [DenseAndOutliersStrategy.java](./src/main/java/ddm/samples/DenseAndOutliersStrategy.java)
+See the [sample guide](../../../coordinator/scripts/samples/README.md).

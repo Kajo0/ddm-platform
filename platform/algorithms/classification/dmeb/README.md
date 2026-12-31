@@ -4,5 +4,4 @@ Distributed SVM classifier utilizing MEB Clustering
 
 ## Parameters
 
-TODO: describe and impl. ::availableParameters method
-in [DMeb.java](./src/main/java/pl/edu/pw/ddm/platform/algorithms/classification/dmeb/DMeb.java)
+See the [sample guide](../../../coordinator/scripts/samples/README.md).

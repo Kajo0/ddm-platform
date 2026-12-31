@@ -1,13 +1,13 @@
 import {Param} from './params';
 
 const KMEANS_INIT = {init_kmeans_method: 'k-means++'};
-const KMEANS = {groups: '', iterations: '20', epsilon: '0.002', preCalcCentroids: 'true', ...KMEANS_INIT, seed: ''};
+const KMEANS = {groups: '', iterations: '20', ...KMEANS_INIT, seed: ''};
 
 const STARTING_PARAMS: Record<string, Record<string, string>> = {
-  'aoptkm': KMEANS,
   'dkmeans': KMEANS,
-  'k-means-weka': KMEANS,
-  'lct': {...KMEANS, b: '2'},
+  'aoptkm': {groups: '', iterations: '20', epsilon: '0.002', ...KMEANS_INIT, seed: ''},
+  'k-means-weka': {groups: '', iterations: '20', preCalcCentroids: 'true', ...KMEANS_INIT, seed: ''},
+  'lct': {groups: '', iterations: '20', ...KMEANS_INIT, b: '2', seed: ''},
   'dbirch': {groups: '', g_groups: '', branching_factor: '50', threshold: '0.01', g_threshold: '0.01'},
   'naive-bayes': {},
   'random-classifier': {},

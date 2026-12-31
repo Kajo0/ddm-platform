@@ -27,6 +27,7 @@ npm run build     # production build in dist/
   not calculated for more than 100 labels.
 - A run keeps the partitioning it used, so scattering the data again does not change earlier runs.
 - Metrics are calculated when a run finishes while the UI is open, or when the run is selected.
+  AMI is calculated only on request, because it can take minutes on large datasets.
 - Executions are listed until the coordinator is restarted.
 - Starting parameters of the bundled algorithms are in `src/app/logic/algorithm-params.ts`, the built-in strategies in
   `src/app/logic/strategies.ts`.

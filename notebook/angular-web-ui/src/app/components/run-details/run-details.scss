@@ -68,3 +68,9 @@ pre {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.ami {
+  display: block;
+  justify-self: start;
+  margin-left: -.75rem;
+}

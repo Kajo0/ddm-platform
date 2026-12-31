@@ -19,7 +19,7 @@ import {confirm} from '../confirmation-dialog/confirmation-dialog';
 import {LabelSpreadChart} from '../label-spread/label-spread';
 
 const LOG_LINES = 1000;
-const METRIC_ORDER = [...metricsFor('clustering'), ...metricsFor('classification')];
+const METRIC_ORDER = ['ARI', 'AMI', ...metricsFor('classification')];
 
 @Component({
   selector: 'app-run-details',
@@ -41,7 +41,7 @@ export class RunDetails {
   readonly formatBytes = formatBytes;
   readonly formatDuration = formatDuration;
 
-  private readonly runId = computed(() => this.run().id);
+  readonly runId = computed(() => this.run().id);
   readonly status = computed(() => runStatus(this.run().status));
   readonly active = computed(() => isActive(this.run()));
   readonly algorithm = computed(() => this.store.algorithm(this.run().algorithmId));
@@ -61,6 +61,10 @@ export class RunDetails {
     .filter(([, value]) => typeof value === 'number')
     .sort(([a], [b]) => METRIC_ORDER.indexOf(a) - METRIC_ORDER.indexOf(b))
     .map(([name, value]) => ({name: metricName(name), value})));
+  readonly metricsReady = computed(() => !!this.store.metrics()[this.runId()]);
+  readonly amiMissing = computed(() => this.metrics().some(metric => metric.name === 'ARI')
+    && !this.metrics().some(metric => metric.name === 'AMI'));
+  readonly calculatingAmi = computed(() => !!this.store.calculatingAmi()[this.runId()]);
   readonly stats = computed(() => this.store.stats()[this.runId()] ?? null);
   private readonly nodeNames = computed(() => {
     const nodes = this.store.instances().find(instance => instance.id === this.run().instanceId)?.nodes ?? {};

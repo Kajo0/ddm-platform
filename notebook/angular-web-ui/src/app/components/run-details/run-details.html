@@ -29,8 +29,13 @@
               }
             </tbody>
           </table>
-        } @else if (run().status === 'FINISHED') {
-          <p class="soft">{{ stats() ? 'No metrics. A classification run needs test data.' : 'Collecting results.' }}</p>
+          @if (calculatingAmi()) {
+            <p class="soft" role="status">Calculating AMI. It can take minutes on large datasets.</p>
+          } @else if (amiMissing()) {
+            <button matButton class="ami" (click)="store.calculateAmi(runId())">Calculate AMI</button>
+          }
+        } @else if (run().status === 'FINISHED' && !resultError()) {
+          <p class="soft">{{ metricsReady() ? 'No metrics. A classification run needs test data.' : 'Collecting results.' }}</p>
         } @else {
           <p class="soft">{{ active() ? 'Shown when the run finishes.' : 'No results from this run.' }}</p>
         }

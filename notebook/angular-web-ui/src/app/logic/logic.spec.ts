@@ -64,6 +64,15 @@ describe('starting params', () => {
     expect(params).toContainEqual({name: 'seed', value: '42'});
   });
 
+  it('suggests only parameters the algorithm reads', () => {
+    const names = (jar: string) => startingParams(jar, 'clustering', 3, 1).map(p => p.name);
+
+    expect(names('dkmeans.jar')).toEqual(['groups', 'iterations', 'init_kmeans_method', 'seed']);
+    expect(names('lct.jar')).toEqual(['groups', 'iterations', 'init_kmeans_method', 'b', 'seed']);
+    expect(names('aoptkm.jar')).toEqual(['groups', 'iterations', 'epsilon', 'init_kmeans_method', 'seed']);
+    expect(names('k-means-weka.jar')).toEqual(['groups', 'iterations', 'preCalcCentroids', 'init_kmeans_method', 'seed']);
+  });
+
   it('gives an unknown algorithm the seed, and groups when it is a clustering', () => {
     expect(startingParams('own.jar', 'classification', 3, 1)).toEqual([{name: 'seed', value: '1'}]);
     expect(startingParams('own.jar', 'clustering', 3, 1).map(p => p.name)).toEqual(['groups', 'iterations', 'seed']);
@@ -79,7 +88,7 @@ describe('results', () => {
   };
 
   it('chooses metrics by the algorithm type', () => {
-    expect(metricsFor('clustering')).toEqual(['ARI', 'AMI']);
+    expect(metricsFor('clustering')).toEqual(['ARI']);
     expect(metricsFor('classification')).toEqual(['accuracy', 'precision', 'recall', 'f-measure']);
   });
 

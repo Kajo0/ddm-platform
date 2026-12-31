@@ -1,3 +1,5 @@
+import {ParamInfo} from './param-info';
+
 export interface AlgorithmConfig {
   [key: string]: AlgorithmInfo;
 }
@@ -11,4 +13,9 @@ export interface AlgorithmInfo {
   algorithmName: string;
   sizeInBytes: number;
   location: string;
+  description: string;
+  parameters: ParamInfo[] | null;
+  onlyNumerical: boolean;
+  onlyNominal: boolean;
+  onlySingleNode: boolean;
 }

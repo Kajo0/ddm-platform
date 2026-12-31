@@ -3,7 +3,7 @@ import {HttpErrorResponse} from '@angular/common/http';
 import {firstValueFrom, Observable} from 'rxjs';
 import {metricsFor} from '../logic/results';
 import {AlgorithmConfig} from '../model/algorithm-info';
-import {DataConfig, DistanceFunctionConfig, PartitionStrategyConfig} from '../model/data-info';
+import {DataConfig, DistanceFunctionConfig, PartitionStrategyConfig, StrategyInfo} from '../model/data-info';
 import {Execution, ExecutionInfo, ExecutionStats, Metrics} from '../model/execution-info';
 import {Health, InstanceConfig} from '../model/instance-info';
 import {RestService} from './rest.service';
@@ -21,6 +21,7 @@ export class ExperimentStore implements OnDestroy {
   private readonly dataConfig = signal<DataConfig>({});
   private readonly distanceFunctionConfig = signal<DistanceFunctionConfig>({});
   private readonly strategyConfig = signal<PartitionStrategyConfig>({});
+  readonly builtInStrategies = signal<StrategyInfo[]>([]);
   private readonly runConfig = signal<ExecutionInfo>({});
 
   readonly connected = signal<boolean | null>(null);
@@ -28,6 +29,7 @@ export class ExperimentStore implements OnDestroy {
   readonly metrics = signal<Record<string, Metrics>>({});
   readonly stats = signal<Record<string, ExecutionStats>>({});
   readonly resultErrors = signal<Record<string, unknown>>({});
+  readonly labels = signal<Record<string, string[] | null>>({});
   readonly calculatingAmi = signal<Record<string, boolean>>({});
   readonly selectedInstanceId = signal<string | null>(null);
   readonly selectedRunId = signal<string | null>(null);
@@ -54,6 +56,11 @@ export class ExperimentStore implements OnDestroy {
 
   dataset(id: string) {
     return this.dataConfig()[id];
+  }
+
+  strategy(name: string): StrategyInfo | undefined {
+    return this.builtInStrategies().find(strategy => strategy.strategyName === name)
+      ?? this.strategies().find(strategy => strategy.strategyName === name);
   }
 
   async load(): Promise<void> {
@@ -88,6 +95,17 @@ export class ExperimentStore implements OnDestroy {
 
   async loadData(): Promise<void> {
     await this.fill(this.dataConfig, this.rest.dataLoadInfo());
+    this.labels.set({});
+  }
+
+  async loadLabels(dataId: string): Promise<void> {
+    if (this.labels()[dataId] !== undefined) {
+      return;
+    }
+    this.put(this.labels, dataId, null);
+    const {labelCounts} = await firstValueFrom(this.rest.dataPreview(dataId, 'head', 1));
+    this.put(this.labels, dataId, labelCounts
+      && Object.keys(labelCounts).sort((a, b) => a.localeCompare(b, 'en', {numeric: true})));
   }
 
   async loadDistanceFunctions(): Promise<void> {
@@ -95,7 +113,10 @@ export class ExperimentStore implements OnDestroy {
   }
 
   async loadStrategies(): Promise<void> {
-    await this.fill(this.strategyConfig, this.rest.dataPartitioningStrategiesLoadInfo());
+    await Promise.all([
+      this.fill(this.strategyConfig, this.rest.dataPartitioningStrategiesLoadInfo()),
+      this.fill(this.builtInStrategies, this.rest.dataBuiltInStrategiesLoadInfo())
+    ]);
   }
 
   async loadRuns(): Promise<void> {

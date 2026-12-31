@@ -1,11 +1,15 @@
 import {HttpErrorResponse} from '@angular/common/http';
-import {startingParams} from './algorithm-params';
 import {errorText} from './error-text';
-import {formatBytes, formatDuration} from './format';
+import {optionalParams, startingParams} from './described-params';
+import {formatBytes, formatDuration, formatShare} from './format';
 import {labelSpread} from './label-spread';
 import {parseParams, toJson} from './params';
 import {bytesRatio, metricsFor, quality, stageTimes} from './results';
-import {encodeStrategyParams, STRATEGIES} from './strategies';
+import {encodeStrategyParams, readableParams, startingStrategyParams, withLabel} from './strategies';
+import {ParamInfo} from '../model/param-info';
+
+const param = (name: string, startValue: string | null): ParamInfo =>
+  ({name, type: 'String', defaultValue: null, startValue, description: '', examples: []});
 
 describe('strategies', () => {
 
@@ -14,9 +18,29 @@ describe('strategies', () => {
     expect(encodeStrategyParams({})).toBeNull();
   });
 
-  it('offers all built-in strategies', () => {
-    expect(STRATEGIES.map(s => s.name)).toEqual(['uniform', 'separate-labels', 'most-of-one-plus-some',
-      'unbalancedness', 'covariate-shift', 'concept-drift', 'concept-shift']);
+  it('starts with the values the strategy suggests', () => {
+    expect(startingStrategyParams([param('shifts', '1'), param('labels', null), param('label', '${any-label}')]))
+      .toEqual({shifts: '1', labels: '', label: '${any-label}'});
+    expect(startingStrategyParams(null)).toEqual({});
+  });
+
+  it('shows parameters so that a long line can wrap', () => {
+    expect(readableParams('a=1;b=0.5')).toBe('a=1, b=0.5');
+  });
+
+  it('takes a label that exists in the dataset', () => {
+    const params = [param('shifts', '1'), param('label', '${any-label}')];
+
+    expect(withLabel(params, {shifts: '1', label: '${any-label}'}, ['77', '88'])).toEqual({shifts: '1', label: '77'});
+    expect(withLabel(params, {shifts: '1', label: '88'}, ['77', '88'])).toEqual({shifts: '1', label: '88'});
+    expect(withLabel(params, {shifts: '1', label: '88'}, ['A'])).toEqual({shifts: '1', label: 'A'});
+  });
+
+  it('keeps a typed label when the labels are not known', () => {
+    const params = [param('label', '${any-label}')];
+
+    expect(withLabel(params, {label: 'x'}, null)).toEqual({label: 'x'});
+    expect(withLabel(params, {label: '${any-label}'}, null)).toEqual({label: ''});
   });
 
 });
@@ -56,26 +80,24 @@ describe('params', () => {
 
 describe('starting params', () => {
 
-  it('fits the algorithm and the number of labels', () => {
-    const params = startingParams('lct.jar', 'clustering', 5, 42);
+  const described = [param('groups', '${label-count}'), param('b', '2'), param('seed', '${random-seed}'), param('debug', null)];
 
-    expect(params).toContainEqual({name: 'groups', value: '5'});
-    expect(params).toContainEqual({name: 'b', value: '2'});
-    expect(params).toContainEqual({name: 'seed', value: '42'});
+  it('come from the description of the algorithm', () => {
+    expect(startingParams(described, 'clustering', 5, 42)).toEqual([
+      {name: 'groups', value: '5'}, {name: 'b', value: '2'}, {name: 'seed', value: '42'}
+    ]);
+    expect(startingParams([], 'classification', 5, 42)).toEqual([]);
   });
 
-  it('suggests only parameters the algorithm reads', () => {
-    const names = (jar: string) => startingParams(jar, 'clustering', 3, 1).map(p => p.name);
-
-    expect(names('dkmeans.jar')).toEqual(['groups', 'iterations', 'init_kmeans_method', 'seed']);
-    expect(names('lct.jar')).toEqual(['groups', 'iterations', 'init_kmeans_method', 'b', 'seed']);
-    expect(names('aoptkm.jar')).toEqual(['groups', 'iterations', 'epsilon', 'init_kmeans_method', 'seed']);
-    expect(names('k-means-weka.jar')).toEqual(['groups', 'iterations', 'preCalcCentroids', 'init_kmeans_method', 'seed']);
+  it('are the seed, and groups for a clustering, when the algorithm describes nothing', () => {
+    expect(startingParams(null, 'classification', 3, 1)).toEqual([{name: 'seed', value: '1'}]);
+    expect(startingParams(null, 'clustering', 3, 1).map(p => p.name)).toEqual(['groups', 'iterations', 'seed']);
   });
 
-  it('gives an unknown algorithm the seed, and groups when it is a clustering', () => {
-    expect(startingParams('own.jar', 'classification', 3, 1)).toEqual([{name: 'seed', value: '1'}]);
-    expect(startingParams('own.jar', 'clustering', 3, 1).map(p => p.name)).toEqual(['groups', 'iterations', 'seed']);
+  it('leave the others to be added', () => {
+    expect(optionalParams(described, [{name: 'b', value: '2'}, {name: 'seed', value: '1'}]).map(p => p.name))
+      .toEqual(['groups', 'debug']);
+    expect(optionalParams(null, [])).toEqual([]);
   });
 
 });
@@ -126,6 +148,11 @@ describe('formats', () => {
   it('formats sizes and times', () => {
     expect([0, 999, 45081, 3_200_000].map(formatBytes)).toEqual(['0 B', '999 B', '45.1 kB', '3.2 MB']);
     expect([6, 2663, 65000].map(formatDuration)).toEqual(['6 ms', '2.66 s', '1 min 5 s']);
+  });
+
+  it('formats a share as percent', () => {
+    expect([0, 0.00004, 0.0021, 0.047, 0.5, 1, 1.234, 25].map(formatShare))
+      .toEqual(['0%', '<0.01%', '0.21%', '4.7%', '50%', '100%', '123%', '2500%']);
   });
 
 });

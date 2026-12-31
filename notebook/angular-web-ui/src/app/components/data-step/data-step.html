@@ -72,6 +72,7 @@
           <mat-hint>{{ data.numberOfSamples }} samples, {{ data.attributesAmount }} attributes, {{ formatBytes(data.sizeInBytes) }}</mat-hint>
         }
       </mat-form-field>
+      @if (chosen(); as data) { <app-data-preview [data]="data"/> }
       <div class="choice" role="radiogroup" aria-label="Use as">
         <label><input type="radio" name="role" value="train" [(ngModel)]="role"> Training data</label>
         <label><input type="radio" name="role" value="test" [(ngModel)]="role"> Test data</label>
@@ -84,7 +85,7 @@
           <mat-label>Partitioning strategy</mat-label>
           <mat-select name="strategy" [(ngModel)]="strategy">
             <mat-optgroup label="Built-in">
-              @for (item of strategies; track item.name) { <mat-option [value]="item.name">{{ item.name }}</mat-option> }
+              @for (item of store.builtInStrategies(); track item.strategyName) { <mat-option [value]="item.strategyName">{{ item.strategyName }}</mat-option> }
             </mat-optgroup>
             @if (store.strategies().length) {
               <mat-optgroup label="Uploaded">
@@ -93,22 +94,34 @@
             }
           </mat-select>
         </mat-form-field>
-        @if (builtIn(); as item) {
-          <p class="soft">{{ item.about }}</p>
-          @for (param of item.params; track param.name) {
+        @if (chosenStrategy(); as item) {
+          @if (item.description) { <p class="soft">{{ item.description }}</p> }
+          @for (param of item.parameters; track param.name) {
+            <div class="param">
+              <mat-form-field>
+                <mat-label>{{ param.name }}</mat-label>
+                @if (param.startValue === anyLabel && labels(); as known) {
+                  <mat-select [name]="param.name" [ngModel]="strategyParams()[param.name]"
+                              (ngModelChange)="setParam(param.name, $event)">
+                    @for (label of known; track label) { <mat-option [value]="label">{{ label }}</mat-option> }
+                  </mat-select>
+                } @else {
+                  <input matInput [name]="param.name" [ngModel]="strategyParams()[param.name]"
+                         (ngModelChange)="setParam(param.name, $event)">
+                }
+              </mat-form-field>
+              <app-param-help [param]="param"/>
+            </div>
+          }
+          @if (!item.parameters) {
             <mat-form-field>
-              <mat-label>{{ param.name }}</mat-label>
-              <input matInput [name]="param.name" [ngModel]="strategyParams()[param.name]"
-                     (ngModelChange)="setParam(param.name, $event)">
-              <mat-hint>{{ param.hint }}</mat-hint>
+              <mat-label>Strategy parameters</mat-label>
+              <input matInput name="freeParams" [(ngModel)]="freeParams">
+              <mat-hint>This jar does not describe its parameters. Write them in the form it expects</mat-hint>
             </mat-form-field>
           }
-        } @else {
-          <mat-form-field>
-            <mat-label>Strategy parameters</mat-label>
-            <input matInput name="freeParams" [(ngModel)]="freeParams">
-            <mat-hint>Text in the form this strategy expects</mat-hint>
-          </mat-form-field>
+        }
+        @if (asksForDistance()) {
           <mat-form-field>
             <mat-label>Distance function</mat-label>
             <mat-select name="distance" canSelectNullableOptions [(ngModel)]="distanceFunction">
@@ -137,7 +150,7 @@
         <div>
           <h3>{{ item.name }}</h3>
           <p class="soft">
-            {{ item.scatter.strategyName }}@if (item.scatter.strategyParams) {, {{ item.scatter.strategyParams }}}@if (item.scatter.seed) {, seed {{ item.scatter.seed }}}
+            {{ item.scatter.strategyName }}@if (item.scatter.strategyParams) {, {{ readableParams(item.scatter.strategyParams) }}}@if (item.scatter.seed) {, seed {{ item.scatter.seed }}}
           </p>
         </div>
         @if (item.scatter.labelCounts; as counts) {

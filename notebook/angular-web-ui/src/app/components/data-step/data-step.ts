@@ -7,20 +7,23 @@ import {MatInput} from '@angular/material/input';
 import {MatOptgroup, MatOption, MatSelect} from '@angular/material/select';
 import {firstValueFrom} from 'rxjs';
 import {formatBytes} from '../../logic/format';
-import {encodeStrategyParams, STRATEGIES} from '../../logic/strategies';
+import {encodeStrategyParams, readableParams, startingStrategyParams, withLabel} from '../../logic/strategies';
+import {ANY_LABEL} from '../../model/param-info';
 import {ExperimentStore} from '../../services/experiment.store';
 import {DataRole, RestService} from '../../services/rest.service';
 import {ActionNote} from '../action-note/action-note';
 import {Action} from '../action/action';
+import {DataPreview} from '../data-preview/data-preview';
 import {FileField} from '../file-field/file-field';
 import {LabelSpreadChart} from '../label-spread/label-spread';
+import {ParamHelp} from '../param-help/param-help';
 import {StepPanel} from '../step-panel/step-panel';
 
 @Component({
   selector: 'app-data-step',
   imports: [
     FormsModule, MatButton, MatCheckbox, MatFormField, MatHint, MatLabel, MatInput, MatSelect, MatOption, MatOptgroup,
-    StepPanel, ActionNote, FileField, LabelSpreadChart
+    StepPanel, ActionNote, FileField, LabelSpreadChart, DataPreview, ParamHelp
   ],
   templateUrl: './data-step.html',
   styleUrl: './data-step.scss'
@@ -34,7 +37,8 @@ export class DataStep {
   readonly scattering = new Action();
   readonly extending = new Action();
   readonly formatBytes = formatBytes;
-  readonly strategies = STRATEGIES;
+  readonly anyLabel = ANY_LABEL;
+  readonly readableParams = readableParams;
   private readonly fileFields = viewChildren(FileField);
 
   readonly source = signal<'file' | 'url'>('file');
@@ -57,16 +61,26 @@ export class DataStep {
   private readonly lastDataId = signal<string | null>(null);
   readonly role = signal<DataRole>('train');
   readonly strategy = signal('uniform');
-  readonly distanceFunction = signal<string | null>(null);
+  readonly distanceFunction = signal<string | null>('euclidean');
   readonly seed = signal<number | null>(1);
   readonly freeParams = signal('');
   readonly partitions = signal<number | null>(3);
   readonly justScattered = signal(false);
   readonly partitionFiles = signal<string[]>([]);
 
-  readonly builtIn = computed(() => STRATEGIES.find(strategy => strategy.name === this.strategy()));
-  readonly strategyParams = linkedSignal<Record<string, string>>(() =>
-    Object.fromEntries((this.builtIn()?.params ?? []).map(param => [param.name, param.value])));
+  readonly chosenStrategy = computed(() => this.store.strategy(this.strategy()));
+  private readonly enteredParams = linkedSignal<Record<string, string>>(() =>
+    startingStrategyParams(this.chosenStrategy()?.parameters ?? null));
+  readonly labels = computed(() => this.store.labels()[this.dataId() ?? ''] ?? null);
+  readonly strategyParams = computed(() =>
+    withLabel(this.chosenStrategy()?.parameters ?? [], this.enteredParams(), this.labels()));
+  private readonly needsLabels = computed(() =>
+    !!this.chosenStrategy()?.parameters?.some(param => param.startValue === ANY_LABEL));
+
+  readonly asksForDistance = computed(() => {
+    const strategy = this.chosenStrategy();
+    return !!strategy && (strategy.usesDistanceFunction || !strategy.parameters);
+  });
 
   readonly extensionFile = signal<File | null>(null);
   readonly extensionType = signal<'strategy' | 'distance'>('strategy');
@@ -85,7 +99,7 @@ export class DataStep {
       id,
       scatter,
       name: this.store.dataset(id)?.originalName ?? id,
-      changesFeatures: STRATEGIES.find(strategy => strategy.name === scatter.strategyName)?.changesFeatures
+      changesFeatures: this.store.strategy(scatter.strategyName)?.changesFeatures
     })));
   readonly summary = computed(() => {
     const scattered = this.scattered();
@@ -97,10 +111,16 @@ export class DataStep {
 
   constructor() {
     effect(() => this.lastDataId.set(this.dataId()));
+    effect(() => {
+      const data = this.chosen();
+      if (data && this.needsLabels()) {
+        untracked(() => this.store.loadLabels(data.id));
+      }
+    });
   }
 
   setParam(name: string, value: string): void {
-    this.strategyParams.update(params => ({...params, [name]: value}));
+    this.enteredParams.update(params => ({...params, [name]: value}));
   }
 
   upload(): Promise<void> {
@@ -174,8 +194,8 @@ export class DataStep {
   private partitioning() {
     return {
       strategy: this.strategy(),
-      strategyParams: this.builtIn() ? encodeStrategyParams(this.strategyParams()) : this.freeParams() || null,
-      distanceFunction: this.distanceFunction(),
+      strategyParams: this.chosenStrategy()?.parameters ? encodeStrategyParams(this.strategyParams()) : this.freeParams() || null,
+      distanceFunction: this.asksForDistance() ? this.distanceFunction() : null,
       seed: this.seed()
     };
   }

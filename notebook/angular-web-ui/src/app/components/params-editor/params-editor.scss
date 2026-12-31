@@ -10,8 +10,12 @@
   align-items: center;
   gap: .25rem .5rem;
 
-  p {
+  p, app-param-help {
     grid-column: 1 / -1;
+  }
+
+  app-param-help {
+    margin-bottom: .5rem;
   }
 }
 

@@ -46,18 +46,26 @@
               <tr><th scope="row">Training</th><td class="number">{{ formatDuration(all.time.ddmTotalTrainingProcessing) }}</td></tr>
               <tr><th scope="row">Applying the model</th><td class="number">{{ formatDuration(all.time.ddmTotalValidationProcessing) }}</td></tr>
               <tr><th scope="row">Models sent</th><td class="number">{{ formatBytes(all.transfer.localBytes + all.transfer.globalBytes) }}</td></tr>
-              @if (ratio(); as value) {
-                <tr><th scope="row">Models sent / training data</th><td class="number">{{ value.toFixed(3) }}</td></tr>
+              @if (ratio() !== null) {
+                <tr><th scope="row">Models sent, compared with training data</th><td class="number">{{ formatShare(ratio()!) }}</td></tr>
               }
             </tbody>
           </table>
+          @if (ratio() !== null) {
+            <p class="soft">
+              {{ formatBytes(all.transfer.localBytes + all.transfer.globalBytes) }} of models for
+              {{ formatBytes(all.data.trainingBytes) }} of training data, so {{ ratio()! < 1 ? 'less' : 'more' }} is sent
+              than by copying all data to one place. Both are measured in the form nodes send them, so the data is larger
+              than its CSV file.
+            </p>
+          }
         }
       </section>
       <section>
         <h3>Partitioning</h3>
         @if (partitioning(); as used) {
           <p class="soft">
-            {{ used.strategyName }}@if (used.strategyParams) {, {{ used.strategyParams }}}@if (used.seed) {, seed {{ used.seed }}}
+            {{ used.strategyName }}@if (used.strategyParams) {, {{ readableParams(used.strategyParams) }}}@if (used.seed) {, seed {{ used.seed }}}
           </p>
           @if (used.labelCounts) {
             <app-label-spread [counts]="used.labelCounts"/>

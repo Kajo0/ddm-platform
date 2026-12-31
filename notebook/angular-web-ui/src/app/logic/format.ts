@@ -22,3 +22,12 @@ export function formatDuration(ms: number): string {
 export function shortId(id: string): string {
   return id.slice(0, 8);
 }
+
+export function formatShare(share: number): string {
+  const percent = share * 100;
+  if (percent > 0 && percent < 0.01) {
+    return '<0.01%';
+  }
+  const digits = percent >= 100 ? 0 : percent >= 1 ? 1 : 2;
+  return `${Number(percent.toFixed(digits))}%`;
+}

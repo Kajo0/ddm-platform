@@ -25,9 +25,24 @@
         }
         <button type="button" [attr.aria-label]="'Remove ' + (param.name || 'parameter')" title="Remove" (click)="remove($index)">×</button>
       </span>
+      @if (help(param.name); as info) {
+        <app-param-help [param]="info" [collapsed]="true"/>
+      }
     } @empty {
       <p class="soft">This algorithm needs no parameters.</p>
     }
   </div>
-  <div><button matButton type="button" (click)="add()">Add parameter</button></div>
+  <div>
+    @if (optional().length) {
+      <button matButton type="button" [matMenuTriggerFor]="menu">Add parameter</button>
+      <mat-menu #menu>
+        @for (param of optional(); track param.name) {
+          <button mat-menu-item [title]="param.description" (click)="add(param)">{{ param.name }}</button>
+        }
+        <button mat-menu-item (click)="add()">Other…</button>
+      </mat-menu>
+    } @else {
+      <button matButton type="button" (click)="add()">Add parameter</button>
+    }
+  </div>
 }

@@ -4,7 +4,7 @@ import {MatButton} from '@angular/material/button';
 import {MatFormField, MatLabel} from '@angular/material/form-field';
 import {MatOption, MatSelect} from '@angular/material/select';
 import {firstValueFrom} from 'rxjs';
-import {startingParams} from '../../logic/algorithm-params';
+import {startingParams} from '../../logic/described-params';
 import {Param, toJson} from '../../logic/params';
 import {ExperimentStore, isActive} from '../../services/experiment.store';
 import {RestService} from '../../services/rest.service';
@@ -53,7 +53,7 @@ export class RunStep {
   readonly params = linkedSignal<Param[]>(() => {
     const algorithm = this.algorithm();
     return algorithm
-      ? startingParams(algorithm.originalName, algorithm.algorithmType, this.labels(), Math.floor(Math.random() * 1_000_000))
+      ? startingParams(algorithm.parameters, algorithm.algorithmType, this.labels(), Math.floor(Math.random() * 1_000_000))
       : [];
   });
 

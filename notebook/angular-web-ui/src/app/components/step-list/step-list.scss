@@ -68,13 +68,13 @@ button {
   }
 }
 
-.results {
+.page .name {
+  grid-column: 2;
+}
+
+.apart {
   margin-top: 1.5rem;
   border-top: 1px solid var(--line);
-
-  .name {
-    grid-column: 2;
-  }
 }
 
 @media (max-width: 1000px) {
@@ -91,6 +91,7 @@ button {
   }
 
   button {
+    flex: none;
     width: 10.5rem;
     padding: .6rem 1rem;
     border-bottom: 0;
@@ -100,18 +101,17 @@ button {
     }
   }
 
-  .results {
-    display: flex;
-    margin-top: 0;
-    border-top: 0;
-    border-left: 1px solid var(--line);
-
-    button {
-      grid-template-columns: minmax(0, 1fr);
-    }
+  .page {
+    grid-template-columns: minmax(0, 1fr);
 
     .name, .state {
       grid-column: 1;
     }
+  }
+
+  .apart {
+    margin-top: 0;
+    border-top: 0;
+    border-left: 1px solid var(--line);
   }
 }

@@ -1,4 +1,4 @@
-<nav aria-label="Experiment">
+<nav aria-label="Steps and results">
   <ol>
     @for (step of steps(); track step.section) {
       <li>
@@ -11,13 +11,11 @@
       </li>
     }
   </ol>
-  <div class="results">
-    @for (page of [experiments(), results()]; track page.section) {
-      <button type="button" [attr.aria-current]="store.section() === page.section ? 'page' : null"
-              (click)="store.section.set(page.section)">
-        <span class="name">{{ page.name }}</span>
-        <span class="state" [class.status-running]="page.busy">{{ page.state }}</span>
-      </button>
-    }
-  </div>
+  @for (page of [results(), experiments()]; track page.section) {
+    <button type="button" class="page" [class.apart]="page.section === 'experiments'"
+            [attr.aria-current]="store.section() === page.section ? 'page' : null" (click)="store.section.set(page.section)">
+      <span class="name">{{ page.name }}</span>
+      <span class="state" [class.status-running]="page.busy">{{ page.state }}</span>
+    </button>
+  }
 </nav>

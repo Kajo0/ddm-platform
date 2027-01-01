@@ -32,6 +32,10 @@
 
   <section class="stack part">
     <h3>Partitionings</h3>
+    <div>
+      <h4>Shared by some partitionings</h4>
+      <p class="soft">Set here once. To use another value in only one of them, choose Edit next to it afterwards.</p>
+    </div>
     <div class="params">
       @for (param of shared; track param.name) {
         <app-param-field [param]="param" [dataset]="dataset()" [value]="sharedValue(param.name)"

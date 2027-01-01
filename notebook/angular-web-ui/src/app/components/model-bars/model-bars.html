@@ -1,0 +1,36 @@
+@if (scale(); as scale) {
+  <ul class="legend">
+    <li><i class="local"></i>Local models, from the nodes</li>
+    <li><i class="global"></i>Global models</li>
+  </ul>
+  <div aria-hidden="true">
+    @for (line of lines(); track line.code) {
+      <div class="line" [class.selected]="selected() === line.code" (click)="selected.set(line.code)">
+        <span class="code" [title]="line.name">{{ line.code }}</span>
+        <svg height="28">
+          @for (tick of scale.ticks; track tick.value) {
+            <line class="grid" y1="0" y2="28" [attr.x1]="place(tick.value)" [attr.x2]="place(tick.value)"/>
+          }
+          @if (line.local) {
+            <rect class="local" y="6" height="16" rx="2" x="0" [attr.width]="place(line.local)">
+              <title>{{ line.code }}, local models {{ write(line.local) }}</title>
+            </rect>
+          }
+          @if (line.global) {
+            <rect class="global" y="6" height="16" rx="2" [attr.x]="place(line.local ?? 0)" [attr.width]="place(line.global)">
+              <title>{{ line.code }}, global models {{ write(line.global) }}</title>
+            </rect>
+          }
+        </svg>
+        <span class="value">{{ line.text }}</span>
+      </div>
+    }
+    <div class="ticks">
+      @for (tick of scale.ticks; track tick.value) { <span [style.left]="place(tick.value)">{{ tick.text }}</span> }
+    </div>
+  </div>
+  <p class="soft">
+    Models sent in one run, mean of the runs, and their size compared with the training data. A global model is counted once per stage.
+    Scattering the data is not included.
+  </p>
+}

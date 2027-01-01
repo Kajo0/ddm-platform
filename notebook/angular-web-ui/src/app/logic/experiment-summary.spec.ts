@@ -1,5 +1,8 @@
 import {Experiment, ExperimentPartitioning, ExperimentRun} from '../model/experiment-info';
-import {axis, dotOffsets, impact, measured, progress, summarise, timeLeft} from './experiment-summary';
+import {
+  axis, difference, dotOffsets, impact, impactTable, measured, progress, scale, summarise, timeLeft
+} from './experiment-summary';
+import {BYTE_UNITS, TIME_UNITS} from './format';
 
 const run = (ari: number, time = 100): ExperimentRun => ({
   status: 'FINISHED', started: '2027-01-01T10:00:00', metrics: {ARI: ari},
@@ -81,6 +84,98 @@ describe('experiment summary', () => {
   it('moves dots apart only where they would overlap', () => {
     expect(dotOffsets([0, .5, .501, .5, 1], 0, 1)).toEqual([0, 0, 1, -1, 0]);
     expect(Math.max(...dotOffsets(Array(30).fill(1), 0, 1).map(Math.abs))).toBeLessThanOrEqual(3);
+  });
+
+  it('keeps time and models of the runs and compares models with uniform', () => {
+    const more = {...run(.5, 200), localBytes: 60, globalBytes: 40};
+    const [uniform, other] = summarise(experiment([
+      partitioning('iid-u', 'uniform', [run(.5)]), partitioning('pps-s', 'most', [more, {...more, localBytes: 80}])
+    ]), 'ARI');
+
+    expect(uniform).toMatchObject({times: [100], localBytes: 30, globalBytes: 20, bytesChange: null});
+    expect(other).toMatchObject({times: [200, 200], localBytes: 70, globalBytes: 40, bytes: 110});
+    expect(other.bytesChange).toBeCloseTo(1.2);
+  });
+
+  describe('difference from uniform', () => {
+
+    const differences = (ari: number, time: number, bytes: number) => {
+      const row = summarise(experiment([
+        partitioning('iid-u', 'uniform', [run(.5)]),
+        partitioning('pps-s', 'most', [{...run(ari, time), localBytes: bytes, globalBytes: 0}])
+      ]), 'ARI')[1];
+      return {quality: difference(row, 'quality'), time: difference(row, 'time'), models: difference(row, 'models')};
+    };
+
+    it('is better with more quality and worse with more time', () => {
+      const more = differences(.6, 150, 100);
+      expect(more.quality).toMatchObject({impact: 'positive', amount: '+10.00 pp', text: '+10.00 pp, better'});
+      expect(more.time).toMatchObject({impact: 'high', amount: '+50.00%', text: '+50.00%, high impact'});
+
+      const less = differences(.4, 50, 25);
+      expect(less.quality).toMatchObject({impact: 'high', text: '−10.00 pp, high impact'});
+      expect(less.time).toMatchObject({impact: 'positive', text: '−50.00%, better'});
+      expect(differences(.5, 104, 50).time?.impact).toBe('low');
+    });
+
+    it('has no impact up to 2 points of quality or 2 percent of time', () => {
+      expect(differences(.52, 102, 50)).toMatchObject({
+        quality: {impact: 'none', text: '+2.00 pp, no impact'}, time: {impact: 'none', text: '+2.00%, no impact'}
+      });
+      expect(differences(.48, 98, 50)).toMatchObject({quality: {impact: 'none'}, time: {impact: 'none'}});
+    });
+
+    it('does not judge the size of models', () => {
+      expect(differences(.5, 100, 100).models).toEqual({value: 100, impact: null, amount: '+100.00%', text: '+100.00%'});
+      expect(differences(.5, 100, 50).models?.text).toBe('0.00%');
+    });
+
+    it('is missing for uniform itself, without uniform and for a measure that is not defined', () => {
+      const undefinedRun = {...run(0), metrics: {ARI: 'NaN' as unknown as number}};
+      const rows = summarise(experiment([partitioning('iid-u', 'uniform', [run(.5)]), partitioning('a', 'x', [undefinedRun])]), 'ARI');
+      expect(difference(rows[0], 'time')).toBeNull();
+      expect(difference(rows[1], 'quality')).toBeNull();
+      expect(difference(rows[1], 'time')?.value).toBe(0);
+      expect(difference(summarise(experiment([partitioning('a', 'x', [run(1)])]), 'ARI')[0], 'models')).toBeNull();
+    });
+
+  });
+
+  it('writes the axis in a readable unit', () => {
+    const texts = (values: number[], units?: [number, string][]) => scale(values, units).ticks.map(tick => tick.text);
+    expect(texts([.42, .73])).toEqual(['0.4', '0.5', '0.6', '0.7', '0.8']);
+    expect(texts([120, 390], TIME_UNITS)).toEqual(['100 ms', '200 ms', '300 ms', '400 ms']);
+    expect(texts([1200, 2900], TIME_UNITS)).toEqual(['1 s', '1.5 s', '2 s', '2.5 s', '3 s']);
+    expect(texts([0, 180_000], TIME_UNITS)).toEqual(['0 min', '1 min', '2 min', '3 min']);
+    expect(texts([0, 900], BYTE_UNITS).at(-1)).toBe('1000 B');
+    expect(texts([0, 53_000], BYTE_UNITS)).toEqual(['0 kB', '20 kB', '40 kB', '60 kB']);
+    expect(scale([0, 2_400_000], BYTE_UNITS)).toMatchObject({from: 0, to: 3_000_000});
+  });
+
+  it('groups the impact by category and takes the worst of each', () => {
+    const undefinedRun = {...run(0), metrics: {ARI: 'NaN' as unknown as number}};
+    const groups = impactTable(experiment([
+      partitioning('cs-dao', 'dense-and-outliers', [run(.5, 120)]),
+      partitioning('iid-u', 'uniform', [run(.5)]),
+      partitioning('pps-s', 'most-of-one-plus-some', [undefinedRun]),
+      partitioning('own', 'my-strategy', [], 'why'),
+      partitioning('cs-dsad', 'covariate-shift', [run(.47, 100)]),
+      partitioning('cs-cl', 'concept-shift', [])
+    ]), ['ARI'], 'ARI');
+
+    expect(groups.map(({category, quality, time}) => [category, quality, time])).toEqual([
+      ['Covariate shift', 'low', 'high'], ['Prior probability shift', null, 'none'], ['Other', null, null], ['Concept shift', null, null]
+    ]);
+    expect(groups[0].rows.map(({code, cells}) => [code, ...cells.map(cell => cell.text)]))
+      .toEqual([['cs-dao', '0.00 pp', '+20.00%', '0.00%'], ['cs-dsad', '−3.00 pp', '0.00%', '0.00%']]);
+    expect(groups[0].rows[0].cells.map(cell => cell.impact)).toEqual(['none', 'high', null]);
+    expect(groups[1].rows[0].cells[0].text).toBe('n/a');
+    expect(groups[2].rows[0].cells[0].text).toBe('not created');
+    expect(groups[3].rows[0].cells[0].text).toBe('');
+  });
+
+  it('has no impact table without uniform data', () => {
+    expect(impactTable(experiment([partitioning('cs-cl', 'concept-shift', [run(.5)])]), ['ARI'], 'ARI')).toEqual([]);
   });
 
 });

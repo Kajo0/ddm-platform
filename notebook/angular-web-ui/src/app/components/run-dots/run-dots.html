@@ -1,28 +1,30 @@
-@if (axis(); as scale) {
-  <div class="chart" aria-hidden="true">
+@if (scale(); as scale) {
+  <div aria-hidden="true">
     @for (line of lines(); track line.code) {
       <div class="line" [class.selected]="selected() === line.code" (click)="selected.set(line.code)">
-        <span class="code" [title]="line.row.partitioning.name">{{ line.code }}</span>
+        <span class="code" [title]="line.name">{{ line.code }}</span>
         <svg height="32">
-          @for (tick of scale.ticks; track tick) { <line class="grid" y1="0" y2="32" [attr.x1]="place(tick)" [attr.x2]="place(tick)"/> }
+          @for (tick of scale.ticks; track tick.value) {
+            <line class="grid" y1="0" y2="32" [attr.x1]="place(tick.value)" [attr.x2]="place(tick.value)"/>
+          }
           @if (reference() !== null) {
             <line class="reference" y1="0" y2="32" [attr.x1]="place(reference()!)" [attr.x2]="place(reference()!)"/>
           }
           @for (dot of line.dots; track $index) {
             <circle r="4" [attr.cx]="place(dot.value)" [attr.cy]="dot.y">
-              <title>{{ line.code }}, {{ measure() }} {{ dot.value.toFixed(4) }}</title>
+              <title>{{ line.code }}, {{ measure() }} {{ write(dot.value) }}</title>
             </circle>
           }
-          @if (line.row.mean !== null) {
-            <line class="mean" y1="4" y2="28" [attr.x1]="place(line.row.mean)" [attr.x2]="place(line.row.mean)">
-              <title>{{ line.code }}, mean {{ measure() }} {{ line.row.mean.toFixed(4) }}</title>
+          @if (line.mean !== null) {
+            <line class="mean" y1="4" y2="28" [attr.x1]="place(line.mean)" [attr.x2]="place(line.mean)">
+              <title>{{ line.code }}, mean {{ measure() }} {{ write(line.mean) }}</title>
             </line>
           }
         </svg>
       </div>
     }
     <div class="ticks">
-      @for (tick of scale.ticks; track tick) { <span [style.left]="place(tick)">{{ tick }}</span> }
+      @for (tick of scale.ticks; track tick.value) { <span [style.left]="place(tick.value)">{{ tick.text }}</span> }
     </div>
   </div>
   <p class="soft">

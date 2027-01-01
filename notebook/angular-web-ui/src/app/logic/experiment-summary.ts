@@ -1,5 +1,6 @@
 import {Experiment, ExperimentPartitioning, ExperimentRun} from '../model/experiment-info';
-import {REFERENCE} from './partitionings';
+import {signed, Unit} from './format';
+import {categoryOf, REFERENCE} from './partitionings';
 
 export type Impact = 'none' | 'low' | 'medium' | 'high' | 'positive';
 
@@ -19,11 +20,42 @@ export interface SummaryRow {
   max: number | null;
   difference: number | null;
   impact: Impact | null;
+  times: number[];
   time: number | null;
   timeDeviation: number | null;
   timeChange: number | null;
+  localBytes: number | null;
+  globalBytes: number | null;
   bytes: number | null;
+  bytesChange: number | null;
   share: number | null;
+}
+
+export type Subject = 'quality' | 'time' | 'models';
+
+export interface Difference {
+  value: number;
+  impact: Impact | null;
+  amount: string;
+  text: string;
+}
+
+export interface ImpactCell {
+  text: string;
+  impact: Impact | null;
+}
+
+export interface ImpactGroup {
+  category: string;
+  quality: Impact | null;
+  time: Impact | null;
+  rows: { code: string; name: string; cells: ImpactCell[] }[];
+}
+
+export interface Scale {
+  from: number;
+  to: number;
+  ticks: { value: number; text: string }[];
 }
 
 export function summarise(experiment: Experiment, measure: string): SummaryRow[] {
@@ -38,9 +70,62 @@ export function summarise(experiment: Experiment, measure: string): SummaryRow[]
       ...row,
       difference,
       impact: difference === null ? null : impact(difference),
-      timeChange: row.time !== null && reference.time ? row.time / reference.time - 1 : null
+      timeChange: row.time !== null && reference.time ? row.time / reference.time - 1 : null,
+      bytesChange: row.bytes !== null && reference.bytes ? row.bytes / reference.bytes - 1 : null
     };
   });
+}
+
+export function difference(row: SummaryRow, subject: Subject): Difference | null {
+  if (subject === 'quality') {
+    return row.difference === null ? null : judged(row.difference, row.impact!, `${signed(row.difference, 2)} pp`);
+  }
+  const change = subject === 'time' ? row.timeChange : row.bytesChange;
+  if (change === null) {
+    return null;
+  }
+  const value = change * 100;
+  const amount = `${signed(value, 2)}%`;
+  return subject === 'time' ? judged(value, impact(-value), amount) : {value, impact: null, amount, text: amount};
+}
+
+function judged(value: number, level: Impact, amount: string): Difference {
+  return {value, impact: level, amount, text: `${amount}, ${IMPACT_TEXT[level]}`};
+}
+
+export function impactTable(experiment: Experiment, measures: string[], measure: string): ImpactGroup[] {
+  const byMeasure = measures.map(item => summarise(experiment, item));
+  const main = byMeasure[measures.indexOf(measure)];
+  if (!main.some(row => row.reference)) {
+    return [];
+  }
+  const groups = new Map<string, ImpactGroup>();
+  main.forEach((row, i) => {
+    if (row.reference) {
+      return;
+    }
+    const category = categoryOf(row.partitioning.strategy);
+    const group = groups.get(category) ?? {category, quality: null, time: null, rows: []};
+    groups.set(category, group);
+    group.quality = worse(group.quality, row.impact);
+    group.time = worse(group.time, difference(row, 'time')?.impact ?? null);
+    const cells = [...byMeasure.map(rows => cell(rows[i], 'quality')), cell(row, 'time'), cell(row, 'models')];
+    group.rows.push({code: row.partitioning.code, name: row.partitioning.name, cells});
+  });
+  return [...groups.values()];
+}
+
+function cell(row: SummaryRow, subject: Subject): ImpactCell {
+  const found = difference(row, subject);
+  if (found) {
+    return {text: found.amount, impact: found.impact};
+  }
+  return {text: row.partitioning.message ? 'not created' : row.finished ? 'n/a' : '', impact: null};
+}
+
+function worse(a: Impact | null, b: Impact | null): Impact | null {
+  const order: (Impact | null)[] = [null, 'positive', 'none', 'low', 'medium', 'high'];
+  return order.indexOf(a) > order.indexOf(b) ? a : b;
 }
 
 export function measured(run: ExperimentRun, measure: string): number | null {
@@ -89,6 +174,14 @@ export function axis(values: number[]): { from: number; to: number; ticks: numbe
   return {from: ticks[0], to: ticks.at(-1)!, ticks};
 }
 
+export function scale(values: number[], units: Unit[] = [[1, '']]): Scale {
+  const highest = Math.max(...values.map(Math.abs));
+  const [size, unit] = [...units].reverse().find(([from]) => from <= highest) ?? units[0];
+  const {ticks} = axis(values.map(value => value / size));
+  const marks = ticks.map(tick => ({value: tick * size, text: `${tick}${unit && ' ' + unit}`}));
+  return {from: marks[0].value, to: marks.at(-1)!.value, ticks: marks};
+}
+
 export function dotOffsets(values: number[], from: number, to: number): number[] {
   const used = new Map<number, number>();
   return values.map(value => {
@@ -106,7 +199,9 @@ function describe(partitioning: ExperimentPartitioning, measure: string): Summar
     finished.map(read).filter((value): value is number => typeof value === 'number');
   const values = numbers(run => measured(run, measure));
   const times = numbers(run => run.processingTime);
-  const bytes = mean(numbers(run => (run.localBytes ?? 0) + (run.globalBytes ?? 0)));
+  const localBytes = mean(numbers(run => run.localBytes ?? 0));
+  const globalBytes = mean(numbers(run => run.globalBytes ?? 0));
+  const bytes = localBytes === null || globalBytes === null ? null : localBytes + globalBytes;
   const training = mean(numbers(run => run.trainingBytes));
   return {
     partitioning,
@@ -120,10 +215,14 @@ function describe(partitioning: ExperimentPartitioning, measure: string): Summar
     max: values.length ? Math.max(...values) : null,
     difference: null,
     impact: null,
+    times,
     time: mean(times),
     timeDeviation: deviation(times),
     timeChange: null,
+    localBytes,
+    globalBytes,
     bytes,
+    bytesChange: null,
     share: bytes !== null && training ? bytes / training : null
   };
 }

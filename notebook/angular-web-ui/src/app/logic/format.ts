@@ -31,3 +31,13 @@ export function formatShare(share: number): string {
   const digits = percent >= 100 ? 0 : percent >= 1 ? 1 : 2;
   return `${Number(percent.toFixed(digits))}%`;
 }
+
+export type Unit = [size: number, name: string];
+
+export const TIME_UNITS: Unit[] = [[1, 'ms'], [1000, 's'], [60_000, 'min']];
+export const BYTE_UNITS: Unit[] = [[1, 'B'], [1000, 'kB'], [1e6, 'MB'], [1e9, 'GB']];
+
+export function signed(value: number, digits: number): string {
+  const text = Math.abs(value).toFixed(digits);
+  return Number(text) === 0 ? text : `${value < 0 ? '−' : '+'}${text}`;
+}

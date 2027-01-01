@@ -31,6 +31,21 @@ export const REFERENCE = 'uniform';
 export const DENSE_AND_OUTLIERS = 'dense-and-outliers';
 export const DENSE_AND_OUTLIERS_JAR = 'dense-and-outliers-strategy.jar';
 
+const CATEGORIES: Record<string, string> = {
+  [REFERENCE]: 'IID',
+  [DENSE_AND_OUTLIERS]: 'Covariate shift',
+  'covariate-shift': 'Covariate shift',
+  'most-of-one-plus-some': 'Prior probability shift',
+  'separate-labels': 'Prior probability shift',
+  'concept-drift': 'Concept drift',
+  'concept-shift': 'Concept shift',
+  unbalancedness: 'Unbalancedness'
+};
+
+export function categoryOf(strategy: string): string {
+  return CATEGORIES[strategy] ?? 'Other';
+}
+
 export function sampleChoice(dataset: string): { attribute: string; label: string } | null {
   return SAMPLES[dataset] ?? null;
 }
@@ -42,34 +57,33 @@ export function presetRows({labels, attributes}: DatasetFacts, dataset: string):
   const count = labels?.length ?? 0;
   const missing = Math.min(count - 1, 3);
 
-  const row = (code: string, name: string, category: string, strategy: string, params: Record<string, string>,
-               needsLabels = true): PartitioningRow => ({
-    code, name, category, strategy, params, freeParams: '', distanceFunction: null, own: false,
+  const row = (code: string, name: string, strategy: string, params: Record<string, string>, needsLabels = true): PartitioningRow => ({
+    code, name, category: categoryOf(strategy), strategy, params, freeParams: '', distanceFunction: null, own: false,
     selected: !needsLabels || count > 0,
     note: needsLabels && !count ? 'Needs a dataset with a label column and at most 100 labels.' : ''
   });
   const mostOf = (code: string, name: string, add: number, emptyAdd: number, majority: string, additional: string) =>
-    row(code, name, 'Prior probability shift', 'most-of-one-plus-some', {
+    row(code, name, 'most-of-one-plus-some', {
       additionalClassesNumber: String(add), emptyWorkerFill: String(emptyAdd),
       fillEmptyButPercent: majority, additionalClassesPercent: additional
     });
 
   const rows = [
-    row('iid-u', 'Uniform', 'IID', REFERENCE, {}, false),
+    row('iid-u', 'Uniform', REFERENCE, {}, false),
     {
-      ...row('cs-dao', 'Dense and outliers', 'Covariate shift', DENSE_AND_OUTLIERS, {densePercent: '0.7'}),
+      ...row('cs-dao', 'Dense and outliers', DENSE_AND_OUTLIERS, {densePercent: '0.7'}),
       distanceFunction: 'euclidean'
     },
-    row('cs-dsad', 'Different attribute ranges', 'Covariate shift', 'covariate-shift',
+    row('cs-dsad', 'Different attribute ranges', 'covariate-shift',
       {attribute, shift: '0.3', splits: '3', method: '0'}, false),
     mostOf('pps-s', 'Separated', 0, 1, '0.4', '0'),
     mostOf('pps-ab', 'All but one', -1, count - 1, '0.5', '0.1'),
     mostOf('pps-ms', 'Missing some', -missing, count - missing, '0.6', '0.1'),
     mostOf('pps-mps', 'Most plus some', Math.min(count - 2, 2), Math.max(1, count - 2), '0.8', '0.05'),
     mostOf('pps-mpa', 'Most plus all', count, 0, '0.6', '0.05'),
-    row('cd-sba', 'Split by attribute', 'Concept drift', 'concept-drift', {drifts: '3', discreteRanges: '40', label}),
-    row('cs-cl', 'Artificial label', 'Concept shift', 'concept-shift', {shifts: '2', label}),
-    row('u-ul', 'Unbalanced labels', 'Unbalancedness', 'unbalancedness',
+    row('cd-sba', 'Split by attribute', 'concept-drift', {drifts: '3', discreteRanges: '40', label}),
+    row('cs-cl', 'Artificial label', 'concept-shift', {shifts: '2', label}),
+    row('u-ul', 'Unbalanced labels', 'unbalancedness',
       {unbalancedness: '0.1', nodeThreshold: '2', proportional: '0'})
   ];
   return rows.map(item => {

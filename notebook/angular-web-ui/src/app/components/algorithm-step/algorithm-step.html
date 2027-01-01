@@ -1,45 +1,70 @@
-<app-step-panel [number]="3" heading="Algorithm" [summary]="summary()" [complete]="sent().length > 0"
-                [available]="store.ready()">
-  @if (store.algorithms().length) {
-    <ul>
-      @for (algorithm of store.algorithms(); track algorithm.id) {
-        <li>
-          <div class="row">
-            <span>{{ algorithm.algorithmName }} <span class="soft">{{ algorithm.algorithmType }}</span></span>
-            @if (onInstance(algorithm.id)) {
-              <span class="soft">On the instance</span>
-            } @else {
-              <button matButton [disabled]="!store.ready() || !!action.busy()" (click)="send(algorithm.id)">Send to instance</button>
-            }
-          </div>
-          <details>
-            <summary>About</summary>
-            <div class="stack about">
-              @if (algorithm.description) { <p>{{ algorithm.description }}</p> }
-              <p class="soft">{{ needs(algorithm) }}</p>
-              @if (!algorithm.parameters) {
-                <p class="soft">This jar does not describe its parameters.</p>
-              } @else if (algorithm.parameters.length) {
-                <dl>
-                  @for (param of algorithm.parameters; track param.name) {
-                    <div>
-                      <dt>{{ param.name }}</dt>
-                      <dd><app-param-help [param]="param"/></dd>
-                    </div>
-                  }
-                </dl>
-              } @else {
-                <p class="soft">No parameters.</p>
-              }
-            </div>
-          </details>
-        </li>
+<app-step-panel section="algorithm" heading="Algorithm">
+  <div class="columns">
+    <div class="stack">
+      @if (store.algorithms().length) {
+        <ul>
+          @for (algorithm of store.algorithms(); track algorithm.id) {
+            <li>
+              <button type="button" [attr.aria-pressed]="algorithm.id === chosen()?.id" (click)="chosenId.set(algorithm.id)">
+                <strong>{{ algorithm.algorithmName }}</strong>
+                <span class="soft">{{ algorithm.algorithmType }}{{ onInstance(algorithm.id) ? ', on the instance' : '' }}</span>
+              </button>
+            </li>
+          }
+        </ul>
       }
-    </ul>
-  }
-  <form class="stack" (ngSubmit)="upload()">
-    <app-file-field label="Choose algorithm jar" accept=".jar" [(file)]="file"/>
-    <div><button matButton="outlined" [disabled]="!file() || !!action.busy()">Upload algorithm</button></div>
-  </form>
-  <app-action-note [action]="action"/>
+      <form class="stack" (ngSubmit)="upload()">
+        <app-file-field label="Choose algorithm jar" accept=".jar" [(file)]="file"/>
+        <div><button matButton="outlined" [disabled]="!file() || !!action.busy()">Upload algorithm</button></div>
+      </form>
+      <app-action-note [action]="action"/>
+    </div>
+
+    @if (chosen(); as algorithm) {
+      <article class="stack">
+        <div class="head">
+          <h3>{{ algorithm.algorithmName }}</h3>
+          @if (onInstance(algorithm.id)) {
+            <span class="soft">On the instance</span>
+          } @else {
+            <button matButton="filled" [disabled]="!store.ready() || !!action.busy()" (click)="send(algorithm.id)">Send to instance</button>
+          }
+        </div>
+        @if (algorithm.description) { <p class="text">{{ algorithm.description }}</p> }
+        <p class="soft">{{ needs(algorithm) }}</p>
+        @if (!algorithm.parameters) {
+          <p class="soft">This jar does not describe its parameters.</p>
+        } @else if (algorithm.parameters.length) {
+          <div class="scroll" tabindex="0" role="region" aria-label="Parameters of the algorithm">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Parameter</th>
+                  <th scope="col">Meaning</th>
+                  <th scope="col">Default</th>
+                  <th scope="col">Values</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (param of algorithm.parameters; track param.name) {
+                  <tr>
+                    <th scope="row">{{ param.name }}</th>
+                    <td class="meaning">{{ param.description }}</td>
+                    <td>{{ param.defaultValue ?? 'none' }}</td>
+                    <td class="values">
+                      @for (item of param.values; track item.value) {
+                        <div><strong>{{ item.value }}</strong>@if (item.meaning) {: {{ item.meaning }}}</div>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="soft">No parameters.</p>
+        }
+      </article>
+    }
+  </div>
 </app-step-panel>

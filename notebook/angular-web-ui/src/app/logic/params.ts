@@ -1,6 +1,7 @@
 export interface Param {
   name: string;
   value: string;
+  own?: boolean;
 }
 
 export function toJson(params: Param[]): string {

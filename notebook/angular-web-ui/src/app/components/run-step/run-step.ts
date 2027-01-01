@@ -17,7 +17,11 @@ import {StepPanel} from '../step-panel/step-panel';
   selector: 'app-run-step',
   imports: [FormsModule, MatButton, MatFormField, MatLabel, MatSelect, MatOption, StepPanel, ActionNote, ParamsEditor],
   providers: [Action],
-  templateUrl: './run-step.html'
+  templateUrl: './run-step.html',
+  styles: `
+    form { gap: 1.25rem; }
+    .fields { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); max-width: 80rem; }
+  `
 })
 export class RunStep {
 
@@ -26,10 +30,7 @@ export class RunStep {
   private readonly rest = inject(RestService);
   private readonly editor = viewChild(ParamsEditor);
 
-  readonly algorithms = computed(() => {
-    const sent = this.store.instance()?.info.algorithmScatter ?? [];
-    return this.store.algorithms().filter(algorithm => sent.includes(algorithm.id));
-  });
+  readonly algorithms = this.store.sentAlgorithms;
   readonly data = computed(() => {
     const scattered = this.store.instance()?.info.dataScatter ?? {};
     return this.store.data().filter(data => scattered[data.id]);
@@ -82,6 +83,7 @@ export class RunStep {
         this.trainDataId()!, toJson(params), this.testDataId() ?? undefined));
       await this.store.loadRuns();
       this.store.selectRun(id);
+      this.store.section.set('results');
     });
   }
 

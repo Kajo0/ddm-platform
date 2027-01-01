@@ -4,10 +4,11 @@ import {MatButton} from '@angular/material/button';
 import {MatCheckbox} from '@angular/material/checkbox';
 import {MatFormField, MatHint, MatLabel} from '@angular/material/form-field';
 import {MatInput} from '@angular/material/input';
-import {MatOptgroup, MatOption, MatSelect} from '@angular/material/select';
+import {MatOptgroup, MatOption, MatSelect, MatSelectTrigger} from '@angular/material/select';
 import {firstValueFrom} from 'rxjs';
+import {DatasetFacts} from '../../logic/described-params';
 import {formatBytes} from '../../logic/format';
-import {encodeStrategyParams, readableParams, startingStrategyParams, withLabel} from '../../logic/strategies';
+import {encodeStrategyParams, readableParams, startingStrategyParams, withDataset} from '../../logic/strategies';
 import {ANY_LABEL} from '../../model/param-info';
 import {ExperimentStore} from '../../services/experiment.store';
 import {DataRole, RestService} from '../../services/rest.service';
@@ -16,14 +17,14 @@ import {Action} from '../action/action';
 import {DataPreview} from '../data-preview/data-preview';
 import {FileField} from '../file-field/file-field';
 import {LabelSpreadChart} from '../label-spread/label-spread';
-import {ParamHelp} from '../param-help/param-help';
+import {ParamField} from '../param-field/param-field';
 import {StepPanel} from '../step-panel/step-panel';
 
 @Component({
   selector: 'app-data-step',
   imports: [
-    FormsModule, MatButton, MatCheckbox, MatFormField, MatHint, MatLabel, MatInput, MatSelect, MatOption, MatOptgroup,
-    StepPanel, ActionNote, FileField, LabelSpreadChart, DataPreview, ParamHelp
+    FormsModule, MatButton, MatCheckbox, MatFormField, MatHint, MatLabel, MatInput, MatSelect, MatOption, MatOptgroup, MatSelectTrigger,
+    StepPanel, ActionNote, FileField, LabelSpreadChart, DataPreview, ParamField
   ],
   templateUrl: './data-step.html',
   styleUrl: './data-step.scss'
@@ -37,7 +38,6 @@ export class DataStep {
   readonly scattering = new Action();
   readonly extending = new Action();
   readonly formatBytes = formatBytes;
-  readonly anyLabel = ANY_LABEL;
   readonly readableParams = readableParams;
   private readonly fileFields = viewChildren(FileField);
 
@@ -65,15 +65,17 @@ export class DataStep {
   readonly seed = signal<number | null>(1);
   readonly freeParams = signal('');
   readonly partitions = signal<number | null>(3);
-  readonly justScattered = signal(false);
   readonly partitionFiles = signal<string[]>([]);
 
   readonly chosenStrategy = computed(() => this.store.strategy(this.strategy()));
   private readonly enteredParams = linkedSignal<Record<string, string>>(() =>
     startingStrategyParams(this.chosenStrategy()?.parameters ?? null));
-  readonly labels = computed(() => this.store.labels()[this.dataId() ?? ''] ?? null);
+  readonly facts = computed<DatasetFacts>(() => ({
+    labels: this.store.labels()[this.dataId() ?? ''] ?? null,
+    attributes: this.chosen()?.attributesAmount ?? null
+  }));
   readonly strategyParams = computed(() =>
-    withLabel(this.chosenStrategy()?.parameters ?? [], this.enteredParams(), this.labels()));
+    withDataset(this.chosenStrategy()?.parameters ?? [], this.enteredParams(), this.facts()));
   private readonly needsLabels = computed(() =>
     !!this.chosenStrategy()?.parameters?.some(param => param.startValue === ANY_LABEL));
 
@@ -101,13 +103,6 @@ export class DataStep {
       name: this.store.dataset(id)?.originalName ?? id,
       changesFeatures: this.store.strategy(scatter.strategyName)?.changesFeatures
     })));
-  readonly summary = computed(() => {
-    const scattered = this.scattered();
-    return scattered.length
-      ? `${scattered[0].name}, ${scattered[0].scatter.strategyName}`
-        + (scattered.length > 1 ? ` and ${scattered.length - 1} more` : '')
-      : this.store.data().length ? 'Not on the nodes yet' : 'None yet';
-  });
 
   constructor() {
     effect(() => this.lastDataId.set(this.dataId()));
@@ -151,7 +146,6 @@ export class DataStep {
       const partitioning = this.role() === 'test' ? {strategy: 'uniform', seed: this.seed()} : this.partitioning();
       await firstValueFrom(this.rest.dataScatter(this.store.selectedInstanceId()!, this.dataId()!,
         {...partitioning, typeCode: this.role()}));
-      this.justScattered.set(true);
       await this.store.loadInstances();
     });
   }

@@ -31,16 +31,16 @@ h1 {
 .workspace {
   display: grid;
   flex: 1;
-  grid-template-columns: clamp(24rem, 27vw, 27rem) minmax(0, 1fr);
+  grid-template-columns: 17rem minmax(0, 1fr);
 }
 
-.steps {
+app-step-list {
   background: var(--column);
   border-right: 1px solid var(--line);
 }
 
 main {
-  padding: 1.25rem 1.5rem 3rem;
+  padding: 1.25rem 2rem 3rem;
 }
 
 @media (min-width: 1001px) {
@@ -52,7 +52,7 @@ main {
     min-height: 0;
   }
 
-  .steps, main {
+  app-step-list, main {
     overflow-y: auto;
   }
 }
@@ -62,7 +62,7 @@ main {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .steps {
+  app-step-list {
     border-right: 0;
     border-bottom: 1px solid var(--line);
   }

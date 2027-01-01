@@ -1,0 +1,39 @@
+<label [for]="id">{{ param().name }}</label>
+<div class="control">
+  @switch (field().kind) {
+    @case ('list') {
+      <select [id]="id" [attr.aria-describedby]="id + '-help'" [ngModel]="value()" (ngModelChange)="change($event)">
+        @if (optional() || !value()) { <option value="">{{ defaultText() }}</option> }
+        @if (unlisted()) { <option [value]="value()">{{ value() }}</option> }
+        @for (item of field().values; track item.value) { <option [value]="item.value">{{ item.value }}{{ item.meaning ? ': ' + item.meaning : '' }}</option> }
+      </select>
+    }
+    @case ('number') {
+      <input type="number" step="any" [id]="id" [attr.aria-describedby]="id + '-help'" [placeholder]="defaultText()"
+             [ngModel]="value()" (ngModelChange)="change($event)">
+    }
+    @default {
+      <input spellcheck="false" [id]="id" [attr.aria-describedby]="id + '-help'" [placeholder]="defaultText()"
+             [ngModel]="value()" (ngModelChange)="change($event)">
+    }
+  }
+  <ng-content/>
+</div>
+<div class="help" [id]="id + '-help'">
+  <p>{{ param().description }}.{{ value() && param().defaultValue !== null ? ' Default: ' + param().defaultValue + '.' : '' }}</p>
+  @if (unlisted()) {
+    <p role="alert">“{{ value() }}” is not on the list of values this parameter accepts.</p>
+  }
+  @if (field().kind === 'list') {
+    @if (selected()?.meaning; as meaning) { <p><strong>{{ value() }}</strong>: {{ meaning }}</p> }
+  } @else if (field().values.length) {
+    <ul>
+      @for (item of field().values; track item.value) {
+        <li>
+          <button type="button" [title]="'Use ' + item.value" (click)="change(item.value)">{{ item.value }}</button>
+          @if (item.meaning) { <span>{{ item.meaning }}</span> }
+        </li>
+      }
+    </ul>
+  }
+</div>

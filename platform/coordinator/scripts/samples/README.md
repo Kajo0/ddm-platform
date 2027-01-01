@@ -25,7 +25,7 @@ column is under *More options*.
 | `synthetic-kdd-like-7g-100k_over.csv` | 99,995 | 1 | 0 | 7: 0 to 6 |
 | `synthetic-kdd-like-12g-100k.csv` | 1,200,000 | 1 | 0 | 12: 0 to 11 |
 
-- *Look at the data* under a loaded dataset shows rows, the label column and the samples of each label.
+- The notebook shows rows, the label column and the samples of each label of the selected dataset.
 - Files without a test file are meant for clustering. To classify them, set *Training share* and the file is split in two.
 - `iris.data`, `iris.test`, `adult-train.csv` and `adult-test.csv` are the same data with text. Use the numeric files: the
   labels of the two text `adult` files differ by a dot (`<=50K` and `<=50K.`).
@@ -51,8 +51,8 @@ Scatter test data as *Test data*: it is divided equally and needs no strategy. V
 
 ## Algorithms
 
-Choose the jar in **3 Algorithm**. *About* under an uploaded algorithm shows what it does and all its parameters. The notebook
-fills them in when you select the algorithm in **4 Run**; `groups` starts as the number of labels of your dataset.
+Choose the jar in **3 Algorithm**. The page shows what the selected algorithm does, its parameters and their values. The
+notebook fills them in when you select the algorithm in **4 Run**; `groups` starts as the number of labels of your dataset.
 
 | Type | Jars |
 |---|---|

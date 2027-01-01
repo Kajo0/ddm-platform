@@ -25,15 +25,12 @@ describe('DataPreview', () => {
     const fixture = TestBed.createComponent(DataPreview);
     fixture.componentRef.setInput('data', {id: 'd'});
     await fixture.whenStable();
-    expect(dataPreview).not.toHaveBeenCalled();
-    fixture.componentInstance.open.set(true);
-    await fixture.whenStable();
     return fixture;
   }
 
   beforeEach(() => dataPreview.mockClear());
 
-  it('shows rows with the label column marked, only after it is opened', async () => {
+  it('shows rows with the label column marked', async () => {
     const element: HTMLElement = (await open()).nativeElement;
 
     expect([...element.querySelectorAll('thead th')].map(th => th.textContent?.trim())).toEqual(['Id', '0', 'Label']);

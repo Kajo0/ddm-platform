@@ -6,17 +6,14 @@ import {MatFormField, MatLabel} from '@angular/material/form-field';
 import {MatInput} from '@angular/material/input';
 import {firstValueFrom} from 'rxjs';
 import {shortId} from '../../logic/format';
-import {Health, Instance} from '../../model/instance-info';
+import {HEALTH_TEXT, workers} from '../../logic/instance';
+import {Instance} from '../../model/instance-info';
 import {ExperimentStore} from '../../services/experiment.store';
 import {RestService} from '../../services/rest.service';
 import {ActionNote} from '../action-note/action-note';
 import {Action} from '../action/action';
 import {confirm} from '../confirmation-dialog/confirmation-dialog';
 import {StepPanel} from '../step-panel/step-panel';
-
-const HEALTH_TEXT: Record<Health, string> = {
-  'starting': 'Starting', 'ready': 'Ready', 'not-responding': 'Not responding'
-};
 
 @Component({
   selector: 'app-instance-step',
@@ -33,6 +30,7 @@ export class InstanceStep {
   private readonly dialog = inject(MatDialog);
 
   readonly shortId = shortId;
+  readonly workers = workers;
 
   readonly fields = [
     {name: 'Workers', value: signal<number | null>(2)},
@@ -42,15 +40,6 @@ export class InstanceStep {
     {name: 'Disk, GB', value: signal<number | null>(5)}
   ];
   readonly valid = computed(() => this.fields.every(field => (field.value() ?? 0) >= 1));
-
-  readonly summary = computed(() => {
-    const instance = this.store.instance();
-    return instance ? `${this.workers(instance)} workers, ${this.healthText(instance).toLowerCase()}` : 'None yet';
-  });
-
-  workers(instance: Instance): number {
-    return this.nodes(instance).filter(node => node.type === 'worker').length;
-  }
 
   nodes(instance: Instance) {
     return Object.values(instance.nodes);

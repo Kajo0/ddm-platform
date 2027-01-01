@@ -1,4 +1,5 @@
-import {ANY_LABEL, ParamInfo} from '../model/param-info';
+import {ANY_LABEL, ATTRIBUTE, ParamInfo} from '../model/param-info';
+import {DatasetFacts, datasetValues} from './described-params';
 
 type Values = Record<string, string>;
 
@@ -6,14 +7,16 @@ export function startingStrategyParams(described: ParamInfo[] | null): Values {
   return Object.fromEntries((described ?? []).map(param => [param.name, param.startValue ?? '']));
 }
 
-export function withLabel(described: ParamInfo[], values: Values, labels: string[] | null): Values {
+export function withDataset(described: ParamInfo[], values: Values, dataset: DatasetFacts): Values {
   const chosen = described
-    .filter(param => param.startValue === ANY_LABEL)
-    .map(({name}) => {
-      if (!labels) {
-        return [name, values[name] === ANY_LABEL ? '' : values[name]];
+    .filter(param => param.startValue === ANY_LABEL || param.startValue === ATTRIBUTE)
+    .map(param => {
+      const value = values[param.name];
+      const known = datasetValues(param, dataset);
+      if (!known) {
+        return [param.name, value === param.startValue ? '' : value];
       }
-      return [name, labels.includes(values[name]) ? values[name] : labels[0] ?? ''];
+      return [param.name, known.includes(value) ? value : known[0] ?? ''];
     });
   return {...values, ...Object.fromEntries(chosen)};
 }

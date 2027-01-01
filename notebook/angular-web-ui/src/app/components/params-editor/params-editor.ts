@@ -5,11 +5,11 @@ import {MatMenu, MatMenuItem, MatMenuTrigger} from '@angular/material/menu';
 import {optionalParams} from '../../logic/described-params';
 import {Param, parseParams, toJson} from '../../logic/params';
 import {ParamInfo} from '../../model/param-info';
-import {ParamHelp} from '../param-help/param-help';
+import {ParamField} from '../param-field/param-field';
 
 @Component({
   selector: 'app-params-editor',
-  imports: [FormsModule, MatButton, MatMenu, MatMenuItem, MatMenuTrigger, ParamHelp],
+  imports: [FormsModule, MatButton, MatMenu, MatMenuItem, MatMenuTrigger, ParamField],
   templateUrl: './params-editor.html',
   styleUrl: './params-editor.scss'
 })
@@ -30,12 +30,13 @@ export class ParamsEditor {
     this.params.update(params => params.map((param, i) => i === index ? {...param, ...part} : param));
   }
 
-  help(name: string): ParamInfo | undefined {
-    return this.described()?.find(param => param.name === name);
+  help(param: Param): ParamInfo | undefined {
+    return param.own ? undefined : this.described()?.find(({name}) => name === param.name);
   }
 
   add(param?: ParamInfo): void {
-    this.params.update(params => [...params, {name: param?.name ?? '', value: param?.defaultValue ?? ''}]);
+    this.params.update(params => [...params, param
+      ? {name: param.name, value: param.defaultValue ?? ''} : {name: '', value: '', own: true}]);
   }
 
   remove(index: number): void {

@@ -1,4 +1,4 @@
-<app-step-panel [number]="1" heading="Instance" [summary]="summary()" [complete]="store.ready()">
+<app-step-panel section="instance" heading="Instance">
   @for (instance of store.instances(); track instance.id) {
     <div class="instance">
       <label>
@@ -7,31 +7,28 @@
         <span>{{ shortId(instance.id) }}, {{ workers(instance) }} workers</span>
         <span [class]="'status-' + (store.health()[instance.id] ?? 'starting')">{{ healthText(instance) }}</span>
       </label>
-      <details>
-        <summary>Nodes</summary>
-        <div class="scroll" tabindex="0" role="region" aria-label="Nodes of the instance">
-          <table>
-            <thead>
+      <div class="scroll" tabindex="0" role="region" aria-label="Nodes of the instance">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Type</th>
+              <th scope="col">Address</th>
+              <th scope="col" class="number">CPUs</th>
+              <th scope="col" class="number">Memory</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (node of nodes(instance); track node.id) {
               <tr>
-                <th scope="col">Type</th>
-                <th scope="col">Address</th>
-                <th scope="col" class="number">CPUs</th>
-                <th scope="col" class="number">Memory</th>
+                <td>{{ node.type }}</td>
+                <td>{{ node.localhostIp || node.address }}:{{ node.agentPort }}</td>
+                <td class="number">{{ node.cpu }}</td>
+                <td class="number">{{ node.memory }} GB</td>
               </tr>
-            </thead>
-            <tbody>
-              @for (node of nodes(instance); track node.id) {
-                <tr>
-                  <td>{{ node.type }}</td>
-                  <td>{{ node.localhostIp || node.address }}:{{ node.agentPort }}</td>
-                  <td class="number">{{ node.cpu }}</td>
-                  <td class="number">{{ node.memory }} GB</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </details>
+            }
+          </tbody>
+        </table>
+      </div>
       <div class="actions">
         <button matButton (click)="store.checkHealth(instance.id)">Check again</button>
         <button matButton [disabled]="!!action.busy()" (click)="destroy(instance)">Destroy</button>

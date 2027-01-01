@@ -1,0 +1,19 @@
+<nav aria-label="Experiment">
+  <ol>
+    @for (step of steps(); track step.section) {
+      <li>
+        <button type="button" [attr.aria-current]="store.section() === step.section ? 'step' : null"
+                (click)="store.section.set(step.section)">
+          <span class="number" [class.complete]="step.done">{{ $index + 1 }}</span>
+          <span class="name">{{ step.name }}</span>
+          <span class="state" [title]="step.state">{{ step.state }}</span>
+        </button>
+      </li>
+    }
+  </ol>
+  <button type="button" class="results" [attr.aria-current]="store.section() === 'results' ? 'page' : null"
+          (click)="store.section.set('results')">
+    <span class="name">{{ results().name }}</span>
+    <span class="state" [class.status-running]="results().busy">{{ results().state }}</span>
+  </button>
+</nav>

@@ -113,13 +113,23 @@ describe('param field', () => {
   const values = [{value: 'rbf', meaning: 'curved'}, {value: 'linear', meaning: null}];
 
   it('is a list when only listed values are allowed', () => {
-    expect(paramField({...param('kernel', 'rbf'), values, onlyListed: true}, none)).toEqual({kind: 'list', values});
+    expect(paramField({...param('kernel', 'rbf'), values, onlyListed: true}, none)).toMatchObject({kind: 'list', values});
   });
 
   it('lets other values be typed, as a number when it is one', () => {
     expect(paramField({...param('options', null), values}, none).kind).toBe('text');
     expect(paramField({...param('groups', '3'), type: 'Integer'}, none).kind).toBe('number');
     expect(paramField({...param('share', '3'), type: 'Double'}, none).kind).toBe('number');
+  });
+
+  it('steps by a hundredth for decimal numbers, or finer when a known value needs it', () => {
+    const step = (type: string, startValue: string | null, defaultValue: string | null = null) =>
+      paramField({...param('x', startValue), type, defaultValue}, none).step;
+    expect(step('Double', '0.7')).toBe(.01);
+    expect(step('Double', null)).toBe(.01);
+    expect(step('Double', '0.002', '0.1')).toBe(.001);
+    expect(step('Integer', '3')).toBe(1);
+    expect(paramField({...param('x', null), type: 'Double', values: [{value: '0.0005', meaning: null}]}, none).step).toBe(.0001);
   });
 
   it('lists the labels and attributes of the dataset when they are known', () => {

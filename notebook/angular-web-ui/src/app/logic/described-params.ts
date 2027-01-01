@@ -25,6 +25,7 @@ export interface DatasetFacts {
 export interface ParamControl {
   kind: 'list' | 'number' | 'text';
   values: ParamValue[];
+  step: number;
 }
 
 export function datasetValues(param: ParamInfo, dataset: DatasetFacts): string[] | null {
@@ -41,8 +42,17 @@ export function datasetValues(param: ParamInfo, dataset: DatasetFacts): string[]
 export function paramField(param: ParamInfo, dataset: DatasetFacts): ParamControl {
   const known = datasetValues(param, dataset);
   if (known) {
-    return {kind: 'list', values: known.map(value => ({value, meaning: null}))};
+    return {kind: 'list', values: known.map(value => ({value, meaning: null})), step: 1};
   }
   const number = ['Integer', 'Long', 'Double', 'Float'].includes(param.type);
-  return {kind: param.onlyListed ? 'list' : number ? 'number' : 'text', values: param.values};
+  return {kind: param.onlyListed ? 'list' : number ? 'number' : 'text', values: param.values, step: stepOf(param)};
+}
+
+function stepOf({type, defaultValue, startValue, values}: ParamInfo): number {
+  if (type !== 'Double' && type !== 'Float') {
+    return 1;
+  }
+  const decimals = [defaultValue, startValue, ...values.map(({value}) => value)]
+    .map(value => /^-?\d+\.(\d+)$/.exec(value ?? '')?.[1].length ?? 0);
+  return Number(`1e-${Math.max(2, ...decimals)}`);
 }

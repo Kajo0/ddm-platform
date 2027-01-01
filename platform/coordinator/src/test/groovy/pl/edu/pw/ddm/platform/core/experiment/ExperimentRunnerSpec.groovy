@@ -31,6 +31,7 @@ class ExperimentRunnerSpec extends Specification {
     def seeds = new CopyOnWriteArrayList<String>()
     def type = 'clustering'
     def alive = true
+    volatile boolean otherRun = false
     def onStatus = { String id -> 'FINISHED' }
     def onScatter = { String strategy -> }
     int started = 0
@@ -48,7 +49,7 @@ class ExperimentRunnerSpec extends Specification {
         }
     }
     def executions = Stub(ExecutionFacade) {
-        isRunningOn(_) >> false
+        isRunningOn(_) >> { otherRun }
         start(_) >> { args ->
             calls << 'run'
             seeds << args[0].executionParams.seed
@@ -99,7 +100,7 @@ class ExperimentRunnerSpec extends Specification {
     }
 
     def finished(ExperimentRunner runner, String id) {
-        while (runner.get(id).status == Experiment.Status.RUNNING) {
+        while (runner.get(id).status in [Experiment.Status.QUEUED, Experiment.Status.RUNNING]) {
             sleep(5)
         }
         runner.get(id)
@@ -245,17 +246,106 @@ class ExperimentRunnerSpec extends Specification {
         !runner.isBusy('other')
 
         when:
-        runner.start(request())
-
-        then:
-        thrown(IllegalStateException)
-
-        when:
         finish = true
         finished(runner, id)
 
         then:
         !runner.isBusy('i')
+    }
+
+    def "experiments on one instance run one after another in the order they were added"() {
+        given:
+        boolean finish = false
+        onStatus = { finish ? 'FINISHED' : 'STARTED' }
+        def runner = runner()
+
+        when:
+        def first = runner.start(request(runs: 1))
+        def second = runner.start(request(runs: 1, params: [seed: '20']))
+        def third = runner.start(request(runs: 1, params: [seed: '30']))
+        def elsewhere = runner.start(request(runs: 1, instanceId: 'other', params: [seed: '40']))
+
+        then:
+        [first, second, third, elsewhere].collect { runner.get(it).status } == [Experiment.Status.RUNNING, Experiment.Status.QUEUED,
+                                                                                Experiment.Status.QUEUED, Experiment.Status.RUNNING]
+        runner.get(second).partitionings*.runs == [[], []]
+
+        when:
+        finish = true
+        def all = [first, second, third, elsewhere].collect { finished(runner, it) }
+
+        then:
+        all*.status.unique() == [Experiment.Status.FINISHED]
+        seeds.findAll { it != '40' } == ['7', '7', '20', '20', '30', '30']
+        !all[1].started.isBefore(all[0].stopped)
+        !all[2].started.isBefore(all[1].stopped)
+    }
+
+    def "waits for an algorithm that runs on the instance"() {
+        given:
+        otherRun = true
+        def runner = runner()
+
+        when:
+        def id = runner.start(request())
+        sleep(50)
+
+        then:
+        runner.get(id).status == Experiment.Status.QUEUED
+        calls.empty
+
+        when:
+        otherRun = false
+
+        then:
+        finished(runner, id).status == Experiment.Status.FINISHED
+    }
+
+    def "a waiting experiment can be stopped and the next one is not held up"() {
+        given:
+        boolean finish = false
+        onStatus = { finish ? 'FINISHED' : 'STARTED' }
+        def runner = runner()
+        def first = runner.start(request(runs: 1))
+        def second = runner.start(request(params: [seed: '20']))
+        def third = runner.start(request(runs: 1))
+
+        when:
+        runner.remove(second)
+
+        then:
+        thrown(IllegalStateException)
+
+        when:
+        runner.stop(second)
+        def stopped = finished(runner, second)
+
+        then:
+        stopped.status == Experiment.Status.STOPPED
+        runner.get(first).status == Experiment.Status.RUNNING
+
+        when:
+        finish = true
+
+        then:
+        finished(runner, third).status == Experiment.Status.FINISHED
+        !seeds.contains('20')
+    }
+
+    def "a waiting experiment fails when its instance is removed"() {
+        given:
+        otherRun = true
+        def runner = runner()
+        def id = runner.start(request())
+
+        when:
+        alive = false
+        def experiment = finished(runner, id)
+
+        then:
+        experiment.status == Experiment.Status.FAILED
+        experiment.message.contains('instance')
+        calls.empty
     }
 
     def "refuses #reason"() {
@@ -287,6 +377,9 @@ class ExperimentRunnerSpec extends Specification {
         interrupted.id = 'cut'
         interrupted.status = Experiment.Status.RUNNING
         storage.save(interrupted)
+        interrupted.id = 'waiting'
+        interrupted.status = Experiment.Status.QUEUED
+        storage.save(interrupted)
 
         when:
         def second = runner()
@@ -295,10 +388,12 @@ class ExperimentRunnerSpec extends Specification {
         second.get(done).status == Experiment.Status.FINISHED
         second.get(done).partitionings[0].runs[0].metrics == [ARI: 0.5d]
         second.get('cut').status == Experiment.Status.STOPPED
-        second.all()*.id as Set == [done, 'cut'] as Set
+        second.get('waiting').status == Experiment.Status.STOPPED
+        second.all()*.id as Set == [done, 'cut', 'waiting'] as Set
 
         when:
         second.remove('cut')
+        second.remove('waiting')
 
         then:
         runner().all()*.id == [done]

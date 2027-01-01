@@ -10,7 +10,7 @@ import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = "paths.experiments=build/test-experiments")
 @ActiveProfiles("instance-manual-setup")
 class ContextSpec extends Specification {
 
@@ -63,6 +63,15 @@ class ContextSpec extends Specification {
 
         where:
         method << ["GET", "POST", "PUT"]
+    }
+
+    def "experiments can be listed"() {
+        when:
+        def response = get("/coordinator/command/experiment/info")
+
+        then:
+        response.statusCode() == 200
+        Json.API.readValue(response.body(), List) == []
     }
 
 }

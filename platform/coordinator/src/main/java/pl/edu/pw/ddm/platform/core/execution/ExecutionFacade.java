@@ -76,6 +76,15 @@ public class ExecutionFacade {
                 .get();
     }
 
+    public boolean isRunningOn(@NonNull String instanceId) {
+        return executionStarter.allExecutionsInfo()
+                .values()
+                .stream()
+                .filter(desc -> desc.getInstanceId().equals(instanceId))
+                .filter(ExecutionStarter.ExecutionDesc::isRunning)
+                .anyMatch(desc -> executionStarter.status(desc.getId()).isRunning());
+    }
+
     // TODO remove debug
     public String info() {
         try {

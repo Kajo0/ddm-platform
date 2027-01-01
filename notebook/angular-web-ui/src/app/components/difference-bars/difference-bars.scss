@@ -1,0 +1,38 @@
+:host {
+  max-width: 72rem;
+  --end: 12.5rem;
+}
+
+.limit {
+  stroke: var(--ink-soft);
+  stroke-dasharray: 2 4;
+}
+
+.zero {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+rect {
+  fill: var(--label-1);
+
+  &.positive {
+    fill: var(--impact-positive-mark);
+  }
+
+  &.none {
+    fill: var(--impact-none-mark);
+  }
+
+  &.low {
+    fill: var(--impact-low-mark);
+  }
+
+  &.medium {
+    fill: var(--impact-medium-mark);
+  }
+
+  &.high {
+    fill: var(--impact-high-mark);
+  }
+}

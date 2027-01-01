@@ -30,6 +30,16 @@
   --label-7: #6a4ce2;
   --label-8: #ec4647;
 
+  --impact-positive: #b7e1cd;
+  --impact-low: #fce8b2;
+  --impact-medium: #f4c7c3;
+  --impact-high: #e67c73;
+  --impact-positive-mark: #3f9b74;
+  --impact-none-mark: #9fb0b5;
+  --impact-low-mark: #d9a320;
+  --impact-medium-mark: #e08d86;
+  --impact-high-mark: #bf3a2e;
+
   --mat-sys-primary: var(--action);
   --mat-sys-on-primary: #fff;
   --mat-sys-surface: var(--page);
@@ -149,7 +159,7 @@ summary {
   container: params / inline-size;
 }
 
-input.plain, textarea.plain, .params input, .params select {
+input.plain, select.plain, textarea.plain, .params input, .params select {
   width: 100%;
   min-width: 0;
   padding: .3rem .5rem;

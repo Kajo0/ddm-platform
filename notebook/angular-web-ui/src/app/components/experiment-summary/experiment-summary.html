@@ -15,15 +15,39 @@
   @if (!running()) { <button matButton [disabled]="!!action.busy()" (click)="remove()">Remove</button> }
 </div>
 
-@if (measures().length > 1) {
-  <label class="measure">Quality measure
-    <select class="plain" [(ngModel)]="measure">
-      @for (item of measures(); track item) { <option [value]="item">{{ metricName(item) }}</option> }
-    </select>
-  </label>
+<div class="switches">
+  <div class="choice" role="radiogroup" aria-labelledby="show-label">
+    <span id="show-label">Show</span>
+    <label><input type="radio" name="show" value="quality" [(ngModel)]="subject"> Quality</label>
+    <label><input type="radio" name="show" value="time" [(ngModel)]="subject"> Time</label>
+    <label><input type="radio" name="show" value="models" [(ngModel)]="subject"> Models sent</label>
+  </div>
+  <div class="choice" role="radiogroup" aria-labelledby="view-label">
+    <span id="view-label">As</span>
+    <label><input type="radio" name="view" value="values" [ngModel]="view()" (ngModelChange)="chosenView.set($event)"> Values</label>
+    <label><input type="radio" name="view" value="difference" [disabled]="!compared()" [ngModel]="view()"
+                  (ngModelChange)="chosenView.set($event)"> Difference from uniform</label>
+    @if (!compared()) { <span class="soft">This experiment has no uniform data.</span> }
+  </div>
+  @if (measures().length > 1) {
+    <label class="measure">Quality measure
+      <select class="plain" [(ngModel)]="measure">
+        @for (item of measures(); track item) { <option [value]="item">{{ metricName(item) }}</option> }
+      </select>
+    </label>
+  }
+</div>
+@if (view() === 'difference') {
+  <app-difference-bars [rows]="rows()" [subject]="subject()" [measure]="subjectName()" [(selected)]="code"/>
+} @else if (subject() === 'models') {
+  <app-model-bars [rows]="rows()" [(selected)]="code"/>
+} @else {
+  <app-run-dots [rows]="rows()" [measure]="subjectName()" [time]="subject() === 'time'" [(selected)]="code"/>
 }
-<app-run-dots [rows]="rows()" [measure]="metricName(measure())" [(selected)]="code"/>
 
+<app-impact-table [experiment]="experiment()" [measure]="measure()"/>
+
+<h3>Values</h3>
 <div class="scroll all" tabindex="0" role="region" aria-label="Summary by partitioning">
   <table>
     <thead>
@@ -32,7 +56,6 @@
         <th scope="col" class="number">Runs</th>
         <th scope="col" class="number">{{ metricName(measure()) }}, mean ± SD</th>
         <th scope="col" class="number">Min to max</th>
-        <th scope="col">Against uniform</th>
         <th scope="col" class="number">Time, mean ± SD</th>
         <th scope="col" class="number">Models sent, of data</th>
       </tr>
@@ -48,26 +71,17 @@
             {{ row.finished }}@if (row.failed) {<span class="status-failed">, {{ row.failed }} failed</span>}
           </td>
           @if (row.partitioning.message) {
-            <td colspan="5" class="status-failed wrap">Not created: {{ row.partitioning.message }}</td>
+            <td colspan="4" class="status-failed wrap">Not created: {{ row.partitioning.message }}</td>
           } @else {
             <td class="number">@if (row.values.length < row.finished) {<span class="soft">{{ row.finished - row.values.length }} n/a </span>}@if (row.mean !== null) {{{ row.mean.toFixed(3) }}@if (row.deviation !== null) { ± {{ row.deviation.toFixed(3) }}}}</td>
             <td class="number">@if (row.min !== null) {{{ row.min.toFixed(3) }} to {{ row.max!.toFixed(3) }}}</td>
-            <td>
-              @if (row.reference) {
-                <span class="soft">reference</span>
-              } @else if (row.difference !== null) {
-                {{ signed(row.difference, 1) }} pp, {{ impactText[row.impact!] }}
-              } @else if (!compared()) {
-                <span class="soft">no uniform data</span>
-              }
-            </td>
             <td class="number">
               @if (row.time !== null) {
                 {{ duration(row.time) }}@if (row.timeDeviation !== null) { ± {{ duration(row.timeDeviation) }}}@if (row.timeChange !== null) {<span class="soft">, {{ signed(row.timeChange * 100, 0) }}%</span>}
               }
             </td>
             <td class="number">
-              @if (row.bytes !== null) {{{ bytes(row.bytes) }}@if (row.share !== null) {<span class="soft">, {{ formatShare(row.share) }}</span>}}
+              @if (row.bytes !== null) {{{ bytes(row.bytes) }}@if (row.share !== null) {<span class="soft">, {{ formatShare(row.share) }}</span>}@if (row.bytesChange !== null) {<span class="soft">, {{ signed(row.bytesChange * 100, 0) }}%</span>}}
             </td>
           }
         </tr>
@@ -75,13 +89,6 @@
     </tbody>
   </table>
 </div>
-@if (compared()) {
-  <p class="soft text">
-    Against uniform: difference of the means in percentage points (pp). Up to 2 is no impact, worse by less than 5 is low, by less than 10
-    medium, by 10 or more high. Time is compared with uniform in percent.
-  </p>
-}
-
 @if (chosen(); as row) {
   <section class="stack chosen">
     <div>

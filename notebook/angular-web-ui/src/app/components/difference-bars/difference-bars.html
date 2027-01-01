@@ -1,0 +1,42 @@
+@if (message()) {
+  <p>{{ message() }}</p>
+} @else {
+  <div aria-hidden="true">
+    @for (line of lines(); track line.code) {
+      <div class="line" [class.selected]="selected() === line.code" (click)="selected.set(line.code)">
+        <span class="code" [title]="line.name">{{ line.code }}</span>
+        <svg height="28">
+          @for (tick of scale().ticks; track tick.value) {
+            <line class="grid" y1="0" y2="28" [attr.x1]="place(tick.value)" [attr.x2]="place(tick.value)"/>
+          }
+          @for (limit of visibleLimits(); track limit) {
+            <line class="limit" y1="0" y2="28" [attr.x1]="place(limit)" [attr.x2]="place(limit)"/>
+          }
+          @if (line.found; as found) {
+            <rect y="6" height="16" rx="2" [attr.class]="found.impact" [attr.x]="place(found.value < 0 ? found.value : 0)"
+                  [attr.width]="width(found.value)">
+              <title>{{ line.code }}, {{ measure() }} {{ found.text }}</title>
+            </rect>
+          }
+          <line class="zero" y1="0" y2="28" [attr.x1]="place(0)" [attr.x2]="place(0)"/>
+        </svg>
+        <span class="value" [class.soft]="!line.found">{{ line.found?.text ?? line.missing }}</span>
+      </div>
+    }
+    <div class="ticks">
+      @for (tick of scale().ticks; track tick.value) {
+        <span [style.left]="place(tick.value)">{{ tick.text.replace('-', '−') }}{{ unit() }}</span>
+      }
+    </div>
+  </div>
+  <p class="soft">
+    {{ measure() }}, difference of the means from uniform data{{ subject() === 'quality' ? ' in percentage points (pp)' : ' in percent' }}.
+    @if (subject() === 'quality') {
+      Left is worse. The dashed lines are the limits of the impact levels.
+    } @else if (subject() === 'time') {
+      Right is slower. The dashed lines are the limits of the impact levels.
+    } @else {
+      Right is more to send.
+    }
+  </p>
+}

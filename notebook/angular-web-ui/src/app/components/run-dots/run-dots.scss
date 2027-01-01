@@ -1,37 +1,5 @@
 :host {
-  display: grid;
-  gap: .5rem;
   max-width: 64rem;
-}
-
-.line, .ticks {
-  display: grid;
-  grid-template-columns: 5rem minmax(0, 1fr);
-  padding-right: 1rem;
-}
-
-.line {
-  align-items: center;
-  cursor: pointer;
-
-  &:hover {
-    background: color-mix(in srgb, var(--selected) 50%, transparent);
-  }
-
-  &.selected {
-    background: var(--selected);
-  }
-}
-
-.code {
-  padding-left: .5rem;
-  font-weight: 600;
-}
-
-svg {
-  display: block;
-  width: 100%;
-  overflow: visible;
 }
 
 circle {
@@ -39,10 +7,6 @@ circle {
   fill-opacity: .7;
   stroke: var(--page);
   stroke-width: 1;
-}
-
-.grid {
-  stroke: var(--line);
 }
 
 .reference {
@@ -54,18 +18,4 @@ circle {
 .mean {
   stroke: var(--ink);
   stroke-width: 3;
-}
-
-.ticks {
-  position: relative;
-  height: 1.5rem;
-  margin: 0 1rem 0 5rem;
-  padding: 0;
-  color: var(--ink-soft);
-  font-size: .9375rem;
-
-  span {
-    position: absolute;
-    transform: translateX(-50%);
-  }
 }

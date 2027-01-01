@@ -137,6 +137,10 @@ runs the experiment, so the page can be closed. The instance cannot be used for 
 
 ![Summary of an experiment](./readme-img/7_experiment.png)
 
+Above the chart choose *Quality*, *Time* or *Models sent*, as values or as the difference from uniform data. The table *Impact of
+the partitioning* uses the levels and colors of the thesis: up to 2 none, below 5 low, below 10 medium, 10 or more high, and green for
+better. Quality is compared in percentage points, time in percent.
+
 Select a partitioning to see its label spread and single runs. *Copy settings* starts a new experiment from an old one and
 *Download CSV* gives one row per run. Experiments are saved in `~/ddm-experiments` (`paths.experiments` in
 [`application.yml`](./platform/coordinator/src/main/resources/application.yml)) and stay after a restart. Logs and stage times of

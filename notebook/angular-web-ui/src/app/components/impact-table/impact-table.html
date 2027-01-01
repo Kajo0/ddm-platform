@@ -1,0 +1,41 @@
+@if (compared()) {
+  <h3>Impact of the partitioning</h3>
+  <div class="scroll all" tabindex="0" role="region" aria-label="Impact of the partitioning">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col" rowspan="2">Non-IID category</th>
+          <th scope="colgroup" colspan="2" class="group">Worst impact</th>
+          <th scope="col" rowspan="2" class="apart">Partitioning</th>
+          <th scope="colgroup" class="group" [attr.colspan]="measures().length + 2">Difference from uniform</th>
+        </tr>
+        <tr>
+          <th scope="col">{{ metricName(measure()) }}</th>
+          <th scope="col">Time</th>
+          @for (item of measures(); track item) { <th scope="col" class="number">{{ metricName(item) }}</th> }
+          <th scope="col" class="number">Time</th>
+          <th scope="col" class="number">Models sent</th>
+        </tr>
+      </thead>
+      @for (group of groups(); track group.category) {
+        <tbody>
+          @for (row of group.rows; track row.code) {
+            <tr>
+              @if ($first) {
+                <th scope="rowgroup" [attr.rowspan]="group.rows.length">{{ group.category }}</th>
+                <td [attr.rowspan]="group.rows.length" [class]="group.quality">{{ group.quality ? short[group.quality] : missing(group) }}</td>
+                <td [attr.rowspan]="group.rows.length" [class]="group.time">{{ group.time ? short[group.time] : missing(group) }}</td>
+              }
+              <th scope="row" class="apart">{{ row.code }} <span class="soft name">{{ row.name }}</span></th>
+              @for (cell of row.cells; track $index) { <td class="number" [class]="cell.impact">{{ cell.text }}</td> }
+            </tr>
+          }
+        </tbody>
+      }
+    </table>
+  </div>
+  <ul class="legend" aria-label="Impact levels">
+    @for (level of levels; track level.impact) { <li><i [class]="level.impact"></i>{{ level.text }}</li> }
+    <li class="soft">Quality in percentage points (pp), time in percent. The size of models is not judged.</li>
+  </ul>
+}

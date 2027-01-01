@@ -1,11 +1,11 @@
 import {DatePipe} from '@angular/common';
-import {Component, computed, effect, inject, input, linkedSignal, output, untracked} from '@angular/core';
+import {Component, computed, effect, inject, input, linkedSignal, output, signal, untracked} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
 import {MatDialog} from '@angular/material/dialog';
 import {firstValueFrom} from 'rxjs';
-import {IMPACT_TEXT, measured, progress, summarise, timeLeft} from '../../logic/experiment-summary';
-import {formatBytes, formatDuration, formatShare} from '../../logic/format';
+import {measured, progress, Subject, summarise, timeLeft} from '../../logic/experiment-summary';
+import {formatBytes, formatDuration, formatShare, signed} from '../../logic/format';
 import {metricName, metricsFor} from '../../logic/results';
 import {runStatus} from '../../logic/run-status';
 import {readableParams} from '../../logic/strategies';
@@ -15,13 +15,16 @@ import {RestService} from '../../services/rest.service';
 import {ActionNote} from '../action-note/action-note';
 import {Action} from '../action/action';
 import {confirm} from '../confirmation-dialog/confirmation-dialog';
+import {DifferenceBars} from '../difference-bars/difference-bars';
+import {ImpactTable} from '../impact-table/impact-table';
 import {LabelSpreadChart} from '../label-spread/label-spread';
+import {ModelBars} from '../model-bars/model-bars';
 import {RunDetails} from '../run-details/run-details';
 import {RunDots} from '../run-dots/run-dots';
 
 @Component({
   selector: 'app-experiment-summary',
-  imports: [DatePipe, FormsModule, MatButton, ActionNote, LabelSpreadChart, RunDetails, RunDots],
+  imports: [DatePipe, FormsModule, MatButton, ActionNote, DifferenceBars, ImpactTable, LabelSpreadChart, ModelBars, RunDetails, RunDots],
   providers: [Action],
   templateUrl: './experiment-summary.html',
   styleUrls: ['../runs-table/runs-table.scss', './experiment-summary.scss']
@@ -39,7 +42,7 @@ export class ExperimentSummary {
   readonly formatShare = formatShare;
   readonly readableParams = readableParams;
   readonly metricName = metricName;
-  readonly impactText = IMPACT_TEXT;
+  readonly signed = signed;
   readonly runStatus = runStatus;
   readonly measured = measured;
 
@@ -62,6 +65,12 @@ export class ExperimentSummary {
   });
   readonly rows = computed(() => summarise(this.experiment(), this.measure()));
   readonly compared = computed(() => this.rows().some(row => row.reference));
+  readonly subject = signal<Subject>('quality');
+  readonly chosenView = signal<'values' | 'difference'>('values');
+  readonly view = computed(() => this.compared() ? this.chosenView() : 'values');
+  readonly subjectName = computed(() => ({
+    quality: metricName(this.measure()), time: 'Processing time', models: 'Models sent'
+  })[this.subject()]);
 
   readonly code = linkedSignal<string, string | null>({source: this.id, computation: () => null});
   readonly chosen = computed(() => this.rows().find(row => row.partitioning.code === this.code()) ?? null);
@@ -90,11 +99,6 @@ export class ExperimentSummary {
 
   bytes(bytes: number): string {
     return formatBytes(Math.round(bytes));
-  }
-
-  signed(value: number, digits: number): string {
-    const text = Math.abs(value).toFixed(digits);
-    return Number(text) === 0 ? text : `${value < 0 ? '−' : '+'}${text}`;
   }
 
   select(code: string): void {

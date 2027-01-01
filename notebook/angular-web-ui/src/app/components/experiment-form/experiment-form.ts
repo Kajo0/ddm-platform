@@ -29,8 +29,14 @@ interface Dataset extends DatasetFacts {
 }
 
 const SHARED: ParamInfo[] = [
-  {name: 'attribute', startValue: ATTRIBUTE, description: 'Shifted by cs-dsad. Attributes are counted from 0, without the label column'},
-  {name: 'label', startValue: ANY_LABEL, description: 'Changed by cd-sba and cs-cl'}
+  {
+    name: 'attribute', startValue: ATTRIBUTE,
+    description: 'Used only by cs-dsad: nodes get different ranges of this attribute. 0 is the first column, the label column is not counted'
+  },
+  {
+    name: 'label', startValue: ANY_LABEL,
+    description: 'Used only by cd-sba (nodes get different kinds of samples with this label) and cs-cl (this label is renamed on some nodes)'
+  }
 ].map(param => ({...param, type: 'String', defaultValue: null, values: [], onlyListed: false}));
 
 @Component({

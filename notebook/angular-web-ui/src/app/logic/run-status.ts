@@ -8,6 +8,6 @@ const STATUSES: Record<ExecutionStatus, { text: string; style: string }> = {
   STOPPED: {text: 'Stopped', style: 'soft'}
 };
 
-export function runStatus(status: ExecutionStatus) {
-  return STATUSES[status];
+export function runStatus(status: ExecutionStatus | 'RUNNING') {
+  return STATUSES[status === 'RUNNING' ? 'STARTED' : status];
 }

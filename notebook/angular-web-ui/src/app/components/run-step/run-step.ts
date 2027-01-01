@@ -5,6 +5,7 @@ import {MatFormField, MatLabel} from '@angular/material/form-field';
 import {MatOption, MatSelect} from '@angular/material/select';
 import {firstValueFrom} from 'rxjs';
 import {startingParams} from '../../logic/described-params';
+import {keepChoice} from '../../logic/keep-choice';
 import {Param, toJson} from '../../logic/params';
 import {ExperimentStore, isActive} from '../../services/experiment.store';
 import {RestService} from '../../services/rest.service';
@@ -65,6 +66,9 @@ export class RunStep {
     if (!this.available()) {
       return 'Needs data and an algorithm on an instance that is ready.';
     }
+    if (this.store.busy()) {
+      return 'An experiment uses this instance. Wait until it ends or stop it.';
+    }
     if (this.running()) {
       return 'An instance runs one algorithm at a time.';
     }
@@ -87,12 +91,4 @@ export class RunStep {
     });
   }
 
-}
-
-function keepChoice(ids: () => string[]) {
-  return linkedSignal<string[], string | null>({
-    source: ids,
-    computation: (available, previous) =>
-      previous?.value && available.includes(previous.value) ? previous.value : available[0] ?? null
-  });
 }

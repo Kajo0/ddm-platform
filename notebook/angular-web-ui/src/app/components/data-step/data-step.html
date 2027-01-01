@@ -139,8 +139,12 @@
           <mat-hint>The same seed gives the same partitions</mat-hint>
         </mat-form-field>
         <div class="actions">
-          <button matButton="filled" [disabled]="!store.ready() || !dataId() || !!scattering.busy()">Scatter to nodes</button>
-          @if (!store.ready()) { <span class="soft">Needs an instance that is ready.</span> }
+          <button matButton="filled" [disabled]="!store.ready() || store.busy() || !dataId() || !!scattering.busy()">Scatter to nodes</button>
+          @if (!store.ready()) {
+            <span class="soft">Needs an instance that is ready.</span>
+          } @else if (store.busy()) {
+            <span class="soft">An experiment uses this instance. Wait until it ends or stop it.</span>
+          }
         </div>
         <app-action-note [action]="scattering"/>
       </form>
@@ -207,7 +211,7 @@
           @if (onInstance(item.id)) {
             <span class="soft">On the instance</span>
           } @else {
-            <button matButton type="button" [disabled]="!store.ready() || !!extending.busy()"
+            <button matButton type="button" [disabled]="!store.ready() || store.busy() || !!extending.busy()"
                     (click)="sendDistanceFunction(item.id)">Send to instance</button>
           }
         </div>

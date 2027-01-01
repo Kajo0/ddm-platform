@@ -6,6 +6,7 @@ import {firstUnfinished, Section} from '../logic/steps';
 import {AlgorithmConfig} from '../model/algorithm-info';
 import {DataConfig, DistanceFunctionConfig, PartitionStrategyConfig, StrategyInfo} from '../model/data-info';
 import {Execution, ExecutionInfo, ExecutionStats, Metrics} from '../model/execution-info';
+import {Experiment} from '../model/experiment-info';
 import {Health, InstanceConfig} from '../model/instance-info';
 import {RestService} from './rest.service';
 
@@ -24,6 +25,7 @@ export class ExperimentStore implements OnDestroy {
   private readonly strategyConfig = signal<PartitionStrategyConfig>({});
   readonly builtInStrategies = signal<StrategyInfo[]>([]);
   private readonly runConfig = signal<ExecutionInfo>({});
+  readonly experiments = signal<Experiment[]>([]);
 
   readonly connected = signal<boolean | null>(null);
   readonly health = signal<Record<string, Health>>({});
@@ -35,16 +37,27 @@ export class ExperimentStore implements OnDestroy {
   readonly section = signal<Section>('instance');
   readonly selectedInstanceId = signal<string | null>(null);
   readonly selectedRunId = signal<string | null>(null);
+  readonly selectedExperimentId = signal<string | null>(null);
 
   readonly instances = computed(() => Object.values(this.instanceConfig()));
   readonly algorithms = computed(() => Object.values(this.algorithmConfig()));
   readonly data = computed(() => Object.values(this.dataConfig()));
   readonly distanceFunctions = computed(() => Object.values(this.distanceFunctionConfig()));
   readonly strategies = computed(() => Object.values(this.strategyConfig()));
-  readonly runs = computed(() => Object.values(this.runConfig()).sort((a, b) => b.started.localeCompare(a.started)));
+  private readonly experimentRuns = computed(() => new Set(this.experiments()
+    .flatMap(({partitionings}) => partitionings)
+    .flatMap(({runs}) => runs)
+    .map(({executionId}) => executionId)));
+  readonly runs = computed(() => Object.values(this.runConfig())
+    .filter(run => !this.experimentRuns().has(run.id))
+    .sort((a, b) => b.started.localeCompare(a.started)));
 
   readonly instance = computed(() => this.instanceConfig()[this.selectedInstanceId() ?? ''] ?? null);
   readonly run = computed(() => this.runConfig()[this.selectedRunId() ?? ''] ?? null);
+  readonly experiment = computed(() => this.experiments().find(({id}) => id === this.selectedExperimentId())
+    ?? this.experiments()[0] ?? null);
+  readonly busy = computed(() => this.experiments()
+    .some(({instanceId, status}) => status === 'RUNNING' && instanceId === this.selectedInstanceId()));
   readonly ready = computed(() => this.health()[this.selectedInstanceId() ?? ''] === 'ready');
 
   readonly sentAlgorithms = computed(() => this.algorithms()
@@ -60,6 +73,7 @@ export class ExperimentStore implements OnDestroy {
   private readonly loadingResults = new Set<string>();
   private readonly timers = new Set<ReturnType<typeof setTimeout>>();
   private followingRuns = false;
+  private followingExperiments = false;
 
   algorithm(id: string) {
     return this.algorithmConfig()[id];
@@ -67,6 +81,10 @@ export class ExperimentStore implements OnDestroy {
 
   dataset(id: string) {
     return this.dataConfig()[id];
+  }
+
+  execution(id: string): Execution | undefined {
+    return this.runConfig()[id];
   }
 
   strategy(name: string): StrategyInfo | undefined {
@@ -135,7 +153,11 @@ export class ExperimentStore implements OnDestroy {
   }
 
   async loadRuns(): Promise<void> {
-    await this.fill(this.runConfig, this.rest.executionLoadInfo());
+    const [runs, experiments] = await Promise.all([
+      firstValueFrom(this.rest.executionLoadInfo()), firstValueFrom(this.rest.experimentLoadInfo())
+    ]);
+    this.experiments.set(experiments);
+    this.runConfig.set(runs);
     this.runs()
       .filter(run => run.status === 'FINISHED' && !this.stats()[run.id])
       .forEach(run => this.loadSavedResults(run));
@@ -143,6 +165,22 @@ export class ExperimentStore implements OnDestroy {
       this.selectRun(this.runs()[0]?.id ?? null);
     }
     this.followRuns();
+    this.followExperiments();
+  }
+
+  async loadRun(id: string): Promise<void> {
+    const run = await firstValueFrom(this.rest.executionStatus(id));
+    this.put(this.runConfig, id, run);
+    if (run.status === 'FINISHED') {
+      await this.loadResults(run);
+    }
+  }
+
+  async loadExperiment(id: string): Promise<void> {
+    const experiment = await firstValueFrom(this.rest.experimentGet(id));
+    this.experiments.update(all => [experiment, ...all.filter(other => other.id !== id)]
+      .sort((a, b) => b.started.localeCompare(a.started)));
+    this.followExperiments();
   }
 
   selectRun(id: string | null): void {
@@ -248,6 +286,35 @@ export class ExperimentStore implements OnDestroy {
     });
   }
 
+  private followExperiments(): void {
+    const running = () => this.experiments().filter(({status}) => status === 'RUNNING');
+    if (this.followingExperiments || !running().length) {
+      return;
+    }
+    this.followingExperiments = true;
+    this.later(async () => {
+      await Promise.all(running().map(async ({id}) => {
+        try {
+          await this.loadExperiment(id);
+          this.connected.set(true);
+          if (!running().some(other => other.id === id)) {
+            await this.loadInstances();
+          }
+        } catch (e) {
+          this.noticeLostConnection(e);
+        }
+      }));
+      this.followingExperiments = false;
+      this.followExperiments();
+    });
+  }
+
+  private noticeLostConnection(e: unknown): void {
+    if (e instanceof HttpErrorResponse && e.status === 0) {
+      this.connected.set(false);
+    }
+  }
+
   private async refreshRun(run: Execution): Promise<void> {
     try {
       const current = await firstValueFrom(this.rest.executionStatus(run.id));
@@ -257,9 +324,7 @@ export class ExperimentStore implements OnDestroy {
         await this.loadResults(current);
       }
     } catch (e) {
-      if (e instanceof HttpErrorResponse && e.status === 0) {
-        this.connected.set(false);
-      }
+      this.noticeLostConnection(e);
     }
   }
 

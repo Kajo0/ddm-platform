@@ -27,7 +27,7 @@
           @if (onInstance(algorithm.id)) {
             <span class="soft">On the instance</span>
           } @else {
-            <button matButton="filled" [disabled]="!store.ready() || !!action.busy()" (click)="send(algorithm.id)">Send to instance</button>
+            <button matButton="filled" [disabled]="!store.ready() || store.busy() || !!action.busy()" (click)="send(algorithm.id)">Send to instance</button>
           }
         </div>
         @if (algorithm.description) { <p class="text">{{ algorithm.description }}</p> }

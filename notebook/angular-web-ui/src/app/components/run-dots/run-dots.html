@@ -1,0 +1,31 @@
+@if (axis(); as scale) {
+  <div class="chart" aria-hidden="true">
+    @for (line of lines(); track line.code) {
+      <div class="line" [class.selected]="selected() === line.code" (click)="selected.set(line.code)">
+        <span class="code" [title]="line.row.partitioning.name">{{ line.code }}</span>
+        <svg height="32">
+          @for (tick of scale.ticks; track tick) { <line class="grid" y1="0" y2="32" [attr.x1]="place(tick)" [attr.x2]="place(tick)"/> }
+          @if (reference() !== null) {
+            <line class="reference" y1="0" y2="32" [attr.x1]="place(reference()!)" [attr.x2]="place(reference()!)"/>
+          }
+          @for (dot of line.dots; track $index) {
+            <circle r="4" [attr.cx]="place(dot.value)" [attr.cy]="dot.y">
+              <title>{{ line.code }}, {{ measure() }} {{ dot.value.toFixed(4) }}</title>
+            </circle>
+          }
+          @if (line.row.mean !== null) {
+            <line class="mean" y1="4" y2="28" [attr.x1]="place(line.row.mean)" [attr.x2]="place(line.row.mean)">
+              <title>{{ line.code }}, mean {{ measure() }} {{ line.row.mean.toFixed(4) }}</title>
+            </line>
+          }
+        </svg>
+      </div>
+    }
+    <div class="ticks">
+      @for (tick of scale.ticks; track tick) { <span [style.left]="place(tick)">{{ tick }}</span> }
+    </div>
+  </div>
+  <p class="soft">
+    {{ measure() }}. Each dot is one run and the thick bar is their mean.{{ reference() === null ? '' : ' The dashed line is the mean of uniform data.' }}
+  </p>
+}

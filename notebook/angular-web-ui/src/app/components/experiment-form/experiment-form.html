@@ -1,0 +1,143 @@
+<form class="stack" (ngSubmit)="start()">
+  <div class="fields">
+    <mat-form-field>
+      <mat-label>Algorithm</mat-label>
+      <mat-select name="algorithm" [(ngModel)]="algorithmId">
+        @for (item of store.algorithms(); track item.id) { <mat-option [value]="item.id">{{ item.algorithmName }}</mat-option> }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Training data</mat-label>
+      <mat-select name="train" [(ngModel)]="trainDataId">
+        @for (item of store.data(); track item.id) { <mat-option [value]="item.id">{{ item.originalName }}</mat-option> }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Test data</mat-label>
+      <mat-select name="test" canSelectNullableOptions [ngModel]="testDataId()" (ngModelChange)="chosenTestDataId.set($event)">
+        <mat-option [value]="null">None</mat-option>
+        @for (item of store.data(); track item.id) { <mat-option [value]="item.id">{{ item.originalName }}</mat-option> }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Distance function</mat-label>
+      <mat-select name="distance" [ngModel]="distance()" (ngModelChange)="chosenDistance.set($event)">
+        <mat-option value="euclidean">euclidean</mat-option>
+        <mat-option value="none">None</mat-option>
+        @for (item of distanceFunctions(); track item.id) { <mat-option [value]="item.id">{{ item.functionName }}</mat-option> }
+      </mat-select>
+    </mat-form-field>
+  </div>
+  <app-params-editor [(params)]="params" [described]="algorithm()?.parameters ?? null"/>
+
+  <section class="stack part">
+    <h3>Partitionings</h3>
+    <div class="params">
+      @for (param of shared; track param.name) {
+        <app-param-field [param]="param" [dataset]="dataset()" [value]="sharedValue(param.name)"
+                         (valueChange)="setShared(param.name, $event)"/>
+      }
+    </div>
+    <ul>
+      @for (row of rows(); track row.code) {
+        @let strategy = store.strategy(row.strategy);
+        <li>
+          <div class="row">
+            <label>
+              <input type="checkbox" [name]="'use-' + row.code" [disabled]="!strategy" [ngModel]="row.selected && !!strategy"
+                     (ngModelChange)="change(row.code, {selected: $event})">
+              <span class="code">{{ row.code }}</span>
+              <span>{{ row.name }}@if (row.category) {<span class="soft category">{{ row.category }}</span>}</span>
+            </label>
+            <div class="soft about">
+              @let choice = choiceOf(row);
+              {{ row.strategy }}@if (choice.strategyParams) {, {{ readableParams(choice.strategyParams) }}}@if (row.distanceFunction) {, {{ row.distanceFunction }}}
+              @if (row.note) { <p>{{ row.note }}</p> }
+              @if (!strategy) {
+                <p>Needs {{ jarOf(row.strategy) }}.</p>
+                <app-file-field label="Upload jar" accept=".jar" (fileChange)="upload($event)"/>
+              }
+            </div>
+            @if (strategy && (strategy.parameters === null || strategy.parameters.length || row.own)) {
+              <button type="button" class="link" [attr.aria-expanded]="edited() === row.code" [attr.aria-label]="'Edit ' + row.code"
+                      (click)="edited.set(edited() === row.code ? null : row.code)">{{ edited() === row.code ? 'Close' : 'Edit' }}</button>
+            }
+          </div>
+          @if (edited() === row.code && strategy) {
+            <div class="edit stack">
+              @if (strategy.description) { <p class="soft text">{{ strategy.description }}</p> }
+              @if (row.own) {
+                <label class="plain-field">Name
+                  <input class="plain" [name]="'name-' + row.code" [ngModel]="row.name" (ngModelChange)="change(row.code, {name: $event})">
+                </label>
+              }
+              @if (strategy.parameters) {
+                <div class="params">
+                  @for (param of strategy.parameters; track param.name) {
+                    <app-param-field [param]="param" [dataset]="dataset()" [value]="row.params[param.name] ?? ''"
+                                     [optional]="param.startValue === null || param.defaultValue !== null"
+                                     (valueChange)="setParam(row, param.name, $event)"/>
+                  }
+                </div>
+              } @else {
+                <label class="plain-field">Parameters, in the form this jar expects
+                  <input class="plain" [name]="'free-' + row.code" [ngModel]="row.freeParams"
+                         (ngModelChange)="change(row.code, {freeParams: $event})">
+                </label>
+              }
+              @if (asksForDistance(row.strategy)) {
+                <label class="plain-field">Distance function
+                  <select class="plain" [name]="'distance-' + row.code" [ngModel]="row.distanceFunction"
+                          (ngModelChange)="change(row.code, {distanceFunction: $event})">
+                    <option [ngValue]="null">None</option>
+                    <option value="euclidean">euclidean</option>
+                    @for (item of store.distanceFunctions(); track item.id) { <option [value]="item.functionName">{{ item.functionName }}</option> }
+                  </select>
+                </label>
+              }
+              @if (row.own) {
+                <div><button matButton type="button" (click)="remove(row.code)">Remove this partitioning</button></div>
+              }
+            </div>
+          }
+        </li>
+      }
+    </ul>
+    <app-action-note [action]="uploading"/>
+    <div>
+      <button matButton type="button" [matMenuTriggerFor]="menu">Add partitioning</button>
+      <mat-menu #menu>
+        @for (item of strategies(); track item.strategyName) {
+          <button mat-menu-item type="button" (click)="add(item.strategyName)">
+            <strong>{{ item.strategyName }}</strong> <span class="about">{{ item.description }}</span>
+          </button>
+        }
+      </mat-menu>
+    </div>
+  </section>
+
+  <section class="stack part">
+    <h3>Runs</h3>
+    <div class="fields narrow">
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>Runs per partitioning</mat-label>
+        <input matInput type="number" min="1" step="1" name="runs" [(ngModel)]="runs">
+        <mat-hint>{{ runsHint() }}</mat-hint>
+      </mat-form-field>
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>Partitioning seed</mat-label>
+        <input matInput type="number" name="seed" [(ngModel)]="seed">
+        <mat-hint>Every partitioning is created once and used by all its runs</mat-hint>
+      </mat-form-field>
+    </div>
+    <p>{{ selected().length }} partitionings × {{ runs() ?? 0 }} runs = <strong>{{ total() }} runs</strong></p>
+    @if (selected().length && withoutReference()) {
+      <p class="soft">Without uniform data there is nothing to compare the results with.</p>
+    }
+    <div class="actions">
+      <button matButton="filled" [disabled]="!!blocked() || invalid() || !!starting.busy()">Start experiment</button>
+      @if (blocked()) { <span class="soft">{{ blocked() }}</span> }
+    </div>
+  </section>
+</form>
+<app-action-note [action]="starting"/>

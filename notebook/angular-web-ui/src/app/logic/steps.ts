@@ -1,4 +1,4 @@
-export type Section = 'instance' | 'data' | 'algorithm' | 'run' | 'results';
+export type Section = 'instance' | 'data' | 'algorithm' | 'run' | 'experiments' | 'results';
 
 export type Done = Record<'instance' | 'data' | 'algorithm', boolean>;
 

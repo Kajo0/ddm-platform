@@ -11,9 +11,13 @@
       </li>
     }
   </ol>
-  <button type="button" class="results" [attr.aria-current]="store.section() === 'results' ? 'page' : null"
-          (click)="store.section.set('results')">
-    <span class="name">{{ results().name }}</span>
-    <span class="state" [class.status-running]="results().busy">{{ results().state }}</span>
-  </button>
+  <div class="results">
+    @for (page of [experiments(), results()]; track page.section) {
+      <button type="button" [attr.aria-current]="store.section() === page.section ? 'page' : null"
+              (click)="store.section.set(page.section)">
+        <span class="name">{{ page.name }}</span>
+        <span class="state" [class.status-running]="page.busy">{{ page.state }}</span>
+      </button>
+    }
+  </div>
 </nav>

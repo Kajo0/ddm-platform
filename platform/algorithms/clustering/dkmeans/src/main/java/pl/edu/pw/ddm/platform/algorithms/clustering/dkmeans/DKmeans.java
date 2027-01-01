@@ -127,6 +127,7 @@ public class DKmeans implements LocalProcessor<LModel, GModel, Clustering>,
                         "Random - random samples",
                         "Canopy",
                         "Farthest first")
+                        .onlyListed()
                         .startWith("k-means++"),
                 CustomParamDesc.of("seed", Integer.class, null,
                         "The same seed repeats a run. Without it every run is different")

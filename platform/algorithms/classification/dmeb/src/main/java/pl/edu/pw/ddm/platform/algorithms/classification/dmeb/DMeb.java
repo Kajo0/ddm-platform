@@ -171,6 +171,7 @@ public class DMeb implements LocalProcessor<MEBBaseMethodLocalRepresentatives>,
                         "Kernel of the SVM. Required",
                         "rbf - curved borders between labels",
                         "linear - straight borders")
+                        .onlyListed()
                         .startWith("rbf"),
                 CustomParamDesc.of("meb_clusters", Integer.class, "32",
                         "Number of clusters on every node",
@@ -183,6 +184,7 @@ public class DMeb implements LocalProcessor<MEBBaseMethodLocalRepresentatives>,
                         "Random - random samples",
                         "Canopy",
                         "Farthest first")
+                        .onlyListed()
                         .startWith("k-means++"),
                 CustomParamDesc.of("seed", Integer.class, null,
                         "The same seed repeats a run. Without it every run is different")

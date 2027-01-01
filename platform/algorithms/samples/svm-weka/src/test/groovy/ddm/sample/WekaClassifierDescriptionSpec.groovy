@@ -14,4 +14,13 @@ class WekaClassifierDescriptionSpec extends Specification {
         config.availableParameters().every { it.desc }
     }
 
+    def "lists the only values allowed"() {
+        expect:
+        new WekaClassifier().availableParameters()
+                .findAll { it.onlyListed }
+                .collectEntries { [it.key, it.options*.split(' - ')*.first()] } == [
+                kernel: ['rbf', 'linear']
+        ]
+    }
+
 }

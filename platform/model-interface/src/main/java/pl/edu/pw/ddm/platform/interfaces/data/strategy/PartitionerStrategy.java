@@ -99,19 +99,31 @@ public interface PartitionerStrategy {
          */
         public static final String ANY_LABEL = "${any-label}";
 
+        /**
+         * Start value: one of the attributes, counted from 0 without the id and the label
+         */
+        public static final String ATTRIBUTE = "${attribute}";
+
         public static CustomParamDesc of(String key, Class<?> type, String desc, String... options) {
-            return new CustomParamDesc(key, type, desc, options, null, null);
+            return new CustomParamDesc(key, type, desc, options, null, null, false);
         }
 
         public CustomParamDesc defaultsTo(String value) {
-            return new CustomParamDesc(key, type, desc, options, value, startValue);
+            return new CustomParamDesc(key, type, desc, options, value, startValue, onlyListed);
         }
 
         /**
          * Value to fill in for a new partitioning. A parameter without it is optional.
          */
         public CustomParamDesc startWith(String value) {
-            return new CustomParamDesc(key, type, desc, options, defaultValue, value);
+            return new CustomParamDesc(key, type, desc, options, defaultValue, value, onlyListed);
+        }
+
+        /**
+         * The options are all allowed values. Without it they are only examples.
+         */
+        public CustomParamDesc onlyListed() {
+            return new CustomParamDesc(key, type, desc, options, defaultValue, startValue, true);
         }
 
         String key;
@@ -120,6 +132,7 @@ public interface PartitionerStrategy {
         String[] options;
         String defaultValue;
         String startValue;
+        boolean onlyListed;
     }
 
     @Data

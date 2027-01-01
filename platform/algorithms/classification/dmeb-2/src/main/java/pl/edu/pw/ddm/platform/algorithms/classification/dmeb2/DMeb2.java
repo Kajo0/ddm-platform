@@ -386,6 +386,7 @@ public class DMeb2 implements LocalProcessor<LocalMinMaxModel>,
                         "Kernel of the SVM. Required",
                         "rbf - curved borders between labels",
                         "linear - straight borders")
+                        .onlyListed()
                         .startWith("rbf"),
                 CustomParamDesc.of("meb_clusters", Integer.class, "32",
                         "Number of clusters on every node",
@@ -403,6 +404,7 @@ public class DMeb2 implements LocalProcessor<LocalMinMaxModel>,
                         "Random - random samples",
                         "Canopy",
                         "Farthest first")
+                        .onlyListed()
                         .startWith("k-means++"),
                 CustomParamDesc.of("seed", Integer.class, null,
                         "The same seed repeats a run. Without it every run is different")
@@ -415,14 +417,16 @@ public class DMeb2 implements LocalProcessor<LocalMinMaxModel>,
                         "random - random ones from clusters with several labels or support vectors",
                         "leave_border - only the borders of those clusters",
                         "svs_only - none",
-                        "just_random - random samples of all data instead of support vectors and clusters"),
+                        "just_random - random samples of all data instead of support vectors and clusters")
+                        .onlyListed(),
                 CustomParamDesc.of("local_method_for_non_multiclass_clusters", String.class, "squash_to_centroid",
                         "What a node sends for clusters with one label",
                         "squash_to_centroid - the centroid",
                         "squash_to_median - the median",
                         "random - random samples",
                         "leave_border - the border",
-                        "metrics_collect - the centroid and spread, used to generate samples in the global step"),
+                        "metrics_collect - the centroid and spread, used to generate samples in the global step")
+                        .onlyListed(),
                 CustomParamDesc.of("random_percent", Double.class, "0.2",
                         "Share of samples for the random methods (0.1 by default for clusters with one "
                                 + "label)",

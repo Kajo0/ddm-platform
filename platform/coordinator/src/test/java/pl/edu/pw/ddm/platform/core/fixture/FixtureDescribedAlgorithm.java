@@ -27,7 +27,12 @@ public class FixtureDescribedAlgorithm extends FixtureClustering implements Algo
         return List.of(
                 CustomParamDesc.of("groups", Integer.class, null, "Number of groups", "3 - three groups")
                         .startWith(CustomParamDesc.LABEL_COUNT),
-                CustomParamDesc.of("epsilon", Double.class, "0.1", "Stop below this error"));
+                CustomParamDesc.of("epsilon", Double.class, "0.1", "Stop below this error"),
+                CustomParamDesc.of("method", String.class, null, "First centroids",
+                        "k-means++ - spread - over the data",
+                        "Farthest first")
+                        .onlyListed(),
+                CustomParamDesc.of("debug", Boolean.class, "false", "Write more"));
     }
 
 }

@@ -87,14 +87,21 @@ public interface AlgorithmConfig {
                                          String defaultValue,
                                          String desc,
                                          String... options) {
-            return new CustomParamDesc(key, type, defaultValue, desc, options, null);
+            return new CustomParamDesc(key, type, defaultValue, desc, options, null, false);
         }
 
         /**
          * Value to fill in for a new run. A parameter without it is optional.
          */
         public CustomParamDesc startWith(String value) {
-            return new CustomParamDesc(key, type, defaultValue, desc, options, value);
+            return new CustomParamDesc(key, type, defaultValue, desc, options, value, onlyListed);
+        }
+
+        /**
+         * The options are all allowed values. Without it they are only examples.
+         */
+        public CustomParamDesc onlyListed() {
+            return new CustomParamDesc(key, type, defaultValue, desc, options, startValue, true);
         }
 
         String key;
@@ -103,6 +110,7 @@ public interface AlgorithmConfig {
         String desc;
         String[] options;
         String startValue;
+        boolean onlyListed;
     }
 
 }

@@ -19,4 +19,18 @@ class Svm2LvlDescriptionSpec extends Specification {
         config.availableParameters().every { it.desc }
     }
 
+    def "lists the only values allowed"() {
+        expect:
+        new Svm2Lvl().availableParameters()
+                .findAll { it.onlyListed }
+                .collectEntries { [it.key, it.options*.split(' - ')*.first()] } == [
+                kernel: ['rbf', 'linear'],
+                local_method_name: ['only_with_svs', 'centroids', 'centroids_with_svs', 'centroids_add_random',
+                                  'centroids_per_class', 'centroids_per_class_add_random', 'centroid_with_metrics',
+                                  'convex_hull', 'convex_hull_add_random', 'just_random'],
+                init_kmeans_method: ['k-means++', 'Random', 'Canopy', 'Farthest first'],
+                local_filtering_method: ['none', 'random', 'class_random', 'partitioning_random']
+        ]
+    }
+
 }

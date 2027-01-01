@@ -24,4 +24,10 @@ class DMebDescriptionSpec extends Specification {
         ]
     }
 
+    def "tells the limits of every number but the seed"() {
+        expect:
+        new DMeb().availableParameters()
+                .findAll { it.type in [Integer, Double] && !it.limits }*.key - 'seed' == []
+    }
+
 }

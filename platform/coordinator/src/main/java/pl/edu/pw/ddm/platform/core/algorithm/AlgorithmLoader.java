@@ -32,6 +32,7 @@ interface AlgorithmLoader {
         private List<ParamDescription> parameters;
         private boolean onlyNumerical;
         private boolean onlyNominal;
+        private boolean onlyNumericLabels;
         private boolean onlySingleNode;
     }
 

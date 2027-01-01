@@ -39,7 +39,8 @@ class ProcessorPackageEvaluator {
                     .newInstance();
 
             return AlgorithmConfigDto.of(clazz.pipeline(), clazz.description(), ParamDescription.of(clazz),
-                    clazz.onlyNumerical(), clazz.onlyNominal(), clazz.onlySingleNode());
+                    clazz.onlyNumerical(), clazz.onlyNominal(), clazz.onlyNumericLabels(),
+                    clazz.onlySingleNode());
         }
     }
 
@@ -59,6 +60,7 @@ class ProcessorPackageEvaluator {
         private List<ParamDescription> parameters;
         private boolean onlyNumerical;
         private boolean onlyNominal;
+        private boolean onlyNumericLabels;
         private boolean onlySingleNode;
     }
 

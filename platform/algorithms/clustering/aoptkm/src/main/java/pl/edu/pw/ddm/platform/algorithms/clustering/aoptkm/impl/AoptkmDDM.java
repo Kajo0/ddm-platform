@@ -18,6 +18,11 @@ import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.SAMPLE_COUNT;
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.above;
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.atLeast;
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.atMost;
+
 public class AoptkmDDM implements LocalProcessor<LModel, GModel, AoptkmDDM>,
         GlobalProcessor<LModel, GModel>,
         pl.edu.pw.ddm.platform.interfaces.algorithm.central.LocalProcessor<LModel>,
@@ -94,12 +99,15 @@ public class AoptkmDDM implements LocalProcessor<LModel, GModel, AoptkmDDM>,
                 CustomParamDesc.of("groups", Integer.class, "2",
                         "Number of groups to find on every node",
                         "3 - three groups")
+                        .within(atLeast("1"), atMost(SAMPLE_COUNT))
                         .startWith(CustomParamDesc.LABEL_COUNT),
                 CustomParamDesc.of("iterations", Integer.class, "10", "Most K-means iterations allowed")
+                        .within(atLeast("1"))
                         .startWith("20"),
                 CustomParamDesc.of("epsilon", Double.class, "0.1",
                         "K-means stops when its error is below this value",
                         "0.002 - more exact, slower")
+                        .within(atLeast("0"))
                         .startWith("0.002"),
                 CustomParamDesc.of("init_kmeans_method", String.class, null,
                         "How K-means chooses its first centroids. Without it the algorithm uses its own "
@@ -121,6 +129,7 @@ public class AoptkmDDM implements LocalProcessor<LModel, GModel, AoptkmDDM>,
                 CustomParamDesc.of("increaseModel", Double.class, null,
                         "Share of the samples nearest to each centroid that is also sent to the global step",
                         "0.1 - 10% of the samples")
+                        .within(above("0"), atMost("1"))
         );
     }
 

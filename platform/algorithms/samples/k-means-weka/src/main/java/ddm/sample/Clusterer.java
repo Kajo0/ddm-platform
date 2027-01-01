@@ -24,6 +24,10 @@ import weka.core.Instances;
 import weka.core.SelectedTag;
 import weka.core.Tag;
 
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.SAMPLE_COUNT;
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.atLeast;
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.atMost;
+
 @NoArgsConstructor
 @AllArgsConstructor
 public class Clusterer implements Clustering,
@@ -145,8 +149,10 @@ public class Clusterer implements Clustering,
                 CustomParamDesc.of("groups", Integer.class, null,
                         "Number of groups to find",
                         "3 - three groups")
+                        .within(atLeast("1"), atMost(SAMPLE_COUNT))
                         .startWith(CustomParamDesc.LABEL_COUNT),
                 CustomParamDesc.of("iterations", Integer.class, null, "Most K-means iterations allowed")
+                        .within(atLeast("1"))
                         .startWith("20"),
                 CustomParamDesc.of("preCalcCentroids", Boolean.class, "false",
                         "true finds centroids in the training data and assigns samples to them, false "

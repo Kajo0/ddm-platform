@@ -21,6 +21,10 @@ import pl.edu.pw.ddm.platform.interfaces.data.SampleProvider;
 import pl.edu.pw.ddm.platform.interfaces.mining.Clustering;
 import weka.clusterers.SimpleKMeans;
 
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.SAMPLE_COUNT;
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.atLeast;
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.atMost;
+
 public class DKmeans implements LocalProcessor<LModel, GModel, Clustering>,
         GlobalProcessor<LModel, GModel>,
         pl.edu.pw.ddm.platform.interfaces.algorithm.central.LocalProcessor<LModel>,
@@ -118,8 +122,10 @@ public class DKmeans implements LocalProcessor<LModel, GModel, Clustering>,
                 CustomParamDesc.of("groups", Integer.class, null,
                         "Number of groups to find on every node and in the global step",
                         "3 - three groups")
+                        .within(atLeast("1"), atMost(SAMPLE_COUNT))
                         .startWith(CustomParamDesc.LABEL_COUNT),
                 CustomParamDesc.of("iterations", Integer.class, null, "Most K-means iterations allowed")
+                        .within(atLeast("1"))
                         .startWith("20"),
                 CustomParamDesc.of("init_kmeans_method", String.class, "Random",
                         "How K-means chooses its first centroids",

@@ -14,6 +14,11 @@ import java.nio.file.StandardOpenOption;
 import java.util.List;
 import java.util.Random;
 
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.LABEL_COUNT;
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.atLeast;
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.atMost;
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.below;
+
 @Slf4j
 public class MostOfOnePlusSomePartitionerStrategy implements PartitionerStrategy {
 
@@ -35,23 +40,27 @@ public class MostOfOnePlusSomePartitionerStrategy implements PartitionerStrategy
                         "2 - two more labels",
                         "0 - none",
                         "-1 - all but one of the missing labels")
+                        .within(atLeast("0 - " + LABEL_COUNT), atMost(LABEL_COUNT))
                         .defaultsTo("0")
                         .startWith("2"),
                 CustomParamDesc.of("emptyWorkerFill", Integer.class,
                         "How many labels a node gets when there are more nodes than labels",
                         "1 - one label",
                         "0 - all labels")
+                        .within(atLeast("0"), atMost(LABEL_COUNT))
                         .defaultsTo("0")
-                        .startWith("8"),
+                        .startWith("1"),
                 CustomParamDesc.of("fillEmptyButPercent", Double.class,
                         "Share of a label that stays on its own node, the rest goes to nodes that would be "
-                                + "empty. From 0, below 1",
+                                + "empty",
                         "0.8 - 20% goes to empty nodes")
+                        .within(atLeast("0"), below("1"))
                         .defaultsTo("0.8")
                         .startWith("0.8"),
                 CustomParamDesc.of("additionalClassesPercent", Double.class,
-                        "Share of data used for the added labels. Must be below 1 - fillEmptyButPercent",
+                        "Share of data used for the added labels",
                         "0.05 - 5%")
+                        .within(atLeast("0"), below("1 - ${fillEmptyButPercent}"))
                         .defaultsTo("0.05")
                         .startWith("0.05")
         );

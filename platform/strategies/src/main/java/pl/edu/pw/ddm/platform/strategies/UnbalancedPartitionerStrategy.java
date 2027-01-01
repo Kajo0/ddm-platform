@@ -22,6 +22,12 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.NODE_COUNT;
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.above;
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.atLeast;
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.atMost;
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.below;
+
 @Slf4j
 public class UnbalancedPartitionerStrategy implements PartitionerStrategy {
 
@@ -59,14 +65,16 @@ public class UnbalancedPartitionerStrategy implements PartitionerStrategy {
                         .defaultsTo("0")
                         .startWith("1"),
                 CustomParamDesc.of("nodeThreshold", Integer.class,
-                        "How many of the first nodes get more data. Must be lower than the number of nodes",
+                        "How many of the first nodes get more data",
                         "1 - the first node gets more, all others less",
                         "2 - the first two nodes get more")
+                        .within(atLeast("1"), below(NODE_COUNT))
                         .defaultsTo("half of the nodes")
                         .startWith("1"),
                 CustomParamDesc.of("unbalancedness", Double.class,
-                        "Size of a small node compared with a large one. Above 0, at most 0.5",
+                        "Size of a small node compared with a large one",
                         "0.1 - ten times less data")
+                        .within(above("0"), atMost("0.5"))
                         .defaultsTo("0.5")
                         .startWith("0.1")
         );

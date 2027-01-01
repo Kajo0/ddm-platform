@@ -60,6 +60,7 @@ class LocalAlgorithmLoader implements AlgorithmLoader {
                     config.getParameters(),
                     config.isOnlyNumerical(),
                     config.isOnlyNominal(),
+                    config.isOnlyNumericLabels(),
                     config.isOnlySingleNode()
             );
 

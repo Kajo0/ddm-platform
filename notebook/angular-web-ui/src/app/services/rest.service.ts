@@ -189,6 +189,10 @@ export class RestService {
     return this.http.get(`${this.baseUrl}/experiment/stop/${id}`, {responseType: 'text'});
   }
 
+  experimentRecreate(id: string): Observable<string> {
+    return this.http.post(`${this.baseUrl}/experiment/${id}/recreate`, null, {responseType: 'text'});
+  }
+
   experimentRemove(id: string): Observable<string> {
     return this.http.get(`${this.baseUrl}/experiment/remove/${id}`, {responseType: 'text'});
   }

@@ -8,12 +8,32 @@
 <p class="soft params-line">
   {{ params() || 'No parameters' }}@if (experiment().testDataName) {. Test data: {{ experiment().testDataName }}}@if (experiment().seed !== null) {. Partitioning seed: {{ experiment().seed }}}
 </p>
+<details class="setup">
+  <summary>Setup: {{ nodes() || 'not recorded' }}</summary>
+  @if (experiment().setup; as setup) {
+    <dl>
+      <dt>Instance</dt><dd>{{ experiment().instanceId }}</dd>
+      @if (computer()) { <dt>Computer</dt><dd>{{ computer() }}</dd> }
+      @if (node(); as item) { <dt>Nodes</dt><dd>Java {{ item.java }}, image {{ item.image }}</dd> }
+      <dt>Coordinator</dt><dd>Java {{ setup.coordinatorJava }}@if (setup.platformVersion) {, version {{ setup.platformVersion }}}</dd>
+      @for (file of setup.files; track $index) {
+        <dt>{{ fileKinds[file.kind] }}</dt>
+        <dd>{{ file.name }}, {{ formatBytes(file.sizeInBytes) }}@if (file.data) {, {{ file.data.numberOfSamples }} samples, {{ file.data.attributesAmount }} attributes}@if (!file.sha256) {, no copy kept}</dd>
+      }
+    </dl>
+  } @else {
+    <p class="soft">This experiment was run before the setup was recorded, so its instance cannot be recreated.</p>
+  }
+</details>
 <div class="actions">
   @if (running()) { <button matButton="outlined" [disabled]="!!action.busy()" (click)="stop()">Stop experiment</button> }
+  @if (recreatable()) { <button matButton="outlined" [disabled]="!!action.busy()" (click)="recreate()">Recreate instance</button> }
   <button matButton="outlined" (click)="copy.emit()">Copy settings</button>
   <a matButton="outlined" [href]="csvUrl()" download>Download CSV</a>
   @if (!running()) { <button matButton [disabled]="!!action.busy()" (click)="remove()">Remove</button> }
 </div>
+
+<app-action-note [action]="action"/>
 
 <div class="switches">
   <div class="choice" role="radiogroup" aria-labelledby="show-label">
@@ -138,5 +158,4 @@
     </div>
   </section>
 }
-<app-action-note [action]="action"/>
 @if (run(); as details) { <app-run-details [run]="details"/> }

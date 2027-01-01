@@ -183,6 +183,18 @@ export class ExperimentStore implements OnDestroy {
     this.followExperiments();
   }
 
+  async recreateInstance({id, instanceId}: Experiment): Promise<void> {
+    try {
+      await firstValueFrom(this.rest.experimentRecreate(id));
+    } finally {
+      await Promise.all([
+        this.loadInstances(), this.loadAlgorithms(), this.loadData(), this.loadDistanceFunctions(), this.loadStrategies()
+      ]);
+    }
+    this.selectedInstanceId.set(instanceId);
+    this.checkHealth(instanceId);
+  }
+
   selectRun(id: string | null): void {
     this.selectedRunId.set(id);
     const run = this.run();

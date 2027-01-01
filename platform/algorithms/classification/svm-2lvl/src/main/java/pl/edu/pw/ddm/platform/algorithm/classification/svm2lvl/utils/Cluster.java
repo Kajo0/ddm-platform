@@ -83,6 +83,9 @@ public class Cluster implements Serializable {
         Collections.shuffle(elements, rand);
 
         if (percent < 0) {
+            if (centroid == null) {
+                findCentroid();
+            }
             calculateMetrics();
             percent = clusterDensityPercent();
             if (debug) {

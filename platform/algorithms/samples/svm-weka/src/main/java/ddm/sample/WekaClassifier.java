@@ -78,6 +78,7 @@ public class WekaClassifier extends SMO implements Classifier, AlgorithmConfig {
                         "Kernel of the SVM",
                         "rbf - curved borders between labels",
                         "linear - straight borders")
+                        .onlyListed()
                         .startWith("rbf"),
                 CustomParamDesc.of("seed", Integer.class, null,
                         "The same seed repeats a run. Without it every run is different")

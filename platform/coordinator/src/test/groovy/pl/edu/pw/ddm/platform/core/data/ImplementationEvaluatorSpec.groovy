@@ -4,6 +4,7 @@ import pl.edu.pw.ddm.platform.core.FixtureJar
 import pl.edu.pw.ddm.platform.core.fixture.FixtureDescribedStrategy
 import pl.edu.pw.ddm.platform.core.fixture.FixtureDistance
 import pl.edu.pw.ddm.platform.core.fixture.FixtureUndescribedStrategy
+import pl.edu.pw.ddm.platform.core.util.ParamDescription
 import spock.lang.Specification
 
 class ImplementationEvaluatorSpec extends Specification {
@@ -31,7 +32,8 @@ class ImplementationEvaluatorSpec extends Specification {
             type == 'Double'
             defaultValue == '0.5'
             startValue == '0.7'
-            examples == ['0.7 - most of it']
+            values == [new ParamDescription.Value('0.7', 'most of it')]
+            !onlyListed
         }
     }
 

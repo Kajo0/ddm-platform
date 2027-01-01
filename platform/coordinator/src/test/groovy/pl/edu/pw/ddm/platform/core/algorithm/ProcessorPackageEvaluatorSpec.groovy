@@ -4,6 +4,7 @@ import pl.edu.pw.ddm.platform.core.FixtureJar
 import pl.edu.pw.ddm.platform.core.fixture.FixtureClustering
 import pl.edu.pw.ddm.platform.core.fixture.FixtureDescribedAlgorithm
 import pl.edu.pw.ddm.platform.core.fixture.FixtureUndescribedAlgorithm
+import pl.edu.pw.ddm.platform.core.util.ParamDescription
 import spock.lang.Specification
 
 class ProcessorPackageEvaluatorSpec extends Specification {
@@ -27,16 +28,23 @@ class ProcessorPackageEvaluatorSpec extends Specification {
         result.onlyNumerical
         !result.onlyNominal
         !result.onlySingleNode
-        result.parameters*.name == ['groups', 'epsilon']
+        result.parameters*.name == ['groups', 'epsilon', 'method', 'debug']
         with(result.parameters[0]) {
             type == 'Integer'
             defaultValue == null
             startValue == '${label-count}'
             description == 'Number of groups'
-            examples == ['3 - three groups']
+            values == [new ParamDescription.Value('3', 'three groups')]
+            !onlyListed
         }
         result.parameters[1].defaultValue == '0.1'
         result.parameters[1].startValue == null
+        result.parameters[1].values == []
+        result.parameters[2].onlyListed
+        result.parameters[2].values == [new ParamDescription.Value('k-means++', 'spread - over the data'),
+                                        new ParamDescription.Value('Farthest first', null)]
+        result.parameters[3].onlyListed
+        result.parameters[3].values*.value == ['true', 'false']
     }
 
     def "an algorithm that describes nothing has no parameters"() {

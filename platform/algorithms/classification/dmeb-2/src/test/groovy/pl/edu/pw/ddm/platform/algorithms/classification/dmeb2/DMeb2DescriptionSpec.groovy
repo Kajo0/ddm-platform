@@ -19,4 +19,18 @@ class DMeb2DescriptionSpec extends Specification {
         config.availableParameters().every { it.desc }
     }
 
+    def "lists the only values allowed"() {
+        expect:
+        new DMeb2().availableParameters()
+                .findAll { it.onlyListed }
+                .collectEntries { [it.key, it.options*.split(' - ')*.first()] } == [
+                kernel: ['rbf', 'linear'],
+                init_kmeans_method: ['k-means++', 'Random', 'Canopy', 'Farthest first'],
+                local_method_for_svs_clusters: ['all_with_svs', 'all_with', 'close_to', 'random', 'leave_border',
+                                              'svs_only', 'just_random'],
+                local_method_for_non_multiclass_clusters: ['squash_to_centroid', 'squash_to_median', 'random', 'leave_border',
+                                                         'metrics_collect']
+        ]
+    }
+
 }

@@ -27,4 +27,17 @@ class StrategyDescriptionSpec extends Specification {
         new ConceptShiftPartitionerStrategy()      | 'concept-shift'         | true            | ['shifts', 'label']
     }
 
+    def "lists the only values allowed"() {
+        expect:
+        listed(new UnbalancedPartitionerStrategy()) == [proportional: ['1', '0']]
+        listed(new CovariateShiftPartitionerStrategy()) == [method: ['0', '1', '2', '3', '4', '5']]
+        listed(new MostOfOnePlusSomePartitionerStrategy()) == [:]
+    }
+
+    private static listed(strategy) {
+        strategy.availableParameters()
+                .findAll { it.onlyListed }
+                .collectEntries { [it.key, it.options*.split(' - ')*.first()] }
+    }
+
 }

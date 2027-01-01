@@ -14,4 +14,14 @@ class DMebDescriptionSpec extends Specification {
         config.availableParameters().every { it.desc }
     }
 
+    def "lists the only values allowed"() {
+        expect:
+        new DMeb().availableParameters()
+                .findAll { it.onlyListed }
+                .collectEntries { [it.key, it.options*.split(' - ')*.first()] } == [
+                kernel: ['rbf', 'linear'],
+                init_kmeans_method: ['k-means++', 'Random', 'Canopy', 'Farthest first']
+        ]
+    }
+
 }

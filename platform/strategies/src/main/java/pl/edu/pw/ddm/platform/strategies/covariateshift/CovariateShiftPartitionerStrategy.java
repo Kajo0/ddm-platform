@@ -57,7 +57,7 @@ public class CovariateShiftPartitionerStrategy implements PartitionerStrategy {
                 CustomParamDesc.of("attribute", Integer.class,
                         "Number of the attribute to shift, from 0, not counting the id and the label. Required",
                         "0 - the first attribute")
-                        .startWith("0"),
+                        .startWith(CustomParamDesc.ATTRIBUTE),
                 CustomParamDesc.of("shift", Double.class,
                         "Distance between the mean values of neighbouring ranges, as a share of the whole range. "
                                 + "Above 0, at most 1/splits. Required",
@@ -77,6 +77,7 @@ public class CovariateShiftPartitionerStrategy implements PartitionerStrategy {
                         "3 - random parts, random swaps, only those that help",
                         "4 - random parts, random swaps",
                         "5 - random parts, swaps at the borders")
+                        .onlyListed()
                         .defaultsTo("0")
                         .startWith("0")
         );

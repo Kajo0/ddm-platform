@@ -76,6 +76,7 @@ public class LightweightClusterer implements Clustering,
                         "Random - random samples",
                         "Canopy",
                         "Farthest first")
+                        .onlyListed()
                         .startWith("k-means++"),
                 CustomParamDesc.of("b", Integer.class, null,
                         "How many border sub-clusters of every global cluster are checked for moving to "

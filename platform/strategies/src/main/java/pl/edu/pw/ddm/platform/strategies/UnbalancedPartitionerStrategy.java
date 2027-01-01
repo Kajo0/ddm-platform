@@ -55,6 +55,7 @@ public class UnbalancedPartitionerStrategy implements PartitionerStrategy {
                         "If every node keeps the proportions of labels",
                         "1 - keeps them",
                         "0 - random")
+                        .onlyListed()
                         .defaultsTo("0")
                         .startWith("1"),
                 CustomParamDesc.of("nodeThreshold", Integer.class,

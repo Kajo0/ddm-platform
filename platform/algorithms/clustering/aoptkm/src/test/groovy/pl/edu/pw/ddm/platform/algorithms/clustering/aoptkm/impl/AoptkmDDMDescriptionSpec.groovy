@@ -17,4 +17,13 @@ class AoptkmDDMDescriptionSpec extends Specification {
         config.availableParameters().every { it.desc }
     }
 
+    def "lists the only values allowed"() {
+        expect:
+        new AoptkmDDM().availableParameters()
+                .findAll { it.onlyListed }
+                .collectEntries { [it.key, it.options*.split(' - ')*.first()] } == [
+                init_kmeans_method: ['k-means++', 'Random', 'Canopy', 'Farthest first']
+        ]
+    }
+
 }

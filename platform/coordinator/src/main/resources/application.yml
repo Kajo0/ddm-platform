@@ -11,6 +11,7 @@ spring:
 
 paths:
   root: ${java.io.tmpdir}/coordinator
+  experiments: ${user.home}/ddm-experiments
   algorithms: ${paths.root}/algorithms
   distance-functions: ${paths.root}/distance_functions
   partitioner-strategies: ${paths.root}/partitioner_strategies
@@ -25,6 +26,9 @@ paths:
     stats-filename: stats.json
     validation-filename: validation.json
     execution-desc-filename: description.properties
+
+experiment:
+  check-interval-millis: 500
 
 communiaction:
   node-agent-port: 7100

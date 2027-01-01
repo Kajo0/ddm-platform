@@ -1,5 +1,6 @@
 import {PartitioningChoice} from '../model/experiment-info';
-import {DatasetFacts} from './described-params';
+import {ATTRIBUTE, ParamInfo} from '../model/param-info';
+import {DatasetFacts, datasetValues} from './described-params';
 import {encodeStrategyParams} from './strategies';
 
 export interface PartitioningRow {
@@ -50,12 +51,19 @@ export function sampleChoice(dataset: string): { attribute: string; label: strin
   return SAMPLES[dataset] ?? null;
 }
 
-export function presetRows({labels, attributes}: DatasetFacts, dataset: string): PartitioningRow[] {
+export function resetRows(rows: PartitioningRow[], presets: PartitioningRow[]): PartitioningRow[] {
+  return [...presets, ...rows.filter(({code}) => !presets.some(preset => preset.code === code))];
+}
+
+export function presetRows(facts: DatasetFacts, dataset: string): PartitioningRow[] {
+  const {labels, nodes} = facts;
   const sample = sampleChoice(dataset);
-  const attribute = sample && Number(sample.attribute) < (attributes ?? 0) ? sample.attribute : '0';
+  const known = datasetValues({startValue: ATTRIBUTE} as ParamInfo, facts);
+  const attribute = sample && known?.includes(sample.attribute) ? sample.attribute : known?.[0] ?? '0';
   const label = sample && labels?.includes(sample.label) ? sample.label : labels?.[0] ?? '';
   const count = labels?.length ?? 0;
   const missing = Math.min(count - 1, 3);
+  const atMost = (wanted: number, most: number) => String(nodes ? Math.max(1, Math.min(wanted, most)) : wanted);
 
   const row = (code: string, name: string, strategy: string, params: Record<string, string>, needsLabels = true): PartitioningRow => ({
     code, name, category: categoryOf(strategy), strategy, params, freeParams: '', distanceFunction: null, own: false,
@@ -81,12 +89,18 @@ export function presetRows({labels, attributes}: DatasetFacts, dataset: string):
     mostOf('pps-ms', 'Missing some', -missing, count - missing, '0.6', '0.1'),
     mostOf('pps-mps', 'Most plus some', Math.min(count - 2, 2), Math.max(1, count - 2), '0.8', '0.05'),
     mostOf('pps-mpa', 'Most plus all', count, 0, '0.6', '0.05'),
-    row('cd-sba', 'Split by attribute', 'concept-drift', {drifts: '3', discreteRanges: '40', label}),
-    row('cs-cl', 'Artificial label', 'concept-shift', {shifts: '2', label}),
+    row('cd-sba', 'Split by attribute', 'concept-drift', {drifts: atMost(3, nodes!), discreteRanges: '40', label}),
+    row('cs-cl', 'Artificial label', 'concept-shift', {shifts: atMost(2, nodes! - 1), label}),
     row('u-ul', 'Unbalanced labels', 'unbalancedness',
-      {unbalancedness: '0.1', nodeThreshold: '2', proportional: '0'})
+      {unbalancedness: '0.1', nodeThreshold: atMost(2, nodes! - 1), proportional: '0'})
   ];
   return rows.map(item => {
+    if (nodes === 1 && ['cs-dao', 'cd-sba', 'cs-cl', 'u-ul'].includes(item.code)) {
+      return {...item, selected: false, note: item.note || 'Needs at least 2 nodes.'};
+    }
+    if (item.code === 'cs-dsad' && known && !known.length) {
+      return {...item, selected: false, note: 'Needs a numeric attribute.'};
+    }
     if (item.code === 'pps-mps' && count === 2) {
       return {...item, selected: false, note: 'With 2 labels this is the same as pps-s.'};
     }

@@ -1,5 +1,5 @@
 import {encodeStrategyParams} from './strategies';
-import {copiedRows, presetRows, sampleChoice, toChoice} from './partitionings';
+import {copiedRows, presetRows, resetRows, sampleChoice, toChoice} from './partitionings';
 
 const labels = (count: number) => Array.from({length: count}, (_, i) => String(i));
 const preset = (count: number, code: string, dataset = 'other.csv') =>
@@ -80,6 +80,48 @@ describe('copied partitionings', () => {
     expect(rows[10].params).toEqual({unbalancedness: '0.5', nodeThreshold: '1'});
     expect(toChoice(rows[11])).toEqual(
       {code: 'own-1', name: 'mine', strategy: 'mine', strategyParams: '0.7', distanceFunction: 'euclidean'});
+  });
+
+});
+
+describe('partitionings on the nodes and dataset at hand', () => {
+
+  const rows = (nodes: number | null, facts = {}) =>
+    presetRows({labels: labels(3), attributes: 4, nodes, ...facts}, 'other.csv');
+  const paramsOf = (nodes: number | null, code: string) => rows(nodes).find(row => row.code === code)!.params;
+
+  it('keep the values of the thesis when there are enough nodes', () => {
+    for (const nodes of [null, 3, 8]) {
+      expect(paramsOf(nodes, 'cd-sba')['drifts']).toBe('3');
+      expect(paramsOf(nodes, 'cs-cl')['shifts']).toBe('2');
+      expect(paramsOf(nodes, 'u-ul')['nodeThreshold']).toBe('2');
+    }
+  });
+
+  it('use lower values on two nodes', () => {
+    expect(paramsOf(2, 'cd-sba')['drifts']).toBe('2');
+    expect(paramsOf(2, 'cs-cl')['shifts']).toBe('1');
+    expect(paramsOf(2, 'u-ul')['nodeThreshold']).toBe('1');
+  });
+
+  it('shift the first numeric attribute', () => {
+    const row = rows(4, {nominalAttributes: [0, 1]}).find(({code}) => code === 'cs-dsad')!;
+    expect(row.params['attribute']).toBe('2');
+  });
+
+  it('leave out those that cannot work', () => {
+    const left = (nodes: number, facts = {}) => rows(nodes, facts).filter(row => !row.selected).map(row => row.code);
+    expect(left(1)).toEqual(['cs-dao', 'cd-sba', 'cs-cl', 'u-ul']);
+    expect(left(2)).toEqual([]);
+    expect(left(4, {nominalAttributes: [0, 1, 2, 3]})).toEqual(['cs-dsad']);
+  });
+
+  it('go back to their defaults and leave added ones', () => {
+    const presets = rows(4);
+    const changed = presets.map(row => ({...row, selected: false, params: {}}));
+    const own = {...presets[0], code: 'own-1', own: true};
+
+    expect(resetRows([...changed, own], presets)).toEqual([...presets, own]);
   });
 
 });

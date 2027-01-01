@@ -29,9 +29,9 @@
         </mat-select>
       </mat-form-field>
     </div>
-    <app-params-editor [(params)]="params" [described]="algorithm()?.parameters ?? null"/>
+    <app-params-editor [(params)]="params" [described]="algorithm()?.parameters ?? null" [facts]="facts()" [defaults]="defaults()"/>
     <div class="actions">
-      <button matButton="filled" [disabled]="!!blocked() || invalid() || !!action.busy()">Start run</button>
+      <button matButton="filled" [disabled]="!!blocked() || !!action.busy()">Start run</button>
       @if (blocked()) { <span class="soft">{{ blocked() }}</span> }
     </div>
   </form>

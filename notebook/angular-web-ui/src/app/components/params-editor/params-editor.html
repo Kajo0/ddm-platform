@@ -1,8 +1,13 @@
 <div class="head">
   <h3>Parameters</h3>
-  <button matButton type="button" [disabled]="!!error()" (click)="toggleText()">
-    {{ text() === null ? 'Edit as JSON' : 'Edit as list' }}
-  </button>
+  <div>
+    @if (defaults()) {
+      <button matButton type="button" [disabled]="unchanged() && !error()" (click)="reset()">Reset to defaults</button>
+    }
+    <button matButton type="button" [disabled]="!!error()" (click)="toggleText()">
+      {{ text() === null ? 'Edit as JSON' : 'Edit as list' }}
+    </button>
+  </div>
 </div>
 
 @if (text() !== null) {
@@ -16,7 +21,7 @@
   <div class="params">
     @for (param of params(); track $index) {
       @if (help(param); as info) {
-        <app-param-field [param]="info" [value]="param.value" (valueChange)="change($index, {value: $event})">
+        <app-param-field [param]="info" [scope]="scope()" [value]="param.value" (valueChange)="change($index, {value: $event})">
           @if (param.name === 'seed') {
             <button type="button" class="link" (click)="newSeed($index)">New</button>
           }
@@ -50,4 +55,7 @@
       <button matButton type="button" (click)="add()">Add parameter</button>
     }
   </div>
+}
+@for (item of hiddenProblems(); track item[0]) {
+  <p role="alert"><strong>{{ item[0] }}</strong>: {{ item[1] }}</p>
 }

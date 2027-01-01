@@ -57,4 +57,18 @@ describe('ParamField', () => {
     expect(fixture.componentInstance.value()).toBe('-1');
   });
 
+  it('stops the arrows at the limits and offers only possible values', async () => {
+    const shifts: ParamInfo = {
+      ...groups, limits: [{relation: '>=', value: '1'}, {relation: '<', value: '${node-count}'}],
+      values: [{value: '1', meaning: 'one node'}, {value: '2', meaning: 'two nodes'}]
+    };
+    const {fixture, element} = await render(shifts, '1');
+    fixture.componentRef.setInput('scope', {labels: null, attributes: null, nodes: 2});
+    await fixture.whenStable();
+
+    expect(element.querySelector('input')).toMatchObject({min: '1', max: '1'});
+    expect([...element.querySelectorAll('button')].map(button => button.textContent)).toEqual(['1']);
+    expect(element.querySelector('.help')!.textContent).toContain('Allowed: 1.');
+  });
+
 });

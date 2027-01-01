@@ -6,10 +6,12 @@ import {MatFormField, MatHint, MatLabel} from '@angular/material/form-field';
 import {MatInput} from '@angular/material/input';
 import {MatOptgroup, MatOption, MatSelect, MatSelectTrigger} from '@angular/material/select';
 import {firstValueFrom} from 'rxjs';
-import {DatasetFacts} from '../../logic/described-params';
+import {factsOf} from '../../logic/described-params';
 import {formatBytes} from '../../logic/format';
+import {workers} from '../../logic/instance';
+import {problemsOf, scopeOf} from '../../logic/limits';
 import {encodeStrategyParams, readableParams, startingStrategyParams, withDataset} from '../../logic/strategies';
-import {ANY_LABEL} from '../../model/param-info';
+import {ANY_LABEL, LABEL_COUNT} from '../../model/param-info';
 import {ExperimentStore} from '../../services/experiment.store';
 import {DataRole, RestService} from '../../services/rest.service';
 import {ActionNote} from '../action-note/action-note';
@@ -70,14 +72,19 @@ export class DataStep {
   readonly chosenStrategy = computed(() => this.store.strategy(this.strategy()));
   private readonly enteredParams = linkedSignal<Record<string, string>>(() =>
     startingStrategyParams(this.chosenStrategy()?.parameters ?? null));
-  readonly facts = computed<DatasetFacts>(() => ({
-    labels: this.store.labels()[this.dataId() ?? ''] ?? null,
-    attributes: this.chosen()?.attributesAmount ?? null
-  }));
+  private readonly facts = computed(() => {
+    const instance = this.store.instance();
+    return factsOf(this.chosen(), this.store.labels()[this.dataId() ?? ''] ?? null, instance && workers(instance));
+  });
   readonly strategyParams = computed(() =>
     withDataset(this.chosenStrategy()?.parameters ?? [], this.enteredParams(), this.facts()));
   private readonly needsLabels = computed(() =>
-    !!this.chosenStrategy()?.parameters?.some(param => param.startValue === ANY_LABEL));
+    !!this.chosenStrategy()?.parameters?.some(param => param.startValue === ANY_LABEL
+      || param.limits?.some(({value}) => value.includes(LABEL_COUNT))));
+  readonly scope = computed(() =>
+    scopeOf(this.chosenStrategy()?.parameters ?? null, this.strategyParams(), this.facts()));
+  readonly invalid = computed(() => this.role() === 'train' && this.problems(this.facts().nodes ?? null).length > 0);
+  readonly fileProblems = computed(() => this.problems(this.partitions()));
 
   readonly asksForDistance = computed(() => {
     const strategy = this.chosenStrategy();
@@ -112,6 +119,10 @@ export class DataStep {
         untracked(() => this.store.loadLabels(data.id));
       }
     });
+  }
+
+  private problems(nodes: number | null): [string, string][] {
+    return Object.entries(problemsOf(this.chosenStrategy()?.parameters ?? null, this.strategyParams(), {...this.facts(), nodes}));
   }
 
   setParam(name: string, value: string): void {

@@ -109,7 +109,7 @@
             @if (item.parameters?.length) {
               <div class="params">
                 @for (param of item.parameters; track param.name) {
-                  <app-param-field [param]="param" [dataset]="facts()" [optional]="param.startValue === null || param.defaultValue !== null"
+                  <app-param-field [param]="param" [scope]="scope()" [optional]="param.startValue === null || param.defaultValue !== null"
                                    [value]="strategyParams()[param.name]" (valueChange)="setParam(param.name, $event)"/>
                 }
               </div>
@@ -139,11 +139,13 @@
           <mat-hint>The same seed gives the same partitions</mat-hint>
         </mat-form-field>
         <div class="actions">
-          <button matButton="filled" [disabled]="!store.ready() || store.busy() || !dataId() || !!scattering.busy()">Scatter to nodes</button>
+          <button matButton="filled" [disabled]="!store.ready() || store.busy() || !dataId() || invalid() || !!scattering.busy()">Scatter to nodes</button>
           @if (!store.ready()) {
             <span class="soft">Needs an instance that is ready.</span>
           } @else if (store.busy()) {
             <span class="soft">An experiment uses this instance. Wait until it ends or stop it.</span>
+          } @else if (invalid()) {
+            <span class="soft">Correct the parameters first.</span>
           }
         </div>
         <app-action-note [action]="scattering"/>
@@ -183,9 +185,12 @@
             <input matInput type="number" min="1" [(ngModel)]="partitions">
           </mat-form-field>
           <div>
-            <button matButton="outlined" type="button" [disabled]="!dataId() || !partitions() || !!scattering.busy()"
+            <button matButton="outlined" type="button" [disabled]="!dataId() || !partitions() || !!fileProblems().length || !!scattering.busy()"
                     (click)="createPartitionFiles()">Create partition files</button>
           </div>
+          @for (item of fileProblems(); track item[0]) {
+            <p role="alert"><strong>{{ item[0] }}</strong>: {{ item[1] }}</p>
+          }
           @if (partitionFiles().length) {
             <ul class="files">
               @for (path of partitionFiles(); track path) { <li><code>{{ path }}</code></li> }

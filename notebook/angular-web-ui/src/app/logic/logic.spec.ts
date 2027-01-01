@@ -1,12 +1,13 @@
 import {HttpErrorResponse} from '@angular/common/http';
 import {errorText} from './error-text';
-import {optionalParams, paramField, startingParams} from './described-params';
+import {datasetValues, factsOf, optionalParams, paramField, startingParams} from './described-params';
 import {formatBytes, formatDuration, formatShare} from './format';
 import {labelSpread} from './label-spread';
 import {parseParams, toJson} from './params';
 import {bytesRatio, metricsFor, quality, stageTimes} from './results';
 import {firstUnfinished} from './steps';
 import {encodeStrategyParams, readableParams, startingStrategyParams, withDataset} from './strategies';
+import {DataInfo} from '../model/data-info';
 import {ParamInfo} from '../model/param-info';
 
 const param = (name: string, startValue: string | null): ParamInfo =>
@@ -140,6 +141,22 @@ describe('param field', () => {
     expect(paramField(attribute, {labels: ['A'], attributes: 2}).values.map(v => v.value)).toEqual(['0', '1']);
     expect(paramField(label, none).kind).toBe('text');
     expect(paramField(attribute, none).kind).toBe('number');
+  });
+
+});
+
+describe('facts of a dataset', () => {
+
+  it('number the attributes without the id and the label', () => {
+    const data = {
+      attributesAmount: 3, numberOfSamples: 9, idIndex: 0, labelIndex: 2,
+      colTypes: ['numeric', 'nominal', 'nominal', 'numeric', 'nominal']
+    } as DataInfo;
+    const facts = factsOf(data, ['a'], 4);
+
+    expect(facts).toEqual({labels: ['a'], attributes: 3, samples: 9, nodes: 4, nominalAttributes: [0, 2]});
+    expect(datasetValues({startValue: '${attribute}'} as ParamInfo, facts)).toEqual(['1']);
+    expect(factsOf(undefined, null, null)).toMatchObject({attributes: null, samples: null, nominalAttributes: []});
   });
 
 });

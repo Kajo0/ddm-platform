@@ -62,3 +62,7 @@ details form, .options {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+[role=alert] {
+  color: var(--failed);
+}

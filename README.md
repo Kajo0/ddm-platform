@@ -130,6 +130,8 @@ an instance that is ready, a loaded dataset and an uploaded algorithm. It scatte
 1. Open *Experiments*, *New experiment*, select the algorithm and the training data, for classification also the test data.
 2. The 11 partitionings of the thesis are filled in for your dataset. Untick or edit them, or add your own. `cs-dao` needs
    `dense-and-outliers-strategy.jar`: choose *Upload jar* next to it.
+   Values that are not possible for the dataset or the number of nodes are marked and block the start. *Reset to defaults* brings
+   the filled in values back.
 3. Set *Runs per partitioning* and choose *Start experiment*. It starts as 30 for algorithms with a `seed` and 1 for the others.
 
 Every partitioning is created once and used by all its runs. The seed of the algorithm grows by 1 with every run. The coordinator

@@ -4,12 +4,11 @@ import java.io.File;
 import java.util.Map;
 
 import lombok.Value;
-import org.springframework.web.multipart.MultipartFile;
 import pl.edu.pw.ddm.platform.interfaces.data.DistanceFunction;
 
 interface DistanceFunctionLoader {
 
-    String save(MultipartFile file);
+    String save(String name, byte[] jar);
 
     File load(String distanceFunctionId);
 

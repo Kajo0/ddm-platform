@@ -22,6 +22,9 @@ public interface DataDescMapper {
     @Mapping(target = "numbersOfSamples", source = "location.numbersOfSamples")
     PartitionerStrategy.DataDesc mapStrategy(DataLoader.DataDesc desc);
 
+    @Mapping(target = "location", ignore = true)
+    DataLoader.DataDesc map(DataDescDto desc);
+
     DistanceFunctionDescDto map(DistanceFunctionLoader.DistanceFunctionDesc desc);
 
 }

@@ -134,6 +134,14 @@ public class DataFacade {
         return Json.FILE.writeValueAsString(DatasetPreview.of(data, request.part, request.rows));
     }
 
+    public boolean exists(@NonNull String dataId) {
+        return dataLoader.getDataDesc(dataId) != null;
+    }
+
+    public void restore(@NonNull DataDescDto data, @NonNull byte[] content) {
+        dataLoader.restore(DataDescMapper.INSTANCE.map(data), content);
+    }
+
     public File dataFile(@NonNull LoadDataFileRequest request) {
         return dataLoader.load(request.dataId);
     }

@@ -3,6 +3,7 @@ package pl.edu.pw.ddm.platform.core.experiment
 import pl.edu.pw.ddm.platform.core.algorithm.AlgorithmFacade
 import pl.edu.pw.ddm.platform.core.algorithm.dto.AlgorithmDescDto
 import pl.edu.pw.ddm.platform.core.data.DataFacade
+import pl.edu.pw.ddm.platform.core.data.DistanceFunctionFacade
 import pl.edu.pw.ddm.platform.core.data.dto.DataDescDto
 import pl.edu.pw.ddm.platform.core.execution.ExecutionFacade
 import pl.edu.pw.ddm.platform.core.execution.ExecutionResultsFacade
@@ -77,8 +78,15 @@ class ExperimentRunnerSpec extends Specification {
         dataScatter(_) >> '{"strategyName":"x","labelCounts":{"n1":{"A":2}}}'
     }
 
+    def distances = Stub(DistanceFunctionFacade) {
+        broadcast(_) >> { calls << 'send distance'; 'ok' }
+    }
+    def setups = Stub(ExperimentSetups) {
+        record(_) >> new ExperimentSetup(platformVersion: 'abc')
+    }
+
     ExperimentRunner runner() {
-        new ExperimentRunner(algorithms, data, executions, results, validation, instances, new ExperimentStorage(dir.toString()), 1)
+        new ExperimentRunner(algorithms, data, executions, results, validation, instances, distances, setups, new ExperimentStorage(dir.toString()), 1)
     }
 
     def request(Map changes = [:]) {
@@ -111,6 +119,7 @@ class ExperimentRunnerSpec extends Specification {
         experiment.algorithmName == 'DK-means'
         experiment.trainDataName == 'train.csv'
         experiment.workers == 2
+        experiment.setup.platformVersion == 'abc'
         experiment.partitionings*.labelCounts == [[n1: [A: 2]], [n1: [A: 2]]]
         experiment.partitionings[1].runs*.executionId == ['e3', 'e4']
         with(experiment.partitionings[0].runs[1]) {
@@ -136,6 +145,17 @@ class ExperimentRunnerSpec extends Specification {
         then:
         calls.count { it.startsWith('scatter test') } == 1
         calls[1] == 'scatter test uniform'
+    }
+
+    def "sends an own distance function to the nodes"() {
+        given:
+        def runner = runner()
+
+        when:
+        finished(runner, runner.start(request(params: [distanceFunctionId: 'd'], runs: 1)))
+
+        then:
+        calls.take(2) == ['send', 'send distance']
     }
 
     def "a failed run is recorded and the next one starts"() {

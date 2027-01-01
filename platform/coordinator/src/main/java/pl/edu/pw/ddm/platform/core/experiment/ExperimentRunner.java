@@ -20,6 +20,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import pl.edu.pw.ddm.platform.core.algorithm.AlgorithmFacade;
 import pl.edu.pw.ddm.platform.core.data.DataFacade;
+import pl.edu.pw.ddm.platform.core.data.DistanceFunctionFacade;
 import pl.edu.pw.ddm.platform.core.execution.ExecutionFacade;
 import pl.edu.pw.ddm.platform.core.execution.ExecutionResultsFacade;
 import pl.edu.pw.ddm.platform.core.execution.dto.ExecutionDescDto;
@@ -46,6 +47,8 @@ class ExperimentRunner {
     private final ExecutionResultsFacade resultsFacade;
     private final ValidationResultsFacade validationFacade;
     private final InstanceFacade instanceFacade;
+    private final DistanceFunctionFacade distanceFunctionFacade;
+    private final ExperimentSetups setups;
     private final ExperimentStorage storage;
     private final long checkIntervalMillis;
 
@@ -54,7 +57,8 @@ class ExperimentRunner {
 
     ExperimentRunner(AlgorithmFacade algorithmFacade, DataFacade dataFacade, ExecutionFacade executionFacade,
                      ExecutionResultsFacade resultsFacade, ValidationResultsFacade validationFacade,
-                     InstanceFacade instanceFacade, ExperimentStorage storage,
+                     InstanceFacade instanceFacade, DistanceFunctionFacade distanceFunctionFacade,
+                     ExperimentSetups setups, ExperimentStorage storage,
                      @Value("${experiment.check-interval-millis}") long checkIntervalMillis) {
         this.algorithmFacade = algorithmFacade;
         this.dataFacade = dataFacade;
@@ -62,6 +66,8 @@ class ExperimentRunner {
         this.resultsFacade = resultsFacade;
         this.validationFacade = validationFacade;
         this.instanceFacade = instanceFacade;
+        this.distanceFunctionFacade = distanceFunctionFacade;
+        this.setups = setups;
         this.storage = storage;
         this.checkIntervalMillis = checkIntervalMillis;
         storage.load()
@@ -73,6 +79,7 @@ class ExperimentRunner {
         Preconditions.checkState(!isBusy(request.getInstanceId()), "This instance already runs an experiment.");
         Preconditions.checkState(!executionFacade.isRunningOn(request.getInstanceId()),
                 "This instance runs an algorithm now. Wait until it ends.");
+        experiment.setSetup(setups.record(experiment));
 
         experiments.put(experiment.getId(), experiment);
         save(experiment);
@@ -88,10 +95,16 @@ class ExperimentRunner {
         }
     }
 
-    void remove(String id) {
-        Preconditions.checkState(find(id).getStatus() != Experiment.Status.RUNNING, "Stop the experiment first.");
+    void recreate(String id) {
+        setups.recreate(find(id));
+    }
+
+    synchronized void remove(String id) {
+        Experiment removed = find(id);
+        Preconditions.checkState(removed.getStatus() != Experiment.Status.RUNNING, "Stop the experiment first.");
         storage.remove(id);
         experiments.remove(id);
+        setups.removeFiles(removed, List.copyOf(experiments.values()));
     }
 
     boolean isBusy(String instanceId) {
@@ -189,6 +202,14 @@ class ExperimentRunner {
                     .instanceId(experiment.getInstanceId())
                     .algorithmId(experiment.getAlgorithmId())
                     .build());
+            String distanceFunctionId = experiment.getParams()
+                    .get(ExperimentSetups.DISTANCE_FUNCTION_ID);
+            if (distanceFunctionId != null) {
+                distanceFunctionFacade.broadcast(DistanceFunctionFacade.BroadcastRequest.builder()
+                        .instanceId(experiment.getInstanceId())
+                        .distanceFunctionId(distanceFunctionId)
+                        .build());
+            }
             if (experiment.getTestDataId() != null) {
                 dataFacade.scatter(DataFacade.ScatterRequest.builder()
                         .instanceId(experiment.getInstanceId())

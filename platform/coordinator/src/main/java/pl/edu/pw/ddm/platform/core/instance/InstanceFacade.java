@@ -20,6 +20,7 @@ import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
 import org.springframework.stereotype.Service;
 import pl.edu.pw.ddm.platform.core.instance.dto.InstanceAddrDto;
+import pl.edu.pw.ddm.platform.core.instance.dto.InstanceSetupDto;
 import pl.edu.pw.ddm.platform.core.util.Json;
 import pl.edu.pw.ddm.platform.core.util.ProfileConstants;
 import tools.jackson.core.JacksonException;
@@ -33,6 +34,7 @@ public class InstanceFacade {
     private final InstanceCreator creator;
     private final StatusProvider statusProvider;
     private final SetupUpdater setupUpdater;
+    private final InstanceSetupReader setupReader;
     private final Environment env;
 
     @org.springframework.beans.factory.annotation.Value("${communiaction.node-agent-port}")
@@ -52,6 +54,38 @@ public class InstanceFacade {
     public String create(@NonNull CreateRequest request) {
         return creator.create(request.workerNodes, request.cpuCount, request.workerMemoryInGb, request.masterMemoryInGb,
                 request.diskInGb);
+    }
+
+    public boolean exists(@NonNull String instanceId) {
+        return instanceConfig.get(instanceId) != null;
+    }
+
+    public InstanceSetupDto describeSetup(@NonNull String instanceId) {
+        var instance = instanceConfig.get(instanceId);
+        Preconditions.checkArgument(instance != null, "No instance with id: %s", instanceId);
+        return setupReader.read(instance);
+    }
+
+    public void recreate(@NonNull String instanceId, @NonNull InstanceSetupDto setup) {
+        Preconditions.checkState(InstanceConfig.InstanceType.LOCAL_DOCKER.name()
+                .equals(setup.getType()), "Only an instance in local Docker can be recreated.");
+        Preconditions.checkState(!exists(instanceId), "Instance '%s' still exists.", instanceId);
+        var master = onlyOneKind(setup, "master");
+        var worker = onlyOneKind(setup, "worker");
+        int workers = (int) setup.getNodes()
+                .stream()
+                .filter(node -> "worker".equals(node.getType()))
+                .count();
+        creator.create(instanceId, workers, worker.getCpu(), worker.getMemoryInGb(), master.getMemoryInGb(),
+                worker.getDiskInGb());
+    }
+
+    private static InstanceSetupDto.Node onlyOneKind(InstanceSetupDto setup, String type) {
+        return setup.getNodes()
+                .stream()
+                .filter(node -> type.equals(node.getType()))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("No " + type + " in the recorded instance."));
     }
 
     public String destroy(@NonNull DestroyRequest request) {

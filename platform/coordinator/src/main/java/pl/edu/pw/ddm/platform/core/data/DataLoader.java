@@ -19,6 +19,8 @@ interface DataLoader {
 
     List<String> saveExtractTrain(MultipartFile file, String separator, Integer idIndex, Integer labelIndex, DataOptions dataOptions);
 
+    void restore(DataDesc desc, byte[] content);
+
     File load(String dataId);
 
     DataDesc getDataDesc(String datasetId);

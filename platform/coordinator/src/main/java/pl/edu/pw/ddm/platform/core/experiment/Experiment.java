@@ -18,6 +18,7 @@ public class Experiment {
 
     private String instanceId;
     private int workers;
+    private ExperimentSetup setup;
     private String algorithmId;
     private String algorithmName;
     private String algorithmType;

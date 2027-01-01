@@ -10,7 +10,8 @@ import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = "paths.experiments=build/test-experiments")
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = [
+        "paths.root=build/test-coordinator", "paths.experiments=build/test-experiments"])
 @ActiveProfiles("instance-manual-setup")
 class ContextSpec extends Specification {
 

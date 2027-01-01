@@ -1,7 +1,7 @@
 import {Metrics} from './execution-info';
 import {LabelCounts} from './instance-info';
 
-export type ExperimentStatus = 'RUNNING' | 'FINISHED' | 'STOPPED' | 'FAILED';
+export type ExperimentStatus = 'QUEUED' | 'RUNNING' | 'FINISHED' | 'STOPPED' | 'FAILED';
 
 export interface PartitioningChoice {
   code: string;

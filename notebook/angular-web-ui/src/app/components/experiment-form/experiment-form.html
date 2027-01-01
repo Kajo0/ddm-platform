@@ -152,8 +152,9 @@
     }
     @if (differs()) { <p class="soft">{{ differs() }} Times can differ.</p> }
     <div class="actions">
-      <button matButton="filled" [disabled]="!!blocked() || !!starting.busy()">Start experiment</button>
+      <button matButton="filled" [disabled]="!!blocked() || !!starting.busy()">{{ waitsFor() ? 'Add to queue' : 'Start experiment' }}</button>
       @if (blocked()) { <span class="soft">{{ blocked() }}</span> }
+      @else if (waitsFor()) { <span class="soft">It starts by itself when {{ waitsFor() }}.</span> }
     </div>
   </section>
 </form>

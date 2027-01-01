@@ -137,6 +137,9 @@ an instance that is ready, a loaded dataset and an uploaded algorithm. It scatte
 Every partitioning is created once and used by all its runs. The seed of the algorithm grows by 1 with every run. The coordinator
 runs the experiment, so the page can be closed. The instance cannot be used for anything else until the experiment ends.
 
+You can prepare the next experiment meanwhile: *Add to queue* starts it by itself when the instance is free. Experiments on one
+instance run in the order they were added. *Take out of queue* cancels a waiting one. The queue is lost when the coordinator stops.
+
 ![Summary of an experiment](./readme-img/7_experiment.png)
 
 Above the chart choose *Quality*, *Time* or *Models sent*, as values or as the difference from uniform data. The table *Impact of

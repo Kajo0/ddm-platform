@@ -4,6 +4,7 @@
     <span [class]="status().style">{{ status().text }}</span>, {{ progress().done }} of {{ progress().total }} runs{{ left() ? ', ' + left() : '' }}
   </span>
 </div>
+@if (waiting()) { <p class="soft">It starts by itself when its instance is free.</p> }
 @if (experiment().message) { <p class="message" [class.failed]="experiment().status === 'FAILED'">{{ experiment().message }}</p> }
 <p class="soft params-line">
   {{ params() || 'No parameters' }}@if (experiment().testDataName) {. Test data: {{ experiment().testDataName }}}@if (experiment().seed !== null) {. Partitioning seed: {{ experiment().seed }}}
@@ -26,11 +27,11 @@
   }
 </details>
 <div class="actions">
-  @if (running()) { <button matButton="outlined" [disabled]="!!action.busy()" (click)="stop()">Stop experiment</button> }
+  @if (running() || waiting()) { <button matButton="outlined" [disabled]="!!action.busy()" (click)="stop()">{{ waiting() ? 'Take out of queue' : 'Stop experiment' }}</button> }
   @if (recreatable()) { <button matButton="outlined" [disabled]="!!action.busy()" (click)="recreate()">Recreate instance</button> }
   <button matButton="outlined" (click)="copy.emit()">Copy settings</button>
   <a matButton="outlined" [href]="csvUrl()" download>Download CSV</a>
-  @if (!running()) { <button matButton [disabled]="!!action.busy()" (click)="remove()">Remove</button> }
+  @if (!running() && !waiting()) { <button matButton [disabled]="!!action.busy()" (click)="remove()">Remove</button> }
 </div>
 
 <app-action-note [action]="action"/>

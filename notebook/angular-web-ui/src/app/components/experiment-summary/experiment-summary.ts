@@ -55,6 +55,7 @@ export class ExperimentSummary {
   private readonly id = computed(() => this.experiment().id);
   readonly status = computed(() => runStatus(this.experiment().status));
   readonly running = computed(() => this.experiment().status === 'RUNNING');
+  readonly waiting = computed(() => this.experiment().status === 'QUEUED');
   readonly progress = computed(() => progress(this.experiment()));
   readonly left = computed(() => {
     const left = timeLeft(this.experiment(), Date.now());
@@ -141,13 +142,18 @@ export class ExperimentSummary {
 
   async stop(): Promise<void> {
     const id = this.id();
-    const confirmed = await confirm(this.dialog, {
+    const waiting = this.waiting();
+    const confirmed = await confirm(this.dialog, waiting ? {
+      title: 'Take this experiment out of the queue?',
+      text: 'It will not start. It stays in the list, so its settings can be copied.',
+      confirm: 'Take out of queue'
+    } : {
       title: 'Stop this experiment?',
       text: 'The current run is stopped. Results of the finished runs are kept.',
       confirm: 'Stop experiment'
     });
     if (confirmed) {
-      await this.action.run('Stopping the experiment', async () => {
+      await this.action.run(waiting ? 'Taking the experiment out of the queue' : 'Stopping the experiment', async () => {
         await firstValueFrom(this.rest.experimentStop(id));
       });
     }

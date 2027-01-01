@@ -137,15 +137,19 @@ export class ExperimentForm {
     .filter(([, problems]) => problems.length)));
   readonly total = computed(() => this.selected().length * (this.runs() ?? 0));
   readonly withoutReference = computed(() => !this.selected().some(row => row.strategy === REFERENCE));
+  readonly waitsFor = computed(() => {
+    const ahead = this.store.ahead();
+    if (ahead) {
+      return ahead === 1 ? 'the current experiment ends' : `the ${ahead} experiments before it end`;
+    }
+    return this.store.runs().some(run => run.instanceId === this.store.selectedInstanceId() && isActive(run)) ? 'the current run ends' : '';
+  });
   readonly blocked = computed(() => {
     if (!this.store.ready()) {
       return 'Needs an instance that is ready.';
     }
     if (!this.trainDataId() || !this.algorithm()) {
       return `Needs ${this.trainDataId() ? 'an uploaded algorithm' : 'a loaded dataset'}.`;
-    }
-    if (this.store.busy() || this.store.runs().some(run => run.instanceId === this.store.selectedInstanceId() && isActive(run))) {
-      return 'An instance runs one thing at a time. Wait until the current one ends.';
     }
     if (this.algorithm()!.algorithmType === 'classification' && !this.testDataId()) {
       return 'Classification needs test data.';

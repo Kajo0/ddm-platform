@@ -169,6 +169,17 @@ describe('ExperimentStore', () => {
       expect(rest['experimentGet']).toHaveBeenCalledTimes(1);
     });
 
+    it('follows a waiting one, which does not block the instance', async () => {
+      rest['experimentLoadInfo'].mockImplementation(() => of([experiment('QUEUED', [])]));
+      await store.load();
+      expect(store.busy()).toBe(false);
+      expect(store.ahead()).toBe(1);
+
+      await vi.advanceTimersByTimeAsync(2100);
+      expect(store.experiments()[0].status).toBe('FINISHED');
+      expect(store.ahead()).toBe(0);
+    });
+
     it('keeps asking after an error', async () => {
       rest['experimentGet'].mockImplementationOnce(fail);
       await store.load();

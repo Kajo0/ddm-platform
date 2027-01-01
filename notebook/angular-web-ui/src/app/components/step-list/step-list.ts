@@ -35,13 +35,14 @@ export class StepList {
 
   readonly experiments = computed<Step>(() => {
     const running = this.store.experiments().find(({status}) => status === 'RUNNING');
+    const waiting = this.store.experiments().filter(({status}) => status === 'QUEUED').length;
     const count = this.store.experiments().length;
     const {done, total} = running ? progress(running) : {done: 0, total: 0};
     return {
       section: 'experiments',
       name: 'Experiments',
       busy: !!running,
-      state: running ? `${done} of ${total} runs` : count === 1 ? '1 experiment' : count ? `${count} experiments` : 'None yet'
+      state: running ? `${done} of ${total} runs${waiting ? `, ${waiting} waiting` : ''}` : count === 1 ? '1 experiment' : count ? `${count} experiments` : 'None yet'
     };
   });
 

@@ -23,4 +23,10 @@ class DKmeansDescriptionSpec extends Specification {
         ]
     }
 
+    def "tells the limits of every number but the seed"() {
+        expect:
+        new DKmeans().availableParameters()
+                .findAll { it.type in [Integer, Double] && !it.limits }*.key - 'seed' == []
+    }
+
 }

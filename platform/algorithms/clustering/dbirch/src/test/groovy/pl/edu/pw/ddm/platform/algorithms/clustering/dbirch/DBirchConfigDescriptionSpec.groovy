@@ -14,4 +14,10 @@ class DBirchConfigDescriptionSpec extends Specification {
         config.availableParameters().every { it.desc }
     }
 
+    def "tells the limits of every number but the seed"() {
+        expect:
+        new DBirchConfig().availableParameters()
+                .findAll { it.type in [Integer, Double] && !it.limits }*.key - 'seed' == []
+    }
+
 }

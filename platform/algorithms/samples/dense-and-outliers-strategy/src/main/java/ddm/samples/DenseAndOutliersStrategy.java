@@ -23,6 +23,9 @@ import pl.edu.pw.ddm.platform.interfaces.data.strategy.PartitionFileCreator;
 import pl.edu.pw.ddm.platform.interfaces.data.strategy.PartitionerStrategy;
 import pl.edu.pw.ddm.platform.strategies.UniformPartitionerStrategy;
 
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.above;
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.below;
+
 @Slf4j
 public class DenseAndOutliersStrategy implements PartitionerStrategy {
 
@@ -57,8 +60,9 @@ public class DenseAndOutliersStrategy implements PartitionerStrategy {
     public List<CustomParamDesc> availableParameters() {
         return List.of(
                 CustomParamDesc.of("densePercent", Double.class,
-                        "Share of samples nearest to the center of their label. Above 0, below 1. Required",
+                        "Share of samples nearest to the center of their label. Required",
                         "0.7 - 70% are typical, 30% are outliers")
+                        .within(above("0"), below("1"))
                         .startWith("0.7")
         );
     }

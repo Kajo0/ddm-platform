@@ -21,6 +21,10 @@ import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.above;
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.atLeast;
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.atMost;
+
 @Slf4j
 public class CovariateShiftPartitionerStrategy implements PartitionerStrategy {
 
@@ -60,13 +64,16 @@ public class CovariateShiftPartitionerStrategy implements PartitionerStrategy {
                         .startWith(CustomParamDesc.ATTRIBUTE),
                 CustomParamDesc.of("shift", Double.class,
                         "Distance between the mean values of neighbouring ranges, as a share of the whole range. "
-                                + "Above 0, at most 1/splits. Required",
+                                + "With more splits it has to be lower. Required",
                         "0.3 - 30% of the range")
+                        .within(above("0"), atMost("0.5"), atMost("1 / ${splits}"))
                         .startWith("0.3"),
                 CustomParamDesc.of("splits", Integer.class,
                         "Number of ranges",
                         "2 - low values and high values",
                         "-1 - half of the number of nodes, at least 2")
+                        .within(atLeast("2"))
+                        .alsoAllowing("-1")
                         .defaultsTo("-1")
                         .startWith("2"),
                 CustomParamDesc.of("method", Integer.class,

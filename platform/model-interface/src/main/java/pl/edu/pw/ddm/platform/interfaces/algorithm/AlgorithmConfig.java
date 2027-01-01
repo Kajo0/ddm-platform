@@ -1,6 +1,9 @@
 package pl.edu.pw.ddm.platform.interfaces.algorithm;
 
+import lombok.AccessLevel;
 import lombok.Value;
+import lombok.With;
+import pl.edu.pw.ddm.platform.interfaces.ParamLimit;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -28,6 +31,13 @@ public interface AlgorithmConfig {
      * If the algorithm works only with nominal data
      */
     default boolean onlyNominal() {
+        return false;
+    }
+
+    /**
+     * If the algorithm works only with labels that are numbers
+     */
+    default boolean onlyNumericLabels() {
         return false;
     }
 
@@ -70,6 +80,7 @@ public interface AlgorithmConfig {
     }
 
     @Value
+    @With(AccessLevel.PRIVATE)
     class CustomParamDesc {
 
         /**
@@ -87,21 +98,35 @@ public interface AlgorithmConfig {
                                          String defaultValue,
                                          String desc,
                                          String... options) {
-            return new CustomParamDesc(key, type, defaultValue, desc, options, null, false);
+            return new CustomParamDesc(key, type, defaultValue, desc, options, null, false, List.of(), List.of());
         }
 
         /**
          * Value to fill in for a new run. A parameter without it is optional.
          */
         public CustomParamDesc startWith(String value) {
-            return new CustomParamDesc(key, type, defaultValue, desc, options, value, onlyListed);
+            return withStartValue(value);
         }
 
         /**
          * The options are all allowed values. Without it they are only examples.
          */
         public CustomParamDesc onlyListed() {
-            return new CustomParamDesc(key, type, defaultValue, desc, options, startValue, true);
+            return withOnlyListed(true);
+        }
+
+        /**
+         * Limits that every number has to meet
+         */
+        public CustomParamDesc within(ParamLimit... limits) {
+            return withLimits(List.of(limits));
+        }
+
+        /**
+         * Values with a special meaning, allowed outside the limits
+         */
+        public CustomParamDesc alsoAllowing(String... values) {
+            return withSpecialValues(List.of(values));
         }
 
         String key;
@@ -111,6 +136,8 @@ public interface AlgorithmConfig {
         String[] options;
         String startValue;
         boolean onlyListed;
+        List<ParamLimit> limits;
+        List<String> specialValues;
     }
 
 }

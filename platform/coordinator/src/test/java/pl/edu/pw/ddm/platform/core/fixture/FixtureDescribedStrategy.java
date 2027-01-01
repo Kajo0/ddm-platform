@@ -3,6 +3,7 @@ package pl.edu.pw.ddm.platform.core.fixture;
 import java.nio.file.Path;
 import java.util.List;
 
+import pl.edu.pw.ddm.platform.interfaces.ParamLimit;
 import pl.edu.pw.ddm.platform.interfaces.data.strategy.PartitionFileCreator;
 import pl.edu.pw.ddm.platform.interfaces.data.strategy.PartitionerStrategy;
 
@@ -37,6 +38,7 @@ public class FixtureDescribedStrategy implements PartitionerStrategy {
     public List<CustomParamDesc> availableParameters() {
         return List.of(CustomParamDesc.of("share", Double.class, "Share of the data", "0.7 - most of it")
                 .defaultsTo("0.5")
+                .within(ParamLimit.above("0"), ParamLimit.below(ParamLimit.NODE_COUNT))
                 .startWith("0.7"));
     }
 

@@ -38,6 +38,11 @@ import pl.edu.pw.ddm.platform.interfaces.data.DistanceFunction;
 import pl.edu.pw.ddm.platform.interfaces.data.ParamProvider;
 import weka.core.neighboursearch.LinearNNSearch;
 
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.SAMPLE_COUNT;
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.above;
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.atLeast;
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.atMost;
+
 public class Svm2Lvl implements LocalProcessor<LocalMinMaxModel>,
         GlobalProcessor<LocalMinMaxModel, GlobalMinMaxModel>,
         LocalRepeater<LocalMinMaxModel, LocalRepresentativesModel, GlobalMinMaxModel>,
@@ -448,6 +453,11 @@ public class Svm2Lvl implements LocalProcessor<LocalMinMaxModel>,
     }
 
     @Override
+    public boolean onlyNumericLabels() {
+        return true;
+    }
+
+    @Override
     public boolean onlyNumerical() {
         return true;
     }
@@ -465,10 +475,14 @@ public class Svm2Lvl implements LocalProcessor<LocalMinMaxModel>,
                         "Number of K-means clusters on every node, for methods that use clusters",
                         "-1 - calculated from the number of samples",
                         "-2 - as -1, multiplied by the number of labels")
+                        .within(atLeast("1"), atMost(SAMPLE_COUNT))
+                        .alsoAllowing("-1", "-2")
                         .startWith(CustomParamDesc.LABEL_COUNT),
                 CustomParamDesc.of("knn_k", Integer.class, "-1",
                         "Number of nearest neighbours that choose the local SVMs for a sample",
                         "-1 - twice the number of nodes")
+                        .within(atLeast("1"))
+                        .alsoAllowing("-1")
                         .startWith("3"),
                 CustomParamDesc.of("local_method_name", String.class, "centroids",
                         "What a node sends as representatives",
@@ -503,10 +517,14 @@ public class Svm2Lvl implements LocalProcessor<LocalMinMaxModel>,
                 CustomParamDesc.of("random_percent", Double.class, "-0.1",
                         "Share of samples for the random methods",
                         "0.1 - 10%",
-                        "-0.1 - calculated from the density of the samples"),
+                        "-0.1 - calculated from the density of the samples")
+                        .within(atLeast("0"), atMost("1"))
+                        .alsoAllowing("-0.1"),
                 CustomParamDesc.of("global_expand_percent", Double.class, "-0.1",
                         "Share of samples generated in the global step for centroid_with_metrics",
-                        "-0.1 - calculated from the density of the cluster"),
+                        "-0.1 - calculated from the density of the cluster")
+                        .within(atLeast("0"))
+                        .alsoAllowing("-0.1"),
                 CustomParamDesc.of("local_filtering_method", String.class, "none",
                         "Use only a part of the training data on every node",
                         "none - use all of it",
@@ -516,7 +534,8 @@ public class Svm2Lvl implements LocalProcessor<LocalMinMaxModel>,
                         .onlyListed(),
                 CustomParamDesc.of("local_filtering_percent", Double.class, null,
                         "Share of training data kept by local_filtering_method. Required with it",
-                        "0.5 - half"),
+                        "0.5 - half")
+                        .within(above("0"), atMost("1")),
                 CustomParamDesc.of("each_votes", Boolean.class, "false",
                         "The local SVMs of all nodes vote, instead of those chosen by the nearest neighbours"),
                 CustomParamDesc.of("use_first_global_level_only", Boolean.class, "false",

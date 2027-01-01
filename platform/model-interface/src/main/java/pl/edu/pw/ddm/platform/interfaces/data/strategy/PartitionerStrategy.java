@@ -6,6 +6,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.Value;
+import lombok.With;
+import pl.edu.pw.ddm.platform.interfaces.ParamLimit;
 import pl.edu.pw.ddm.platform.interfaces.data.DistanceFunction;
 
 import java.io.IOException;
@@ -92,6 +94,7 @@ public interface PartitionerStrategy {
     }
 
     @Value
+    @With(AccessLevel.PRIVATE)
     class CustomParamDesc {
 
         /**
@@ -100,30 +103,44 @@ public interface PartitionerStrategy {
         public static final String ANY_LABEL = "${any-label}";
 
         /**
-         * Start value: one of the attributes, counted from 0 without the id and the label
+         * Start value: one of the numeric attributes, counted from 0 without the id and the label
          */
         public static final String ATTRIBUTE = "${attribute}";
 
         public static CustomParamDesc of(String key, Class<?> type, String desc, String... options) {
-            return new CustomParamDesc(key, type, desc, options, null, null, false);
+            return new CustomParamDesc(key, type, desc, options, null, null, false, List.of(), List.of());
         }
 
         public CustomParamDesc defaultsTo(String value) {
-            return new CustomParamDesc(key, type, desc, options, value, startValue, onlyListed);
+            return withDefaultValue(value);
         }
 
         /**
          * Value to fill in for a new partitioning. A parameter without it is optional.
          */
         public CustomParamDesc startWith(String value) {
-            return new CustomParamDesc(key, type, desc, options, defaultValue, value, onlyListed);
+            return withStartValue(value);
         }
 
         /**
          * The options are all allowed values. Without it they are only examples.
          */
         public CustomParamDesc onlyListed() {
-            return new CustomParamDesc(key, type, desc, options, defaultValue, startValue, true);
+            return withOnlyListed(true);
+        }
+
+        /**
+         * Limits that every number has to meet
+         */
+        public CustomParamDesc within(ParamLimit... limits) {
+            return withLimits(List.of(limits));
+        }
+
+        /**
+         * Values with a special meaning, allowed outside the limits
+         */
+        public CustomParamDesc alsoAllowing(String... values) {
+            return withSpecialValues(List.of(values));
         }
 
         String key;
@@ -133,6 +150,8 @@ public interface PartitionerStrategy {
         String defaultValue;
         String startValue;
         boolean onlyListed;
+        List<ParamLimit> limits;
+        List<String> specialValues;
     }
 
     @Data

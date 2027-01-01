@@ -5,6 +5,7 @@ import pl.edu.pw.ddm.platform.core.fixture.FixtureDescribedStrategy
 import pl.edu.pw.ddm.platform.core.fixture.FixtureDistance
 import pl.edu.pw.ddm.platform.core.fixture.FixtureUndescribedStrategy
 import pl.edu.pw.ddm.platform.core.util.ParamDescription
+import pl.edu.pw.ddm.platform.interfaces.ParamLimit
 import spock.lang.Specification
 
 class ImplementationEvaluatorSpec extends Specification {
@@ -34,6 +35,7 @@ class ImplementationEvaluatorSpec extends Specification {
             startValue == '0.7'
             values == [new ParamDescription.Value('0.7', 'most of it')]
             !onlyListed
+            limits == [ParamLimit.above('0'), ParamLimit.below('${node-count}')]
         }
     }
 

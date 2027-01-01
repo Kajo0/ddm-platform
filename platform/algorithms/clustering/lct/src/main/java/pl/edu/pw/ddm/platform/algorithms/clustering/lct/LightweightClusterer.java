@@ -15,6 +15,10 @@ import pl.edu.pw.ddm.platform.interfaces.data.SampleData;
 import pl.edu.pw.ddm.platform.interfaces.data.SampleProvider;
 import pl.edu.pw.ddm.platform.interfaces.mining.Clustering;
 
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.SAMPLE_COUNT;
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.atLeast;
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.atMost;
+
 @NoArgsConstructor
 public class LightweightClusterer implements Clustering,
         AlgorithmConfig {
@@ -67,8 +71,10 @@ public class LightweightClusterer implements Clustering,
                 CustomParamDesc.of("groups", Integer.class, null,
                         "Number of groups to find on every node",
                         "3 - three groups")
+                        .within(atLeast("1"), atMost(SAMPLE_COUNT))
                         .startWith(CustomParamDesc.LABEL_COUNT),
                 CustomParamDesc.of("iterations", Integer.class, null, "Most K-means iterations allowed")
+                        .within(atLeast("1"))
                         .startWith("20"),
                 CustomParamDesc.of("init_kmeans_method", String.class, "Random",
                         "How K-means chooses its first centroids",
@@ -81,6 +87,7 @@ public class LightweightClusterer implements Clustering,
                 CustomParamDesc.of("b", Integer.class, null,
                         "How many border sub-clusters of every global cluster are checked for moving to "
                                 + "another one. Required")
+                        .within(atLeast("0"))
                         .startWith("2"),
                 CustomParamDesc.of("seed", Integer.class, null,
                         "The same seed repeats a run. Without it every run is different")

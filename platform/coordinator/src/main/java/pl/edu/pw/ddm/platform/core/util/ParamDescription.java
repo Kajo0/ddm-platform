@@ -3,11 +3,13 @@ package pl.edu.pw.ddm.platform.core.util;
 import java.util.Arrays;
 import java.util.List;
 
+import pl.edu.pw.ddm.platform.interfaces.ParamLimit;
 import pl.edu.pw.ddm.platform.interfaces.algorithm.AlgorithmConfig;
 import pl.edu.pw.ddm.platform.interfaces.data.strategy.PartitionerStrategy;
 
 public record ParamDescription(String name, String type, String defaultValue, String startValue, String description,
-                               List<Value> values, boolean onlyListed) {
+                               List<Value> values, boolean onlyListed, List<ParamLimit> limits,
+                               List<String> specialValues) {
 
     private static final String MEANING_SEPARATOR = " - ";
     private static final List<Value> YES_NO = List.of(new Value("true", null), new Value("false", null));
@@ -30,7 +32,7 @@ public record ParamDescription(String name, String type, String defaultValue, St
         }
         return params.stream()
                 .map(p -> of(p.getKey(), p.getType(), p.getDefaultValue(), p.getStartValue(), p.getDesc(),
-                        p.getOptions(), p.isOnlyListed()))
+                        p.getOptions(), p.isOnlyListed(), p.getLimits(), p.getSpecialValues()))
                 .toList();
     }
 
@@ -44,16 +46,17 @@ public record ParamDescription(String name, String type, String defaultValue, St
         }
         return params.stream()
                 .map(p -> of(p.getKey(), p.getType(), p.getDefaultValue(), p.getStartValue(), p.getDesc(),
-                        p.getOptions(), p.isOnlyListed()))
+                        p.getOptions(), p.isOnlyListed(), p.getLimits(), p.getSpecialValues()))
                 .toList();
     }
 
     private static ParamDescription of(String name, Class<?> type, String defaultValue, String startValue,
-                                       String description, String[] options, boolean onlyListed) {
+                                       String description, String[] options, boolean onlyListed,
+                                       List<ParamLimit> limits, List<String> specialValues) {
         boolean yesNo = type == Boolean.class && options.length == 0;
         var values = yesNo ? YES_NO : Arrays.stream(options).map(Value::of).toList();
         return new ParamDescription(name, type.getSimpleName(), defaultValue, startValue, description, values,
-                yesNo || onlyListed);
+                yesNo || onlyListed, limits, specialValues);
     }
 
 }

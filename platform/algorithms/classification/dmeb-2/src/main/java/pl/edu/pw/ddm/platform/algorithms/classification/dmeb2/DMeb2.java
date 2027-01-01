@@ -1,6 +1,9 @@
 package pl.edu.pw.ddm.platform.algorithms.classification.dmeb2;
 
 import static java.util.stream.Collectors.toList;
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.SAMPLE_COUNT;
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.atLeast;
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.atMost;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -375,6 +378,11 @@ public class DMeb2 implements LocalProcessor<LocalMinMaxModel>,
     }
 
     @Override
+    public boolean onlyNumericLabels() {
+        return true;
+    }
+
+    @Override
     public boolean onlyNumerical() {
         return true;
     }
@@ -392,9 +400,14 @@ public class DMeb2 implements LocalProcessor<LocalMinMaxModel>,
                         "Number of clusters on every node",
                         "-1 - calculated from the number of samples",
                         "-2 - as -1, multiplied by the number of labels")
+                        .within(atLeast("1"), atMost(SAMPLE_COUNT))
+                        .alsoAllowing("-1", "-2")
                         .startWith("-1"),
                 CustomParamDesc.of("knn_k", Integer.class, "3",
-                        "Number of nearest neighbours that choose the local SVMs for a sample")
+                        "Number of nearest neighbours that choose the local SVMs for a sample",
+                        "-1 - twice the number of nodes")
+                        .within(atLeast("1"))
+                        .alsoAllowing("-1")
                         .startWith("3"),
                 CustomParamDesc.of("use_local_classifier", Boolean.class, "false", "Every node uses only its own SVM")
                         .startWith("false"),
@@ -431,13 +444,17 @@ public class DMeb2 implements LocalProcessor<LocalMinMaxModel>,
                         "Share of samples for the random methods (0.1 by default for clusters with one "
                                 + "label)",
                         "0.2 - 20%",
-                        "-0.2 - with just_random: 20% of every label"),
+                        "-0.2 - with just_random: 20% of every label")
+                        .within(atLeast("-1"), atMost("1")),
                 CustomParamDesc.of("close_to_percent", Double.class, "0.2",
                         "Share of samples for close_to",
-                        "0.2 - 20%"),
+                        "0.2 - 20%")
+                        .within(atLeast("0"), atMost("1")),
                 CustomParamDesc.of("global_expand_percent", Double.class, "0.2",
                         "Share of samples generated in the global step for metrics_collect",
-                        "-1 - calculated from the density of the cluster"),
+                        "-1 - calculated from the density of the cluster")
+                        .within(atLeast("0"))
+                        .alsoAllowing("-1"),
                 CustomParamDesc.of("use_first_level_only", Boolean.class, "false", "Use only the global SVM"),
                 CustomParamDesc.of("global_normalization", Boolean.class, "false",
                         "Normalize attributes with the ranges from all nodes"),

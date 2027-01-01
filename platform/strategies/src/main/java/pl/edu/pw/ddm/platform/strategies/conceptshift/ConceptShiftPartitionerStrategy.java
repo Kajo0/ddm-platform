@@ -15,6 +15,10 @@ import java.util.List;
 import java.util.Random;
 import java.util.stream.Collectors;
 
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.NODE_COUNT;
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.atLeast;
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.below;
+
 public class ConceptShiftPartitionerStrategy implements PartitionerStrategy {
 
     private Random rand;
@@ -41,10 +45,10 @@ public class ConceptShiftPartitionerStrategy implements PartitionerStrategy {
     public List<CustomParamDesc> availableParameters() {
         return List.of(
                 CustomParamDesc.of("shifts", Integer.class,
-                        "How many nodes get a new label in place of the chosen one. At least 1, lower than the "
-                                + "number of nodes. Required",
+                        "How many nodes get a new label in place of the chosen one. Required",
                         "1 - one node",
                         "2 - two nodes, each with its own new label")
+                        .within(atLeast("1"), below(NODE_COUNT))
                         .startWith("1"),
                 CustomParamDesc.of("label", String.class,
                         "The label to replace. Required")

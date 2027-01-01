@@ -34,6 +34,28 @@ class StrategyDescriptionSpec extends Specification {
         listed(new MostOfOnePlusSomePartitionerStrategy()) == [:]
     }
 
+    def "tells the limits of numbers"() {
+        expect:
+        limits(new UnbalancedPartitionerStrategy()) == [nodeThreshold: '>= 1, < ${node-count}', unbalancedness: '> 0, <= 0.5']
+        limits(new CovariateShiftPartitionerStrategy()) == [shift: '> 0, <= 0.5, <= 1 / ${splits}', splits: '>= 2, or -1']
+        limits(new ConceptDriftPartitionerStrategy()) == [drifts: '>= 2, <= ${node-count}, or -1', discreteRanges: '>= 2, or -1']
+        limits(new ConceptShiftPartitionerStrategy()) == [shifts: '>= 1, < ${node-count}']
+        limits(new MostOfOnePlusSomePartitionerStrategy()) == [
+                additionalClassesNumber : '>= 0 - ${label-count}, <= ${label-count}',
+                emptyWorkerFill         : '>= 0, <= ${label-count}',
+                fillEmptyButPercent     : '>= 0, < 1',
+                additionalClassesPercent: '>= 0, < 1 - ${fillEmptyButPercent}'
+        ]
+    }
+
+    private static limits(strategy) {
+        strategy.availableParameters()
+                .findAll { it.limits }
+                .collectEntries {
+                    [it.key, (it.limits.collect { "$it.relation $it.value" } + it.specialValues.collect { "or $it" }).join(', ')]
+                }
+    }
+
     private static listed(strategy) {
         strategy.availableParameters()
                 .findAll { it.onlyListed }

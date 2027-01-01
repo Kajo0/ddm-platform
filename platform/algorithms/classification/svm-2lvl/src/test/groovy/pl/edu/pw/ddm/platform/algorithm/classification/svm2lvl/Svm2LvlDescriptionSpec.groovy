@@ -33,4 +33,10 @@ class Svm2LvlDescriptionSpec extends Specification {
         ]
     }
 
+    def "tells the limits of every number but the seed"() {
+        expect:
+        new Svm2Lvl().availableParameters()
+                .findAll { it.type in [Integer, Double] && !it.limits }*.key - 'seed' == []
+    }
+
 }

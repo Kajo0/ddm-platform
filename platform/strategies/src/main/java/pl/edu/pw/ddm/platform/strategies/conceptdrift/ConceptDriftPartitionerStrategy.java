@@ -17,6 +17,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.NODE_COUNT;
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.atLeast;
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.atMost;
+
 @Slf4j
 public class ConceptDriftPartitionerStrategy implements PartitionerStrategy {
 
@@ -50,15 +54,19 @@ public class ConceptDriftPartitionerStrategy implements PartitionerStrategy {
     public List<CustomParamDesc> availableParameters() {
         return List.of(
                 CustomParamDesc.of("drifts", Integer.class,
-                        "Number of separate parts of the label. At least 2, at most the number of nodes",
+                        "Number of separate parts of the label",
                         "2 - two different parts",
                         "-1 - one part for every node")
+                        .within(atLeast("2"), atMost(NODE_COUNT))
+                        .alsoAllowing("-1")
                         .defaultsTo("-1")
                         .startWith("2"),
                 CustomParamDesc.of("discreteRanges", Integer.class,
                         "Number of ranges numeric attributes are cut into to compare them",
                         "2 - <0, 10> becomes <0, 5) and <5, 10>",
                         "-1 - calculated from the data for every attribute")
+                        .within(atLeast("2"))
+                        .alsoAllowing("-1")
                         .defaultsTo("-1")
                         .startWith("40"),
                 CustomParamDesc.of("label", String.class,

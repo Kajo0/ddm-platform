@@ -5,6 +5,7 @@ import pl.edu.pw.ddm.platform.core.fixture.FixtureClustering
 import pl.edu.pw.ddm.platform.core.fixture.FixtureDescribedAlgorithm
 import pl.edu.pw.ddm.platform.core.fixture.FixtureUndescribedAlgorithm
 import pl.edu.pw.ddm.platform.core.util.ParamDescription
+import pl.edu.pw.ddm.platform.interfaces.ParamLimit
 import spock.lang.Specification
 
 class ProcessorPackageEvaluatorSpec extends Specification {
@@ -27,6 +28,7 @@ class ProcessorPackageEvaluatorSpec extends Specification {
         result.description == 'Finds groups.'
         result.onlyNumerical
         !result.onlyNominal
+        result.onlyNumericLabels
         !result.onlySingleNode
         result.parameters*.name == ['groups', 'epsilon', 'method', 'debug']
         with(result.parameters[0]) {
@@ -36,10 +38,14 @@ class ProcessorPackageEvaluatorSpec extends Specification {
             description == 'Number of groups'
             values == [new ParamDescription.Value('3', 'three groups')]
             !onlyListed
+            limits == [new ParamLimit('>=', '1')]
+            specialValues == ['-1']
         }
         result.parameters[1].defaultValue == '0.1'
         result.parameters[1].startValue == null
         result.parameters[1].values == []
+        result.parameters[1].limits == []
+        result.parameters[1].specialValues == []
         result.parameters[2].onlyListed
         result.parameters[2].values == [new ParamDescription.Value('k-means++', 'spread - over the data'),
                                         new ParamDescription.Value('Farthest first', null)]

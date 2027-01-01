@@ -29,6 +29,10 @@ import pl.edu.pw.ddm.platform.interfaces.data.ResultCollector;
 import pl.edu.pw.ddm.platform.interfaces.data.SampleProvider;
 import pl.edu.pw.ddm.platform.interfaces.mining.Classifier;
 
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.SAMPLE_COUNT;
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.atLeast;
+import static pl.edu.pw.ddm.platform.interfaces.ParamLimit.atMost;
+
 public class DMeb implements LocalProcessor<MEBBaseMethodLocalRepresentatives>,
         GlobalProcessor<MEBBaseMethodLocalRepresentatives, MEBBaseMethodChosenRepresentatives>,
         LocalRepeater<MEBBaseMethodLocalRepresentatives, MEBBaseMethodDeClustered, MEBBaseMethodChosenRepresentatives>,
@@ -160,6 +164,11 @@ public class DMeb implements LocalProcessor<MEBBaseMethodLocalRepresentatives>,
     }
 
     @Override
+    public boolean onlyNumericLabels() {
+        return true;
+    }
+
+    @Override
     public boolean onlyNumerical() {
         return true;
     }
@@ -177,6 +186,8 @@ public class DMeb implements LocalProcessor<MEBBaseMethodLocalRepresentatives>,
                         "Number of clusters on every node",
                         "-1 - calculated from the number of samples",
                         "-2 - as -1, multiplied by the number of labels")
+                        .within(atLeast("1"), atMost(SAMPLE_COUNT))
+                        .alsoAllowing("-1", "-2")
                         .startWith("-1"),
                 CustomParamDesc.of("init_kmeans_method", String.class, "k-means++",
                         "How K-means chooses its first centroids",

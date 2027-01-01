@@ -1,4 +1,5 @@
 import {ExecutionStatus} from '../model/execution-info';
+import {ExperimentStatus} from '../model/experiment-info';
 
 const STATUSES: Record<ExecutionStatus, { text: string; style: string }> = {
   INITIALIZING: {text: 'Starting', style: 'status-running'},
@@ -8,6 +9,6 @@ const STATUSES: Record<ExecutionStatus, { text: string; style: string }> = {
   STOPPED: {text: 'Stopped', style: 'soft'}
 };
 
-export function runStatus(status: ExecutionStatus | 'RUNNING') {
-  return STATUSES[status === 'RUNNING' ? 'STARTED' : status];
+export function runStatus(status: ExecutionStatus | ExperimentStatus) {
+  return status === 'QUEUED' ? {text: 'Waiting', style: 'soft'} : STATUSES[status === 'RUNNING' ? 'STARTED' : status];
 }

@@ -19,7 +19,8 @@ export class Experiments {
   readonly store = inject(ExperimentStore);
   private readonly form = viewChild.required(ExperimentForm);
 
-  readonly open = linkedSignal(() => !this.store.experiments().length);
+  private readonly none = computed(() => !this.store.experiments().length);
+  readonly open = linkedSignal(() => this.none());
 
   readonly rows = computed(() => this.store.experiments().map(experiment => ({
     experiment,

@@ -58,6 +58,8 @@ export class ExperimentStore implements OnDestroy {
     ?? this.experiments()[0] ?? null);
   readonly busy = computed(() => this.experiments()
     .some(({instanceId, status}) => status === 'RUNNING' && instanceId === this.selectedInstanceId()));
+  readonly ahead = computed(() => this.experiments().filter(({instanceId, status}) =>
+    (status === 'RUNNING' || status === 'QUEUED') && instanceId === this.selectedInstanceId()).length);
   readonly ready = computed(() => this.health()[this.selectedInstanceId() ?? ''] === 'ready');
 
   readonly sentAlgorithms = computed(() => this.algorithms()
@@ -299,17 +301,17 @@ export class ExperimentStore implements OnDestroy {
   }
 
   private followExperiments(): void {
-    const running = () => this.experiments().filter(({status}) => status === 'RUNNING');
-    if (this.followingExperiments || !running().length) {
+    const active = () => this.experiments().filter(({status}) => status === 'RUNNING' || status === 'QUEUED');
+    if (this.followingExperiments || !active().length) {
       return;
     }
     this.followingExperiments = true;
     this.later(async () => {
-      await Promise.all(running().map(async ({id}) => {
+      await Promise.all(active().map(async ({id}) => {
         try {
           await this.loadExperiment(id);
           this.connected.set(true);
-          if (!running().some(other => other.id === id)) {
+          if (!active().some(other => other.id === id)) {
             await this.loadInstances();
           }
         } catch (e) {

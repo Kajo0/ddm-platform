@@ -151,6 +151,18 @@ class LocalDataLoader implements DataLoader {
 
     @SneakyThrows
     @Override
+    public void restore(DataDesc desc, byte[] content) {
+        Path path = Paths.get(datasetsPath, desc.getId() + "." + desc.getType());
+        Files.write(path, content);
+        var location = new DataDesc.DataLocation(List.of(path.toString()), List.of((long) content.length),
+                List.of(desc.getNumberOfSamples()));
+        updateDataMap(desc.getId(), new DataDesc(desc.getId(), desc.getOriginalName(), desc.getType(),
+                desc.getSizeInBytes(), desc.getNumberOfSamples(), desc.getSeparator(), desc.getIdIndex(),
+                desc.getLabelIndex(), desc.getAttributesAmount(), desc.getColTypes(), location));
+    }
+
+    @SneakyThrows
+    @Override
     public File load(String dataId) {
         DataDesc desc = getDataDesc(dataId);
         DataDesc.DataLocation location = desc.getLocation();

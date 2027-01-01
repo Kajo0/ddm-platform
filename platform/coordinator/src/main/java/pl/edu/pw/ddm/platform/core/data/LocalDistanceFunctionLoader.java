@@ -18,7 +18,6 @@ import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.NotImplementedException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 import pl.edu.pw.ddm.platform.core.util.IdGenerator;
 import pl.edu.pw.ddm.platform.distfunc.EuclideanDistance;
 import pl.edu.pw.ddm.platform.interfaces.data.DistanceFunction;
@@ -35,12 +34,12 @@ class LocalDistanceFunctionLoader implements DistanceFunctionLoader {
 
     @SneakyThrows
     @Override
-    public String save(MultipartFile file) {
-        var id = IdGenerator.generate(file.getOriginalFilename() + file.getSize());
+    public String save(String name, byte[] jar) {
+        var id = IdGenerator.generate(name + jar.length);
 
-        String ext = FilenameUtils.getExtension(file.getOriginalFilename());
+        String ext = FilenameUtils.getExtension(name);
         Path funcPath = Paths.get(distanceFunctionsPath, id + "." + ext);
-        Files.write(funcPath, file.getBytes());
+        Files.write(funcPath, jar);
 
         try {
             ImplementationEvaluator.NamePackageDto namePackage = new ImplementationEvaluator()
@@ -49,7 +48,7 @@ class LocalDistanceFunctionLoader implements DistanceFunctionLoader {
                 // TODO block it ?
                 log.warn("Adding distance function with one of predefined names: '{}'.", namePackage.getImplName());
             }
-            var func = new DistanceFunctionDesc(id, file.getOriginalFilename(), namePackage.getPackageName(), namePackage.getImplName(), file.getSize(), funcPath.toString());
+            var func = new DistanceFunctionDesc(id, name, namePackage.getPackageName(), namePackage.getImplName(), (long) jar.length, funcPath.toString());
 
             if (distanceFunctionsMap.put(id, func) != null) {
                 log.warn("Loaded probably the same distance func as before with id '{}'.", id);

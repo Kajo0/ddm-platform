@@ -18,7 +18,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 import pl.edu.pw.ddm.platform.core.util.IdGenerator;
 import pl.edu.pw.ddm.platform.interfaces.data.strategy.PartitionerStrategy;
 import pl.edu.pw.ddm.platform.strategies.PartitionerStrategies;
@@ -52,12 +51,12 @@ class LocalPartitionerStrategyLoader implements PartitionerStrategyLoader {
 
     @SneakyThrows
     @Override
-    public String save(MultipartFile file) {
-        var id = IdGenerator.generate(file.getOriginalFilename() + file.getSize());
+    public String save(String name, byte[] jar) {
+        var id = IdGenerator.generate(name + jar.length);
 
-        String ext = FilenameUtils.getExtension(file.getOriginalFilename());
+        String ext = FilenameUtils.getExtension(name);
         Path funcPath = Paths.get(partitionerStrategiesPath, id + "." + ext);
-        Files.write(funcPath, file.getBytes());
+        Files.write(funcPath, jar);
 
         try {
             var description = new ImplementationEvaluator()
@@ -67,10 +66,10 @@ class LocalPartitionerStrategyLoader implements PartitionerStrategyLoader {
                 throw new IllegalArgumentException("Predefined strategy name is forbidden.");
             }
             var func = new StrategyDesc(id,
-                    file.getOriginalFilename(),
+                    name,
                     description.packageName(),
                     description.strategyName(),
-                    file.getSize(),
+                    (long) jar.length,
                     funcPath.toString(),
                     description.description(),
                     description.parameters(),

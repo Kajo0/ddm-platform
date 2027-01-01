@@ -4,6 +4,7 @@ import com.github.dockerjava.api.DockerClient
 import com.github.dockerjava.api.command.CreateContainerCmd
 import com.github.dockerjava.api.command.CreateContainerResponse
 import com.github.dockerjava.api.model.HostConfig
+import pl.edu.pw.ddm.platform.core.instance.dto.InstanceSetupDto
 import spock.lang.Specification
 
 import java.time.ZoneId
@@ -42,6 +43,32 @@ class LocalInstanceCreatorSpec extends Specification {
                                        "TZ=${ZoneId.systemDefault().id}"]*.toString() }
     }
 
+    def "an instance can be created again with its old id"() {
+        given:
+        def first = create(1)
+        def facade = new InstanceFacade(config, creator(), null, null, new InstanceSetupReader({ throw new IllegalStateException() }), null)
+        def setup = new InstanceSetupDto(type: 'LOCAL_DOCKER', nodes: [
+                new InstanceSetupDto.Node(type: 'master', cpu: 1, memoryInGb: 4, diskInGb: 5),
+                new InstanceSetupDto.Node(type: 'worker', cpu: 1, memoryInGb: 2, diskInGb: 5),
+                new InstanceSetupDto.Node(type: 'worker', cpu: 1, memoryInGb: 2, diskInGb: 5)])
+
+        when:
+        facade.recreate(first, setup)
+
+        then:
+        thrown(IllegalStateException)
+
+        when:
+        config.remove(first)
+        facade.recreate(first, setup)
+
+        then:
+        def nodes = config.get(first).nodes.values()
+        nodes.findAll { it.type == 'worker' }*.memory == [2, 2]
+        nodes.find { it.type == 'master' }.memory == 4
+        nodes.every { it.cpu == 1 && it.disk == 5 && it.name.endsWith(first) }
+    }
+
     def "manual setup defaults internal address to address"() {
         given:
         def request = InstanceFacade.SetupRequest.builder()
@@ -78,9 +105,13 @@ class LocalInstanceCreatorSpec extends Specification {
     }
 
     private String create(int workers) {
+        creator().create(workers, 1, 2, 2, null)
+    }
+
+    private LocalInstanceCreator creator() {
         def client = Stub(DockerClient)
         client.createContainerCmd(_) >> { container() }
-        new LocalInstanceCreator(config, '7000', '7100', { client }).create(workers, 1, 2, 2, null)
+        new LocalInstanceCreator(config, '7000', '7100', { client })
     }
 
     private CreateContainerCmd container() {

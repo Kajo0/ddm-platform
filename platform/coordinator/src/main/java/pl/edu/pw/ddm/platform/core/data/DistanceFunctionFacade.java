@@ -5,11 +5,13 @@ import java.util.Optional;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.NonNull;
+import lombok.SneakyThrows;
 import lombok.Value;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import pl.edu.pw.ddm.platform.core.data.dto.DistanceFunctionDescDto;
+import pl.edu.pw.ddm.platform.core.data.dto.StoredJarDto;
 import pl.edu.pw.ddm.platform.core.instance.InstanceFacade;
 import pl.edu.pw.ddm.platform.core.instance.dto.InstanceAddrDto;
 import pl.edu.pw.ddm.platform.core.util.Json;
@@ -24,8 +26,9 @@ public class DistanceFunctionFacade {
     private final DistanceFunctionLoader distanceFunctionLoader;
     private final DistanceFunctionBroadcaster broadcaster;
 
+    @SneakyThrows
     public String load(@NonNull DistanceFunctionFacade.LoadRequest request) {
-        return distanceFunctionLoader.save(request.file);
+        return distanceFunctionLoader.save(request.file.getOriginalFilename(), request.file.getBytes());
     }
 
     public String broadcast(@NonNull BroadcastRequest request) {
@@ -53,6 +56,19 @@ public class DistanceFunctionFacade {
                 .map(distanceFunctionLoader::getDistanceFunctionDesc)
                 .map(DataDescMapper.INSTANCE::map)
                 .get();
+    }
+
+    public Optional<StoredJarDto> find(@NonNull String nameOrId) {
+        return distanceFunctionLoader.allDistanceFunctionInfo()
+                .values()
+                .stream()
+                .filter(desc -> nameOrId.equals(desc.getId()) || nameOrId.equals(desc.getFunctionName()))
+                .findFirst()
+                .map(desc -> new StoredJarDto(desc.getId(), desc.getOriginalName(), distanceFunctionLoader.load(desc.getId())));
+    }
+
+    public String restore(@NonNull String name, @NonNull byte[] jar) {
+        return distanceFunctionLoader.save(name, jar);
     }
 
     // TODO remove debug

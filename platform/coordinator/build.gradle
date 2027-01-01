@@ -11,6 +11,18 @@ configurations {
     }
 }
 
+springBoot {
+    buildInfo {
+        excludes = ['time']
+        properties {
+            additional.put('commit', providers.exec {
+                commandLine 'git', 'describe', '--always', '--dirty'
+                ignoreExitValue = true
+            }.standardOutput.asText.map { it.trim() ?: 'unknown' })
+        }
+    }
+}
+
 dependencies {
     implementation platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
     annotationProcessor platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)

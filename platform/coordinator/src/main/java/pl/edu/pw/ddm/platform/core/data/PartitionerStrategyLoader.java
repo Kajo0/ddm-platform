@@ -5,13 +5,12 @@ import java.util.List;
 import java.util.Map;
 
 import lombok.Value;
-import org.springframework.web.multipart.MultipartFile;
 import pl.edu.pw.ddm.platform.core.util.ParamDescription;
 import pl.edu.pw.ddm.platform.interfaces.data.strategy.PartitionerStrategy;
 
 interface PartitionerStrategyLoader {
 
-    String save(MultipartFile file);
+    String save(String name, byte[] jar);
 
     File load(String strategyId);
 

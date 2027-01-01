@@ -41,6 +41,12 @@ class ExperimentCommandController {
         return "ok";
     }
 
+    @PostMapping("{id}/recreate")
+    String recreate(@PathVariable String id) {
+        runner.recreate(id);
+        return "ok";
+    }
+
     @GetMapping("remove/{id}")
     String remove(@PathVariable String id) {
         runner.remove(id);

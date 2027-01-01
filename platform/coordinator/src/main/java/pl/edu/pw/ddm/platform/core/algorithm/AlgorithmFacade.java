@@ -1,5 +1,6 @@
 package pl.edu.pw.ddm.platform.core.algorithm;
 
+import java.io.File;
 import java.util.Optional;
 
 import lombok.AccessLevel;
@@ -56,6 +57,14 @@ public class AlgorithmFacade {
                 .map(algorithmLoader::getAlgorithm)
                 .map(AlgorithmDescMapper.INSTANCE::map)
                 .get();
+    }
+
+    public boolean exists(@NonNull String algorithmId) {
+        return algorithmLoader.getAlgorithm(algorithmId) != null;
+    }
+
+    public File file(@NonNull DescriptionRequest request) {
+        return algorithmLoader.load(request.algorithmId);
     }
 
     // TODO remove debug

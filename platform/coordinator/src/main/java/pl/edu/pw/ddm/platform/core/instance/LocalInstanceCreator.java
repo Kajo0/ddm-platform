@@ -50,6 +50,13 @@ class LocalInstanceCreator implements InstanceCreator {
     public String create(int workers, Integer cpuCores, Integer workerMemoryInGb, Integer masterMemoryInGb,
             Integer diskInGb) {
         var instanceId = IdGenerator.instanceId();
+        create(instanceId, workers, cpuCores, workerMemoryInGb, masterMemoryInGb, diskInGb);
+        return instanceId;
+    }
+
+    @Override
+    public void create(String instanceId, int workers, Integer cpuCores, Integer workerMemoryInGb,
+            Integer masterMemoryInGb, Integer diskInGb) {
         var client = clients.get();
 
         // Create network
@@ -160,7 +167,6 @@ class LocalInstanceCreator implements InstanceCreator {
                 new InstanceConfig.InstanceInfo()
         );
         instanceConfig.add(data);
-        return instanceId;
     }
 
     @Override

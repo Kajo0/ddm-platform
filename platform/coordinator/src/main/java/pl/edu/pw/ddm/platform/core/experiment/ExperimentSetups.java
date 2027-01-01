@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
@@ -102,8 +103,9 @@ class ExperimentSetups {
         }
     }
 
-    void removeFiles(Experiment removed, List<Experiment> others) {
+    void removeFiles(ExperimentSetup removed, Collection<Experiment> others) {
         var used = others.stream()
+                .map(Experiment::getSetup)
                 .flatMap(ExperimentSetups::contents)
                 .toList();
         contents(removed)
@@ -117,8 +119,8 @@ class ExperimentSetups {
                 });
     }
 
-    private static Stream<String> contents(Experiment experiment) {
-        return Stream.ofNullable(experiment.getSetup())
+    private static Stream<String> contents(ExperimentSetup recorded) {
+        return Stream.ofNullable(recorded)
                 .flatMap(setup -> setup.getFiles()
                         .stream())
                 .map(StoredFile::getSha256)

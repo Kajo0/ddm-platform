@@ -32,7 +32,11 @@ public class Experiment {
     private List<Partitioning> partitionings = new ArrayList<>();
 
     public enum Status {
-        RUNNING, FINISHED, STOPPED, FAILED
+        QUEUED, RUNNING, FINISHED, STOPPED, FAILED;
+
+        boolean isActive() {
+            return this == QUEUED || this == RUNNING;
+        }
     }
 
     @Data

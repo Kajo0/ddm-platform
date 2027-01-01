@@ -12,6 +12,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import com.google.common.base.Preconditions;
 import jakarta.annotation.PreDestroy;
@@ -53,6 +54,7 @@ class ExperimentRunner {
     private final long checkIntervalMillis;
 
     private final Map<String, Experiment> experiments = new ConcurrentHashMap<>();
+    private final List<Experiment> queue = new CopyOnWriteArrayList<>();
     private final Map<String, String> stopReasons = new ConcurrentHashMap<>();
 
     ExperimentRunner(AlgorithmFacade algorithmFacade, DataFacade dataFacade, ExecutionFacade executionFacade,
@@ -76,10 +78,11 @@ class ExperimentRunner {
 
     synchronized String start(ExperimentRequest request) {
         Experiment experiment = describe(request);
-        Preconditions.checkState(!isBusy(request.getInstanceId()), "This instance already runs an experiment.");
-        Preconditions.checkState(!executionFacade.isRunningOn(request.getInstanceId()),
-                "This instance runs an algorithm now. Wait until it ends.");
         experiment.setSetup(setups.record(experiment));
+        if (nextOn(request.getInstanceId()) != null || isOccupied(request.getInstanceId())) {
+            experiment.setStatus(Experiment.Status.QUEUED);
+            queue.add(experiment);
+        }
 
         experiments.put(experiment.getId(), experiment);
         save(experiment);
@@ -90,7 +93,8 @@ class ExperimentRunner {
     }
 
     void stop(String id) {
-        if (find(id).getStatus() == Experiment.Status.RUNNING) {
+        if (find(id).getStatus()
+                .isActive()) {
             stopReasons.putIfAbsent(id, "Stopped by the user.");
         }
     }
@@ -101,10 +105,11 @@ class ExperimentRunner {
 
     synchronized void remove(String id) {
         Experiment removed = find(id);
-        Preconditions.checkState(removed.getStatus() != Experiment.Status.RUNNING, "Stop the experiment first.");
+        Preconditions.checkState(!removed.getStatus()
+                .isActive(), "Stop the experiment first.");
         storage.remove(id);
         experiments.remove(id);
-        setups.removeFiles(removed, List.copyOf(experiments.values()));
+        setups.removeFiles(removed.getSetup(), experiments.values());
     }
 
     boolean isBusy(String instanceId) {
@@ -129,7 +134,8 @@ class ExperimentRunner {
     void shutdown() {
         experiments.values()
                 .stream()
-                .filter(e -> e.getStatus() == Experiment.Status.RUNNING)
+                .filter(e -> e.getStatus()
+                        .isActive())
                 .forEach(e -> {
                     stopReasons.put(e.getId(), "The coordinator was stopped.");
                     finish(e, Experiment.Status.STOPPED, "The coordinator was stopped.");
@@ -138,7 +144,8 @@ class ExperimentRunner {
 
     private void restore(Experiment experiment) {
         experiments.put(experiment.getId(), experiment);
-        if (experiment.getStatus() == Experiment.Status.RUNNING) {
+        if (experiment.getStatus()
+                .isActive()) {
             finish(experiment, Experiment.Status.STOPPED, "The coordinator was stopped.");
         }
     }
@@ -196,8 +203,63 @@ class ExperimentRunner {
                 .getOriginalName();
     }
 
+    private Experiment nextOn(String instanceId) {
+        return queue.stream()
+                .filter(e -> e.getInstanceId()
+                        .equals(instanceId))
+                .findFirst()
+                .orElse(null);
+    }
+
+    private boolean isOccupied(String instanceId) {
+        return isBusy(instanceId) || executionFacade.isRunningOn(instanceId);
+    }
+
+    private void awaitTurn(Experiment experiment) {
+        Instant lastAnswer = Instant.now();
+        while (experiment.getStatus() == Experiment.Status.QUEUED) {
+            checkStopped(experiment);
+            if (!exists(experiment.getInstanceId())) {
+                throw new IllegalStateException("The instance was removed before this experiment started.");
+            }
+            try {
+                if (begin(experiment)) {
+                    return;
+                }
+                lastAnswer = Instant.now();
+            } catch (RuntimeException e) {
+                if (lastAnswer.plus(NO_ANSWER_LIMIT)
+                        .isBefore(Instant.now())) {
+                    throw e;
+                }
+            }
+            pause();
+        }
+    }
+
+    private synchronized boolean begin(Experiment experiment) {
+        if (nextOn(experiment.getInstanceId()) != experiment || isOccupied(experiment.getInstanceId())) {
+            return false;
+        }
+        ExperimentSetup before = experiment.getSetup();
+        ExperimentSetup now = setups.record(experiment);
+        synchronized (experiment) {
+            if (experiment.getStatus() == Experiment.Status.QUEUED) {
+                experiment.setSetup(now);
+                experiment.setStarted(LocalDateTime.now());
+                experiment.setStatus(Experiment.Status.RUNNING);
+                save(experiment);
+            }
+        }
+        queue.remove(experiment);
+        setups.removeFiles(before, experiments.values());
+        return true;
+    }
+
     private void run(Experiment experiment) {
         try {
+            awaitTurn(experiment);
+            checkStopped(experiment);
             algorithmFacade.broadcast(AlgorithmFacade.BroadcastRequest.builder()
                     .instanceId(experiment.getInstanceId())
                     .algorithmId(experiment.getAlgorithmId())
@@ -230,6 +292,7 @@ class ExperimentRunner {
             log.error("Experiment '{}' failed.", experiment.getId(), e);
             finish(experiment, Experiment.Status.FAILED, messageOf(e));
         } finally {
+            queue.remove(experiment);
             stopReasons.remove(experiment.getId());
         }
     }
@@ -399,7 +462,8 @@ class ExperimentRunner {
 
     private void finish(Experiment experiment, Experiment.Status status, String message) {
         synchronized (experiment) {
-            if (experiment.getStatus() != Experiment.Status.RUNNING) {
+            if (!experiment.getStatus()
+                    .isActive()) {
                 return;
             }
             experiment.getPartitionings()

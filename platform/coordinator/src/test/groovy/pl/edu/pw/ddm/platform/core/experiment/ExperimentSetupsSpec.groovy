@@ -144,7 +144,7 @@ class ExperimentSetupsSpec extends Specification {
         def second = experiment()
 
         when:
-        setups.removeFiles(first, [second, new Experiment()])
+        setups.removeFiles(first.setup, [second, new Experiment()])
 
         then:
         copies() == second.setup.files*.sha256.unique().sort()

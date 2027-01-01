@@ -9,7 +9,7 @@
       </select>
     }
     @case ('number') {
-      <input type="number" step="any" [id]="id" [attr.aria-describedby]="id + '-help'" [placeholder]="defaultText()"
+      <input type="number" [step]="field().step" [id]="id" [attr.aria-describedby]="id + '-help'" [placeholder]="defaultText()"
              [ngModel]="value()" (ngModelChange)="change($event)">
     }
     @default {

@@ -4,4 +4,4 @@ SVM implementation for the single node processing from the [WEKA](https://dl.acm
 
 ## Parameters
 
-See the [sample guide](../../../coordinator/scripts/samples/README.md).
+Described in `WekaClassifier::availableParameters`; the notebook shows them under the uploaded algorithm.

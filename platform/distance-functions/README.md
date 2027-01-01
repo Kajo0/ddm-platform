@@ -8,4 +8,4 @@ This project contains distance functions/similarity measures implementations tha
 |-------------------|-------------|--------------------------------------------------------------------------------------------------|
 | none              | `none`      | n/a                                                                                              |
 | Euclidean         | `euclidean` | [EuclideanDistance.java](./src/main/java/pl/edu/pw/ddm/platform/distfunc/EuclideanDistance.java) |
-| cosine            | `cosine`    | TBD                                                                                              |
+| cosine            | `cosine`    | n/a                                                                                              |

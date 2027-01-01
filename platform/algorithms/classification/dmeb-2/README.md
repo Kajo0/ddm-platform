@@ -4,4 +4,4 @@ Distributed two-level SVM classifier utilizing MEB Clustering and K-NN classifie
 
 ## Parameters
 
-See the [sample guide](../../../coordinator/scripts/samples/README.md).
+Described in `DMeb2::availableParameters`; the notebook shows them under the uploaded algorithm.

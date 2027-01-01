@@ -45,5 +45,5 @@ Divides on four groups of interfaces:
 - Third, introduces [dataset](./src/main/java/pl/edu/pw/ddm/platform/interfaces/data/DataProvider.java) providing
   abstraction of dataset access in algorithm impl.
     - sample in algorithms impl.
-- Fourth, introduces [results](./src/main/java/pl/edu/pw/ddm/platform/interfaces/data/DataProvider.java) providing
+- Fourth, introduces [results](./src/main/java/pl/edu/pw/ddm/platform/interfaces/data/ResultCollector.java) providing
   abstraction of results collector used for gathering results of the algorithms executions

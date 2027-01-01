@@ -21,6 +21,16 @@ form {
   border-top: 1px solid var(--line);
 }
 
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+[role=alert] {
+  color: var(--failed);
+}
+
 h4 {
   margin: 0;
   font-size: 1rem;

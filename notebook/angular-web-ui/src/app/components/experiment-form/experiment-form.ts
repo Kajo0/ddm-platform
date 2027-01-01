@@ -6,11 +6,13 @@ import {MatInput} from '@angular/material/input';
 import {MatMenu, MatMenuItem, MatMenuTrigger} from '@angular/material/menu';
 import {MatOption, MatSelect} from '@angular/material/select';
 import {firstValueFrom} from 'rxjs';
-import {DatasetFacts, startingParams} from '../../logic/described-params';
+import {DatasetFacts, factsOf, startingParams} from '../../logic/described-params';
+import {workers} from '../../logic/instance';
 import {keepChoice} from '../../logic/keep-choice';
-import {Param, toJson} from '../../logic/params';
+import {labelProblem, problemsOf, scopeOf} from '../../logic/limits';
+import {Param, toJson, valuesOf} from '../../logic/params';
 import {
-  copiedRows, DENSE_AND_OUTLIERS, DENSE_AND_OUTLIERS_JAR, PartitioningRow, presetRows, REFERENCE, toChoice
+  copiedRows, DENSE_AND_OUTLIERS, DENSE_AND_OUTLIERS_JAR, PartitioningRow, presetRows, REFERENCE, resetRows, toChoice
 } from '../../logic/partitionings';
 import {readableParams, startingStrategyParams, withDataset} from '../../logic/strategies';
 import {Experiment} from '../../model/experiment-info';
@@ -77,24 +79,33 @@ export class ExperimentForm {
   });
 
   readonly algorithm = computed(() => this.store.algorithm(this.algorithmId() ?? ''), {equal: (a, b) => a?.id === b?.id});
-  readonly dataset = linkedSignal<{ id: string | null; labels: string[] | null }, Dataset>({
-    source: () => ({id: this.trainDataId(), labels: this.store.labels()[this.trainDataId() ?? ''] ?? null}),
-    computation: ({id, labels}, previous) => {
+  readonly dataset = linkedSignal<{ id: string | null; labels: string[] | null; nodes: number | null }, Dataset>({
+    source: () => {
+      const instance = this.store.instance();
+      return {
+        id: this.trainDataId(), labels: this.store.labels()[this.trainDataId() ?? ''] ?? null,
+        nodes: instance && workers(instance)
+      };
+    },
+    computation: ({id, labels, nodes}, previous) => {
       const data = this.store.dataset(id ?? '');
       return {
         id,
         name: data?.originalName ?? '',
-        attributes: data?.attributesAmount ?? null,
-        labels: labels ?? (previous?.value.id === id ? previous.value.labels : null)
+        ...factsOf(data, labels ?? (previous?.value.id === id ? previous.value.labels : null),
+          nodes ?? previous?.value.nodes ?? null)
       };
     },
-    equal: (a, b) => a.id === b.id && a.labels?.join('\n') === b.labels?.join('\n')
+    equal: (a, b) => a.id === b.id && a.nodes === b.nodes && a.labels?.join('\n') === b.labels?.join('\n')
   });
-  readonly params = linkedSignal<Param[]>(() => {
+  private readonly labelCount = computed(() => this.dataset().labels?.length || 3);
+  readonly defaults = computed<Param[]>(() => {
     const algorithm = this.algorithm();
-    return algorithm ? startingParams(algorithm.parameters, algorithm.algorithmType, this.dataset().labels?.length || 3,
+    this.trainDataId();
+    return algorithm ? startingParams(algorithm.parameters, algorithm.algorithmType, this.labelCount(),
       Math.floor(Math.random() * 1_000_000)) : [];
   });
+  readonly params = linkedSignal(() => this.defaults());
   readonly seeded = computed(() => this.params().some(({name, value}) => name === 'seed' && value !== ''));
   readonly random = computed(() => {
     const described = this.algorithm()?.parameters;
@@ -110,11 +121,20 @@ export class ExperimentForm {
   });
   readonly seed = signal<number | null>(1);
 
-  readonly rows = linkedSignal<PartitioningRow[]>(() => presetRows(this.dataset(), this.dataset().name));
+  readonly presets = computed(() => presetRows(this.dataset(), this.dataset().name));
+  readonly rows = linkedSignal<PartitioningRow[]>(() => this.presets());
+  readonly changed = computed(() => JSON.stringify(resetRows(this.rows(), this.presets())) !== JSON.stringify(this.rows()));
   readonly edited = signal<string | null>(null);
+  readonly editedScope = computed(() => {
+    const row = this.rows().find(({code}) => code === this.edited());
+    return row ? scopeOf(this.store.strategy(row.strategy)?.parameters ?? null, row.params, this.dataset()) : this.dataset();
+  });
   readonly strategies = computed(() => [...this.store.builtInStrategies(), ...this.store.strategies()]);
 
   readonly selected = computed(() => this.rows().filter(row => row.selected && this.store.strategy(row.strategy)));
+  readonly problems = computed(() => Object.fromEntries(this.selected()
+    .map(row => [row.code, Object.entries(problemsOf(this.store.strategy(row.strategy)!.parameters, row.params, this.dataset()))] as const)
+    .filter(([, problems]) => problems.length)));
   readonly total = computed(() => this.selected().length * (this.runs() ?? 0));
   readonly withoutReference = computed(() => !this.selected().some(row => row.strategy === REFERENCE));
   readonly blocked = computed(() => {
@@ -130,12 +150,24 @@ export class ExperimentForm {
     if (this.algorithm()!.algorithmType === 'classification' && !this.testDataId()) {
       return 'Classification needs test data.';
     }
+    const unusable = labelProblem(this.algorithm()!, this.store.dataset(this.trainDataId()!));
+    if (unusable) {
+      return unusable;
+    }
+    if (this.invalid()) {
+      return 'Correct the parameters of the algorithm first.';
+    }
+    const wrong = Object.keys(this.problems());
+    if (wrong.length) {
+      return `Correct or untick ${wrong.join(', ')} first.`;
+    }
     if (!this.selected().length) {
       return 'Choose at least one partitioning.';
     }
     return (this.runs() ?? 0) >= 1 && Number.isInteger(this.runs()) ? '' : 'Enter how many runs to do.';
   });
-  readonly invalid = computed(() => !!this.editor()?.error());
+  private readonly invalid = computed(() => !!this.editor()?.error()
+    || Object.keys(problemsOf(this.algorithm()?.parameters ?? null, valuesOf(this.params()), this.dataset())).length > 0);
 
   constructor() {
     effect(() => {
@@ -148,6 +180,19 @@ export class ExperimentForm {
 
   change(code: string, part: Partial<PartitioningRow>): void {
     this.rows.update(rows => rows.map(row => row.code === code ? {...row, ...part} : row));
+  }
+
+  resetPartitionings(): void {
+    this.rows.set(resetRows(this.rows(), this.presets()));
+  }
+
+  presetOf(row: PartitioningRow): PartitioningRow | undefined {
+    return this.presets().find(({code}) => code === row.code);
+  }
+
+  sameAsPreset(row: PartitioningRow): boolean {
+    const preset = this.presetOf(row)!;
+    return preset.name === row.name && JSON.stringify(toChoice(preset)) === JSON.stringify(toChoice(row));
   }
 
   setParam(row: PartitioningRow, name: string, value: string): void {
@@ -219,7 +264,7 @@ export class ExperimentForm {
     this.params.set(Object.entries(params).map(([name, value]) => ({name, value})));
     this.runs.set(experiment.runs);
     this.seed.set(experiment.seed ?? null);
-    this.rows.set(copiedRows(experiment.partitionings, presetRows(this.dataset(), this.dataset().name)));
+    this.rows.set(copiedRows(experiment.partitionings, this.presets()));
     this.edited.set(null);
   }
 

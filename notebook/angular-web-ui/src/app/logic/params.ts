@@ -4,6 +4,10 @@ export interface Param {
   own?: boolean;
 }
 
+export function valuesOf(params: Param[]): Record<string, string> {
+  return Object.fromEntries(params.filter(({name}) => name.trim()).map(({name, value}) => [name.trim(), value]));
+}
+
 export function toJson(params: Param[]): string {
   return JSON.stringify(Object.fromEntries(params
     .filter(param => param.name.trim() && param.value !== '')

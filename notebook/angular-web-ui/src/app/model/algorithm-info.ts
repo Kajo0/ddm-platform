@@ -17,5 +17,6 @@ export interface AlgorithmInfo {
   parameters: ParamInfo[] | null;
   onlyNumerical: boolean;
   onlyNominal: boolean;
+  onlyNumericLabels?: boolean;
   onlySingleNode: boolean;
 }

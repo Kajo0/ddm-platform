@@ -4,9 +4,11 @@ import {MatButton} from '@angular/material/button';
 import {MatFormField, MatLabel} from '@angular/material/form-field';
 import {MatOption, MatSelect} from '@angular/material/select';
 import {firstValueFrom} from 'rxjs';
-import {startingParams} from '../../logic/described-params';
+import {factsOf, startingParams} from '../../logic/described-params';
+import {workers} from '../../logic/instance';
 import {keepChoice} from '../../logic/keep-choice';
-import {Param, toJson} from '../../logic/params';
+import {labelProblem, problemsOf} from '../../logic/limits';
+import {Param, toJson, valuesOf} from '../../logic/params';
 import {ExperimentStore, isActive} from '../../services/experiment.store';
 import {RestService} from '../../services/rest.service';
 import {ActionNote} from '../action-note/action-note';
@@ -50,14 +52,20 @@ export class RunStep {
   readonly classification = computed(() => this.algorithm()?.algorithmType === 'classification');
   private readonly labels = computed(() => {
     const counts = this.store.instance()?.info.dataScatter[this.trainDataId() ?? '']?.labelCounts;
-    return new Set(Object.values(counts ?? {}).flatMap(node => Object.keys(node))).size || 3;
+    return counts ? [...new Set(Object.values(counts).flatMap(node => Object.keys(node)))] : null;
   });
-  readonly params = linkedSignal<Param[]>(() => {
+  private readonly labelCount = computed(() => this.labels()?.length || 3);
+  readonly facts = computed(() => {
+    const instance = this.store.instance();
+    return factsOf(this.store.dataset(this.trainDataId() ?? ''), this.labels(), instance && workers(instance));
+  });
+  readonly defaults = computed<Param[]>(() => {
     const algorithm = this.algorithm();
     return algorithm
-      ? startingParams(algorithm.parameters, algorithm.algorithmType, this.labels(), Math.floor(Math.random() * 1_000_000))
+      ? startingParams(algorithm.parameters, algorithm.algorithmType, this.labelCount(), Math.floor(Math.random() * 1_000_000))
       : [];
   });
+  readonly params = linkedSignal(() => this.defaults());
 
   readonly available = computed(() => this.store.ready() && this.algorithms().length > 0 && this.data().length > 0);
   readonly running = computed(() => this.store.runs()
@@ -72,9 +80,14 @@ export class RunStep {
     if (this.running()) {
       return 'An instance runs one algorithm at a time.';
     }
-    return this.classification() && !this.testDataId() ? 'Classification needs test data.' : '';
+    if (this.classification() && !this.testDataId()) {
+      return 'Classification needs test data.';
+    }
+    const unusable = labelProblem(this.algorithm()!, this.store.dataset(this.trainDataId() ?? ''));
+    return unusable || (this.invalid() ? 'Correct the parameters first.' : '');
   });
-  readonly invalid = computed(() => !!this.editor()?.error());
+  private readonly invalid = computed(() => !!this.editor()?.error()
+    || Object.keys(problemsOf(this.algorithm()?.parameters ?? null, valuesOf(this.params()), this.facts())).length > 0);
 
   start(): Promise<void> {
     return this.action.run('Starting the run', async () => {

@@ -47,4 +47,32 @@ describe('ParamsEditor', () => {
     expect(names()).toBe(1);
   });
 
+  it('points at a value that is not possible, also one written as JSON', () => {
+    const limited: ParamInfo[] = [{...described[0], limits: [{relation: '>=', value: '1'}]}];
+    const fixture = render([{name: 'b', value: '-100'}], limited);
+    const alerts = () => [...fixture.nativeElement.querySelectorAll('[role=alert]')].map(item => item.textContent.trim());
+    expect(alerts()).toEqual(['-100 is not possible here. Allowed: at least 1.']);
+
+    fixture.componentInstance.toggleText();
+    fixture.componentInstance.editText('{"b": -5}');
+    fixture.detectChanges();
+    expect(alerts()).toEqual(['b: -5 is not possible here. Allowed: at least 1.']);
+
+    fixture.componentInstance.editText('{}');
+    fixture.detectChanges();
+    expect(alerts()).toEqual(['b: Enter a value.']);
+  });
+
+  it('goes back to the defaults, also in JSON', () => {
+    const fixture = render([{name: 'b', value: '7'}], described);
+    fixture.componentRef.setInput('defaults', [{name: 'b', value: '2'}]);
+    fixture.componentInstance.toggleText();
+
+    fixture.componentInstance.reset();
+
+    expect(fixture.componentInstance.params()).toEqual([{name: 'b', value: '2'}]);
+    expect(fixture.componentInstance.text()).toContain('"b": "2"');
+    expect(fixture.componentInstance.unchanged()).toBe(true);
+  });
+
 });

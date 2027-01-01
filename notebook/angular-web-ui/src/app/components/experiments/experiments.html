@@ -1,0 +1,46 @@
+<app-step-panel section="experiments" heading="Experiments">
+  <p class="soft text">
+    An experiment runs one algorithm many times on many partitionings of the same data, and compares them with uniform data.
+    It sends the algorithm and the data to the nodes itself. The coordinator runs it, so this page can be closed.
+  </p>
+  <details id="new-experiment" [open]="open()" (toggle)="open.set($any($event.target).open)">
+    <summary>New experiment</summary>
+    <app-experiment-form (started)="started($event)"/>
+  </details>
+
+  @if (rows().length) {
+    <div class="scroll list" tabindex="0" role="region" aria-label="Experiments">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Algorithm</th>
+            <th scope="col">Status</th>
+            <th scope="col">Data</th>
+            <th scope="col" class="number">Workers</th>
+            <th scope="col" class="number">Partitionings</th>
+            <th scope="col" class="number">Runs</th>
+            <th scope="col" class="number">Started</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.experiment.id) {
+            <tr [class.selected]="row.experiment.id === store.experiment()?.id" (click)="store.selectedExperimentId.set(row.experiment.id)">
+              <td>
+                <button type="button" [attr.aria-pressed]="row.experiment.id === store.experiment()?.id">{{ row.experiment.algorithmName }}</button>
+              </td>
+              <td [class]="row.status.style">{{ row.status.text }}</td>
+              <td>{{ row.experiment.trainDataName }}</td>
+              <td class="number">{{ row.experiment.workers }}</td>
+              <td class="number">{{ row.experiment.partitionings.length }}</td>
+              <td class="number">{{ row.progress.done }} of {{ row.progress.total }}</td>
+              <td class="number">{{ row.experiment.started | date: 'd MMM y, HH:mm' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  @if (store.experiment(); as experiment) {
+    <app-experiment-summary [experiment]="experiment" (copy)="copy(experiment)"/>
+  }
+</app-step-panel>

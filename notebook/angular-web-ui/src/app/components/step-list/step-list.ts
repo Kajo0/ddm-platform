@@ -1,4 +1,5 @@
 import {Component, computed, inject} from '@angular/core';
+import {progress} from '../../logic/experiment-summary';
 import {HEALTH_TEXT, workers} from '../../logic/instance';
 import {Section} from '../../logic/steps';
 import {ExperimentStore, isActive} from '../../services/experiment.store';
@@ -30,6 +31,18 @@ export class StepList {
       {section: 'algorithm', name: 'Algorithm', state: this.algorithm(), done: done.algorithm},
       {section: 'run', name: 'Run', state: this.run()}
     ];
+  });
+
+  readonly experiments = computed<Step>(() => {
+    const running = this.store.experiments().find(({status}) => status === 'RUNNING');
+    const count = this.store.experiments().length;
+    const {done, total} = running ? progress(running) : {done: 0, total: 0};
+    return {
+      section: 'experiments',
+      name: 'Experiments',
+      busy: !!running,
+      state: running ? `${done} of ${total} runs` : count === 1 ? '1 experiment' : count ? `${count} experiments` : 'None yet'
+    };
   });
 
   readonly results = computed<Step>(() => {
@@ -67,6 +80,9 @@ export class StepList {
   }
 
   private run(): string {
+    if (this.store.busy()) {
+      return 'An experiment is running';
+    }
     const done = this.store.done();
     return done.data && done.algorithm && this.store.ready() ? 'Ready to start' : 'Needs the steps above';
   }

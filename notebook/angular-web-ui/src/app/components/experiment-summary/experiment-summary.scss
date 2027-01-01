@@ -1,0 +1,73 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  --chart-surface: var(--page);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .25rem 1rem;
+
+  h3 {
+    font-size: 1.25rem;
+  }
+}
+
+.message {
+  overflow-wrap: anywhere;
+
+  &.failed {
+    padding-left: .75rem;
+    border-left: 3px solid var(--failed);
+  }
+}
+
+.params-line {
+  max-width: 80ch;
+  overflow-wrap: anywhere;
+}
+
+.measure {
+  display: grid;
+  gap: .25rem;
+  width: 14rem;
+  font-weight: 600;
+}
+
+.all {
+  max-height: none;
+}
+
+.name {
+  margin-left: .5rem;
+}
+
+.wrap {
+  white-space: normal;
+}
+
+.text {
+  max-width: 80ch;
+}
+
+.chosen {
+  padding-top: 1rem;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.5rem 3rem;
+}
+
+@media (max-width: 1150px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

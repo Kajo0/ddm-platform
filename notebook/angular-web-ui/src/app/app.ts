@@ -3,6 +3,7 @@ import {MatButton} from '@angular/material/button';
 import {CONFIG} from './config';
 import {AlgorithmStep} from './components/algorithm-step/algorithm-step';
 import {DataStep} from './components/data-step/data-step';
+import {Experiments} from './components/experiments/experiments';
 import {InstanceStep} from './components/instance-step/instance-step';
 import {RunDetails} from './components/run-details/run-details';
 import {RunStep} from './components/run-step/run-step';
@@ -13,7 +14,7 @@ import {ExperimentStore} from './services/experiment.store';
 
 @Component({
   selector: 'app-root',
-  imports: [MatButton, InstanceStep, DataStep, AlgorithmStep, RunStep, RunsTable, RunDetails, StepList, StepPanel],
+  imports: [MatButton, InstanceStep, DataStep, AlgorithmStep, RunStep, Experiments, RunsTable, RunDetails, StepList, StepPanel],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })

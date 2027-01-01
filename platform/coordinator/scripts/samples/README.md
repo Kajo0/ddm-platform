@@ -46,6 +46,9 @@ The values below work for `iris_numeric.data` on 3 workers.
 | `concept-shift` | `shifts` 2, `label` 77 | Similar samples under different labels |
 | `dense-and-outliers`, after uploading its jar | `densePercent` 0.7, *Distance function* euclidean | Typical samples and outliers on different nodes |
 
+To compare many of them at once, use *Experiments*. It fills in the 11 partitionings of the thesis, and for the files above also the
+attribute and the label the script uses.
+
 Scatter test data as *Test data*: it is divided equally and needs no strategy. Values for the other datasets are in the function
 `schedule` in [`dev_setup.py`](../dev_setup.py), one block per dataset.
 

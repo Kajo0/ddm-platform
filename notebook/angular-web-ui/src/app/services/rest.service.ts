@@ -7,6 +7,7 @@ import {
   DataConfig, DatasetPreview, DistanceFunctionConfig, PartitionStrategyConfig, PreviewPart, StrategyInfo
 } from '../model/data-info';
 import {Execution, ExecutionInfo, ExecutionStats, Metrics} from '../model/execution-info';
+import {Experiment, ExperimentRequest} from '../model/experiment-info';
 import {InstanceConfig} from '../model/instance-info';
 
 export interface DataUpload {
@@ -170,6 +171,30 @@ export class RestService {
 
   executionStop(executionId: string): Observable<string> {
     return this.http.get(`${this.baseUrl}/execution/stop/${executionId}`, {responseType: 'text'});
+  }
+
+  experimentLoadInfo(): Observable<Experiment[]> {
+    return this.http.get<Experiment[]>(`${this.baseUrl}/experiment/info`);
+  }
+
+  experimentGet(id: string): Observable<Experiment> {
+    return this.http.get<Experiment>(`${this.baseUrl}/experiment/${id}`);
+  }
+
+  experimentStart(experiment: ExperimentRequest): Observable<string> {
+    return this.http.post(`${this.baseUrl}/experiment/start`, experiment, {responseType: 'text'});
+  }
+
+  experimentStop(id: string): Observable<string> {
+    return this.http.get(`${this.baseUrl}/experiment/stop/${id}`, {responseType: 'text'});
+  }
+
+  experimentRemove(id: string): Observable<string> {
+    return this.http.get(`${this.baseUrl}/experiment/remove/${id}`, {responseType: 'text'});
+  }
+
+  experimentCsvUrl(id: string): string {
+    return `${this.baseUrl}/experiment/${id}/csv`;
   }
 
   resultsValidate(executionId: string, metrics: string[]): Observable<Metrics> {

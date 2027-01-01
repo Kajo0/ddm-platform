@@ -1,0 +1,135 @@
+<div class="head">
+  <h3>{{ experiment().algorithmName }} on {{ experiment().trainDataName }}, {{ experiment().workers }} workers</h3>
+  <span role="status">
+    <span [class]="status().style">{{ status().text }}</span>, {{ progress().done }} of {{ progress().total }} runs{{ left() ? ', ' + left() : '' }}
+  </span>
+</div>
+@if (experiment().message) { <p class="message" [class.failed]="experiment().status === 'FAILED'">{{ experiment().message }}</p> }
+<p class="soft params-line">
+  {{ params() || 'No parameters' }}@if (experiment().testDataName) {. Test data: {{ experiment().testDataName }}}@if (experiment().seed !== null) {. Partitioning seed: {{ experiment().seed }}}
+</p>
+<div class="actions">
+  @if (running()) { <button matButton="outlined" [disabled]="!!action.busy()" (click)="stop()">Stop experiment</button> }
+  <button matButton="outlined" (click)="copy.emit()">Copy settings</button>
+  <a matButton="outlined" [href]="csvUrl()" download>Download CSV</a>
+  @if (!running()) { <button matButton [disabled]="!!action.busy()" (click)="remove()">Remove</button> }
+</div>
+
+@if (measures().length > 1) {
+  <label class="measure">Quality measure
+    <select class="plain" [(ngModel)]="measure">
+      @for (item of measures(); track item) { <option [value]="item">{{ metricName(item) }}</option> }
+    </select>
+  </label>
+}
+<app-run-dots [rows]="rows()" [measure]="metricName(measure())" [(selected)]="code"/>
+
+<div class="scroll all" tabindex="0" role="region" aria-label="Summary by partitioning">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Partitioning</th>
+        <th scope="col" class="number">Runs</th>
+        <th scope="col" class="number">{{ metricName(measure()) }}, mean ± SD</th>
+        <th scope="col" class="number">Min to max</th>
+        <th scope="col">Against uniform</th>
+        <th scope="col" class="number">Time, mean ± SD</th>
+        <th scope="col" class="number">Models sent, of data</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track row.partitioning.code) {
+        <tr [class.selected]="row.partitioning.code === code()" (click)="select(row.partitioning.code)">
+          <td>
+            <button type="button" [attr.aria-expanded]="row.partitioning.code === code()">{{ row.partitioning.code }}</button>
+            <span class="soft name">{{ row.partitioning.name }}</span>
+          </td>
+          <td class="number">
+            {{ row.finished }}@if (row.failed) {<span class="status-failed">, {{ row.failed }} failed</span>}
+          </td>
+          @if (row.partitioning.message) {
+            <td colspan="5" class="status-failed wrap">Not created: {{ row.partitioning.message }}</td>
+          } @else {
+            <td class="number">@if (row.values.length < row.finished) {<span class="soft">{{ row.finished - row.values.length }} n/a </span>}@if (row.mean !== null) {{{ row.mean.toFixed(3) }}@if (row.deviation !== null) { ± {{ row.deviation.toFixed(3) }}}}</td>
+            <td class="number">@if (row.min !== null) {{{ row.min.toFixed(3) }} to {{ row.max!.toFixed(3) }}}</td>
+            <td>
+              @if (row.reference) {
+                <span class="soft">reference</span>
+              } @else if (row.difference !== null) {
+                {{ signed(row.difference, 1) }} pp, {{ impactText[row.impact!] }}
+              } @else if (!compared()) {
+                <span class="soft">no uniform data</span>
+              }
+            </td>
+            <td class="number">
+              @if (row.time !== null) {
+                {{ duration(row.time) }}@if (row.timeDeviation !== null) { ± {{ duration(row.timeDeviation) }}}@if (row.timeChange !== null) {<span class="soft">, {{ signed(row.timeChange * 100, 0) }}%</span>}
+              }
+            </td>
+            <td class="number">
+              @if (row.bytes !== null) {{{ bytes(row.bytes) }}@if (row.share !== null) {<span class="soft">, {{ formatShare(row.share) }}</span>}}
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+@if (compared()) {
+  <p class="soft text">
+    Against uniform: difference of the means in percentage points (pp). Up to 2 is no impact, worse by less than 5 is low, by less than 10
+    medium, by 10 or more high. Time is compared with uniform in percent.
+  </p>
+}
+
+@if (chosen(); as row) {
+  <section class="stack chosen">
+    <div>
+      <h3>{{ row.partitioning.code }}, {{ row.partitioning.name }}</h3>
+      <p class="soft params-line">
+        {{ row.partitioning.strategy }}@if (row.partitioning.strategyParams) {, {{ readableParams(row.partitioning.strategyParams) }}}@if (row.partitioning.distanceFunction) {, {{ row.partitioning.distanceFunction }}}
+      </p>
+    </div>
+    <div class="columns">
+      <div class="stack">
+        @if (row.partitioning.labelCounts; as counts) {
+          <app-label-spread [counts]="counts"/>
+          @if (changesFeatures()) {
+            <p class="soft">This strategy also changes what the samples look like. Label counts show only part of it.</p>
+          }
+        } @else {
+          <p class="soft">No label counts for this partitioning.</p>
+        }
+      </div>
+      @if (row.partitioning.runs.length) {
+        <div class="scroll" tabindex="0" role="region" aria-label="Runs on this partitioning">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Run</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="number">{{ metricName(measure()) }}</th>
+                <th scope="col" class="number">Time</th>
+                <th scope="col" class="number">Seed</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (run of row.partitioning.runs; track $index) {
+                @let state = runStatus(run.status);
+                <tr [class.selected]="!!run.executionId && run.executionId === runId()" (click)="open(run)">
+                  <td><button type="button" [disabled]="!run.executionId" [title]="run.started | date: 'd MMM y, HH:mm:ss'">{{ $index + 1 }}</button></td>
+                  <td [class]="state.style" [title]="run.message ?? ''">{{ state.text }}</td>
+                  <td class="number">{{ run.status === 'FINISHED' ? measured(run, measure())?.toFixed(4) ?? 'n/a' : '' }}</td>
+                  <td class="number">{{ typeof run.processingTime === 'number' ? duration(run.processingTime) : '' }}</td>
+                  <td class="number">{{ run.seed }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </section>
+}
+<app-action-note [action]="action"/>
+@if (run(); as details) { <app-run-details [run]="details"/> }

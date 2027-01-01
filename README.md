@@ -122,6 +122,26 @@ means that less was sent than by copying all data to one place.
 To compare algorithms or strategies, scatter or send another one and run again: all runs stay in the table until the
 coordinator stops.
 
+### Run an experiment
+
+*Experiments* runs one algorithm many times on many partitionings of the same data and compares them with uniform data. It needs
+an instance that is ready, a loaded dataset and an uploaded algorithm. It scatters the data and sends the algorithm itself.
+
+1. Open *Experiments*, *New experiment*, select the algorithm and the training data, for classification also the test data.
+2. The 11 partitionings of the thesis are filled in for your dataset. Untick or edit them, or add your own. `cs-dao` needs
+   `dense-and-outliers-strategy.jar`: choose *Upload jar* next to it.
+3. Set *Runs per partitioning* and choose *Start experiment*. It starts as 30 for algorithms with a `seed` and 1 for the others.
+
+Every partitioning is created once and used by all its runs. The seed of the algorithm grows by 1 with every run. The coordinator
+runs the experiment, so the page can be closed. The instance cannot be used for anything else until the experiment ends.
+
+![Summary of an experiment](./readme-img/7_experiment.png)
+
+Select a partitioning to see its label spread and single runs. *Copy settings* starts a new experiment from an old one and
+*Download CSV* gives one row per run. Experiments are saved in `~/ddm-experiments` (`paths.experiments` in
+[`application.yml`](./platform/coordinator/src/main/resources/application.yml)) and stay after a restart. Logs and stage times of
+their runs are kept only until the coordinator stops.
+
 ## 4. Stop
 
 First remove the instances: `python3 dev_setup.py clear`, or *Destroy* in the notebook. Then press Ctrl+C in the coordinator

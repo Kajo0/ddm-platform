@@ -148,6 +148,11 @@ Select a partitioning to see its label spread and single runs. *Copy settings* s
 [`application.yml`](./platform/coordinator/src/main/resources/application.yml)) and stay after a restart. Logs and stage times of
 their runs are kept only until the coordinator stops.
 
+An experiment also saves its setup: nodes, CPU, memory and disk, the computer, Java and platform versions, and copies of its data and
+jars (in `~/ddm-experiments/files`, one copy of every file). When its instance is gone, *Recreate instance* creates it again with the
+same id and settings and loads the files. Then choose *Copy settings* to run the experiment again. Experiments from before this was
+added cannot be recreated. CPU is a priority between containers, not a limit, so times depend on what else the computer does.
+
 ## 4. Stop
 
 First remove the instances: `python3 dev_setup.py clear`, or *Destroy* in the notebook. Then press Ctrl+C in the coordinator

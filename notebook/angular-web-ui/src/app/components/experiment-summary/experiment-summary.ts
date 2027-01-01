@@ -5,11 +5,12 @@ import {MatButton} from '@angular/material/button';
 import {MatDialog} from '@angular/material/dialog';
 import {firstValueFrom} from 'rxjs';
 import {measured, progress, Subject, summarise, timeLeft} from '../../logic/experiment-summary';
-import {formatBytes, formatDuration, formatShare, signed} from '../../logic/format';
+import {canRecreate, computerText, nodesText} from '../../logic/experiment-setup';
+import {formatBytes, formatDuration, formatShare, shortId, signed} from '../../logic/format';
 import {metricName, metricsFor} from '../../logic/results';
 import {runStatus} from '../../logic/run-status';
 import {readableParams} from '../../logic/strategies';
-import {Experiment, ExperimentRun} from '../../model/experiment-info';
+import {Experiment, ExperimentRun, RecordedFile} from '../../model/experiment-info';
 import {ExperimentStore} from '../../services/experiment.store';
 import {RestService} from '../../services/rest.service';
 import {ActionNote} from '../action-note/action-note';
@@ -43,6 +44,11 @@ export class ExperimentSummary {
   readonly readableParams = readableParams;
   readonly metricName = metricName;
   readonly signed = signed;
+  readonly shortId = shortId;
+  readonly formatBytes = formatBytes;
+  readonly fileKinds: Record<RecordedFile['kind'], string> = {
+    DATA: 'Data', ALGORITHM: 'Algorithm', STRATEGY: 'Partitioning strategy', DISTANCE_FUNCTION: 'Distance function'
+  };
   readonly runStatus = runStatus;
   readonly measured = measured;
 
@@ -56,6 +62,10 @@ export class ExperimentSummary {
   });
   readonly params = computed(() => Object.entries(this.experiment().params)
     .sort(([a], [b]) => a.localeCompare(b)).map(([name, value]) => `${name}=${value}`).join(', '));
+  readonly nodes = computed(() => nodesText(this.experiment()));
+  readonly computer = computed(() => this.experiment().setup ? computerText(this.experiment().setup!) : '');
+  readonly node = computed(() => this.experiment().setup?.instance.nodes.find(({java}) => java) ?? null);
+  readonly recreatable = computed(() => canRecreate(this.experiment(), this.store.instances()));
   readonly csvUrl = computed(() => this.rest.experimentCsvUrl(this.id()));
 
   readonly measures = computed(() => metricsFor(this.experiment().algorithmType));
@@ -118,6 +128,14 @@ export class ExperimentSummary {
         throw new Error(run.status === 'STARTED' ? 'This run is only starting. Select it again in a moment.'
           : 'The coordinator no longer has the details of this run. They are kept until it restarts.');
       }
+    });
+  }
+
+  recreate(): Promise<void> {
+    const experiment = this.experiment();
+    return this.action.run('Recreating the instance', async () => {
+      await this.store.recreateInstance(experiment);
+      return `Instance ${shortId(experiment.instanceId)} is back with the files of this experiment. Choose Copy settings to run it again.`;
     });
   }
 

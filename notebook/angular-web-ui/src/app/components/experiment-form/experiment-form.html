@@ -24,7 +24,7 @@
       <mat-select name="distance" [ngModel]="distance()" (ngModelChange)="chosenDistance.set($event)">
         <mat-option value="euclidean">euclidean</mat-option>
         <mat-option value="none">None</mat-option>
-        @for (item of distanceFunctions(); track item.id) { <mat-option [value]="item.id">{{ item.functionName }}</mat-option> }
+        @for (item of store.distanceFunctions(); track item.id) { <mat-option [value]="item.id">{{ item.functionName }}</mat-option> }
       </mat-select>
     </mat-form-field>
   </div>
@@ -150,6 +150,7 @@
     @if (selected().length && withoutReference()) {
       <p class="soft">Without uniform data there is nothing to compare the results with.</p>
     }
+    @if (differs()) { <p class="soft">{{ differs() }} Times can differ.</p> }
     <div class="actions">
       <button matButton="filled" [disabled]="!!blocked() || !!starting.busy()">Start experiment</button>
       @if (blocked()) { <span class="soft">{{ blocked() }}</span> }

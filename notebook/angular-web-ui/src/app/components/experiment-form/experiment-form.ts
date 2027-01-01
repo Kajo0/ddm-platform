@@ -7,6 +7,7 @@ import {MatMenu, MatMenuItem, MatMenuTrigger} from '@angular/material/menu';
 import {MatOption, MatSelect} from '@angular/material/select';
 import {firstValueFrom} from 'rxjs';
 import {DatasetFacts, factsOf, startingParams} from '../../logic/described-params';
+import {difference} from '../../logic/experiment-setup';
 import {workers} from '../../logic/instance';
 import {keepChoice} from '../../logic/keep-choice';
 import {labelProblem, problemsOf, scopeOf} from '../../logic/limits';
@@ -64,18 +65,17 @@ export class ExperimentForm {
   readonly choiceOf = toChoice;
   readonly shared = SHARED;
 
+  private readonly copied = signal<Experiment | null>(null);
+  readonly differs = computed(() => difference(this.copied()?.setup, this.store.instance()));
+
   readonly algorithmId = keepChoice(() => this.store.algorithms().map(algorithm => algorithm.id));
   readonly trainDataId = keepChoice(() => this.store.data().map(data => data.id));
   readonly chosenTestDataId = signal<string | null>(null);
   readonly testDataId = computed(() => this.store.dataset(this.chosenTestDataId() ?? '') ? this.chosenTestDataId() : null);
   readonly chosenDistance = signal('euclidean');
-  readonly distanceFunctions = computed(() => {
-    const sent = this.store.instance()?.info.distanceFunctionScatter ?? [];
-    return this.store.distanceFunctions().filter(item => sent.includes(item.id));
-  });
   readonly distance = computed(() => {
     const value = this.chosenDistance();
-    return value === 'none' || this.distanceFunctions().some(({id}) => id === value) ? value : 'euclidean';
+    return value === 'none' || this.store.distanceFunctions().some(({id}) => id === value) ? value : 'euclidean';
   });
 
   readonly algorithm = computed(() => this.store.algorithm(this.algorithmId() ?? ''), {equal: (a, b) => a?.id === b?.id});
@@ -244,6 +244,10 @@ export class ExperimentForm {
   }
 
   async copy(experiment: Experiment): Promise<void> {
+    this.copied.set(experiment);
+    if (this.store.instances().some(({id}) => id === experiment.instanceId)) {
+      this.store.selectedInstanceId.set(experiment.instanceId);
+    }
     const data = this.store.dataset(experiment.trainDataId)
       ?? this.store.data().find(({originalName}) => originalName === experiment.trainDataName);
     const algorithm = this.store.algorithm(experiment.algorithmId)
@@ -270,7 +274,7 @@ export class ExperimentForm {
 
   start(): Promise<void> {
     return this.starting.run('Starting the experiment', async () => {
-      const own = this.distanceFunctions().some(({id}) => id === this.distance());
+      const own = this.store.distanceFunctions().some(({id}) => id === this.distance());
       const params: Record<string, string> = JSON.parse(toJson(this.params()));
       if (!Object.keys(params).some(name => name.startsWith('distanceFunction'))) {
         params[own ? 'distanceFunctionId' : 'distanceFunctionName'] = this.distance();
@@ -286,6 +290,7 @@ export class ExperimentForm {
         partitionings: this.selected().map(toChoice)
       }));
       await this.store.loadExperiment(id);
+      this.copied.set(null);
       this.started.emit(id);
     });
   }

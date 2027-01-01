@@ -103,3 +103,19 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.setup dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: .25rem 1.5rem;
+  margin: .5rem 0 0;
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}

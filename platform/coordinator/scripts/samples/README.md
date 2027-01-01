@@ -38,7 +38,7 @@ The values below work for `iris_numeric.data` on 3 workers.
 | Strategy | Parameters | What the nodes get |
 |---|---|---|
 | `uniform` | none | The same number of random samples |
-| `separate-labels` | none | One label per node |
+| `separate-labels` | none; `labels` is optional and sets the labels of every node | One label per node |
 | `most-of-one-plus-some` | `additionalClassesNumber` 2, `emptyWorkerFill` 1, `fillEmptyButPercent` 0.8, `additionalClassesPercent` 0.05 | Mostly one label and a little of the others |
 | `unbalancedness` | `proportional` 1, `nodeThreshold` 1, `unbalancedness` 0.1 | One node has ten times more data than the others |
 | `covariate-shift` | `attribute` 0, `shift` 0.3, `splits` 3, `method` 0 | Different ranges of attribute 0 |

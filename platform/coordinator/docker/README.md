@@ -1,11 +1,8 @@
-# Build commands
+# Worker images
 
-## master
 ```bash
-docker image build -t ddm-platform-master ./master
+./prepareImages.sh
 ```
 
-## worker
-```bash
-docker image build -t ddm-platform-worker ./worker
-```
+It builds the node agent and the app runner, copies their jars into `master/apps` and `worker/apps`, and builds the images
+`ddm-platform-master` and `ddm-platform-worker`. Run it again after changing `node-agent` or `app-runner-java`.

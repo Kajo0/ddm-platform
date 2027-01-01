@@ -4,19 +4,16 @@ For a normal start follow the [main README](../../README.md). This page describe
 
 Coordinator app by default works with profile `instance-local-docker` using local docker creation for workers
 
-To run app use build and run command from `platform/`:
-`./gradlew :coordinator:bootJar; java -jar ./coordinator/build/libs/coordinator-0.0.1-SNAPSHOT.jar`
-or use gradle wrapper to run `./gradlew :coordinator:bootRun`. Second option is preferred due to current classloader issues.
+Run it from `platform/` with `./gradlew :coordinator:bootRun`. The jar built with `./gradlew :coordinator:bootJar` also starts, but
+uploaded jars do not load correctly there.
 
-Due to issue with `@PreDestroy` method when killing app run using `bootRun` command, it is necessary to clear existing
-instances using before killing app or kill using `kill {pid}` from other shell.
-
-First option using `.jar` has its issues with provided dependencies when evaluating uploaded `.jar`'s so the best option
-for testing is to run the app using IDE as it handles dependencies and `@PreDestroy` method correctly.
+When the coordinator is killed, its worker containers can keep running. Remove the instances before stopping it, with
+`python3 scripts/dev_setup.py clear` or *Destroy* in the notebook.
 
 Currently, every uploaded or generated after running Coordinator app is located in system temporary path e.g. for unix
 like systems: `/tmp/coordinator` but it can be changed
-in [`application.yml`](./src/main/resources/application.yml) `paths.root` property
+in [`application.yml`](./src/main/resources/application.yml) `paths.root` property. The coordinator empties it when it stops. Experiments are kept in `~/ddm-experiments`
+(`paths.experiments`)
 
 ## Build sample artifacts
 
@@ -35,53 +32,6 @@ docker compose -f ./docker/master-2-nodes-sample-docker-compose.yml up -d
 
 Send instance setup to the Coordinator app:
 
-```json
-{
-    "nodes": [
-        {
-            "address": "localhost",
-            "agentPort": "10050",
-            "cpu": 4,
-            "memoryInGb": 2,
-            "name": "new-master",
-            "internalAddress": "platform-master-0",
-            "internalAgentPort": "7100",
-            "port": "10000",
-            "type": "master",
-            "uiPort": "10030"
-        },
-        {
-            "address": "localhost",
-            "agentPort": "10051",
-            "cpu": 4,
-            "memoryInGb": 2,
-            "name": "new-worker-1",
-            "internalAddress": "platform-worker-1",
-            "internalAgentPort": "7100",
-            "port": "10001",
-            "type": "worker",
-            "uiPort": "10031"
-        },
-        {
-            "address": "localhost",
-            "agentPort": "10052",
-            "cpu": 4,
-            "memoryInGb": 2,
-            "name": "new-worker-2",
-            "internalAddress": "platform-worker-2",
-            "internalAgentPort": "7100",
-            "port": "10002",
-            "type": "worker",
-            "uiPort": "10032"
-        }
-    ]
-}
-```
-
-`internalAddress` and `internalAgentPort` are how the nodes reach each other. They default to `address` and
-`agentPort`.
-
-e.g. using cURL:
 
 ```
 curl -X POST --location "http://localhost:7000/coordinator/command/instance/setup/manual" \
@@ -97,8 +47,7 @@ curl -X POST --location "http://localhost:7000/coordinator/command/instance/setu
               "internalAddress": "platform-master-0",
               "internalAgentPort": "7100",
               "port": "10000",
-              "type": "master",
-              "uiPort": "10030"
+              "type": "master"
             },
             {
               "address": "localhost",
@@ -109,8 +58,7 @@ curl -X POST --location "http://localhost:7000/coordinator/command/instance/setu
               "internalAddress": "platform-worker-1",
               "internalAgentPort": "7100",
               "port": "10001",
-              "type": "worker",
-              "uiPort": "10031"
+              "type": "worker"
             },
             {
               "address": "localhost",
@@ -121,14 +69,16 @@ curl -X POST --location "http://localhost:7000/coordinator/command/instance/setu
               "internalAddress": "platform-worker-2",
               "internalAgentPort": "7100",
               "port": "10002",
-              "type": "worker",
-              "uiPort": "10032"
+              "type": "worker"
             }
           ]
         }'
 ```
 
-# TODO
+`internalAddress` and `internalAgentPort` are how the nodes reach each other. They default to `address` and
+`agentPort`. `port` is required, but not used.
 
-- Change returned `ok_process-id` string into real future API
-- Handle evaluating uploaded dependencies running Coordinator app as fat-jar
+## Known gaps
+
+- Sending an algorithm, data or distance function returns the fixed text `ok_process-id`, not an id to follow
+- Uploaded jars do not load correctly when the coordinator runs as a fat jar

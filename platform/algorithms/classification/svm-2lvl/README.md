@@ -1,7 +1,7 @@
-# Algorithm impl. - SVN-2-LVL
+# Algorithm impl. - SVM-2LVL
 
 Distributed two-level SVM classifier utilizing k-NN classifier
 
 ## Parameters
 
-See the [sample guide](../../../coordinator/scripts/samples/README.md).
+Described in `Svm2Lvl::availableParameters`; the notebook shows them under the uploaded algorithm.

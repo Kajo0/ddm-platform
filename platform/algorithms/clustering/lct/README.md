@@ -4,4 +4,4 @@
 
 ## Parameters
 
-See the [sample guide](../../../coordinator/scripts/samples/README.md).
+Described in `LightweightClusterer::availableParameters`; the notebook shows them under the uploaded algorithm.

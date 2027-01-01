@@ -4,4 +4,4 @@ Distributed SVM classifier utilizing MEB Clustering
 
 ## Parameters
 
-See the [sample guide](../../../coordinator/scripts/samples/README.md).
+Described in `DMeb::availableParameters`; the notebook shows them under the uploaded algorithm.

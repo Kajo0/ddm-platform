@@ -8,4 +8,4 @@ tool
 `seed` decides the initial centroids; without it every run is random. Before December 2026 it was ignored and all runs
 used Weka's default seed, 10. Use `seed=10` to repeat those results.
 
-See the [sample guide](../../../coordinator/scripts/samples/README.md).
+Described in `Clusterer::availableParameters`; the notebook shows them under the uploaded algorithm.

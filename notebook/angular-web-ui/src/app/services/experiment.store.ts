@@ -2,6 +2,7 @@ import {computed, inject, Injectable, OnDestroy, signal, WritableSignal} from '@
 import {HttpErrorResponse} from '@angular/common/http';
 import {firstValueFrom, Observable} from 'rxjs';
 import {metricsFor} from '../logic/results';
+import {firstUnfinished, Section} from '../logic/steps';
 import {AlgorithmConfig} from '../model/algorithm-info';
 import {DataConfig, DistanceFunctionConfig, PartitionStrategyConfig, StrategyInfo} from '../model/data-info';
 import {Execution, ExecutionInfo, ExecutionStats, Metrics} from '../model/execution-info';
@@ -31,6 +32,7 @@ export class ExperimentStore implements OnDestroy {
   readonly resultErrors = signal<Record<string, unknown>>({});
   readonly labels = signal<Record<string, string[] | null>>({});
   readonly calculatingAmi = signal<Record<string, boolean>>({});
+  readonly section = signal<Section>('instance');
   readonly selectedInstanceId = signal<string | null>(null);
   readonly selectedRunId = signal<string | null>(null);
 
@@ -45,6 +47,15 @@ export class ExperimentStore implements OnDestroy {
   readonly run = computed(() => this.runConfig()[this.selectedRunId() ?? ''] ?? null);
   readonly ready = computed(() => this.health()[this.selectedInstanceId() ?? ''] === 'ready');
 
+  readonly sentAlgorithms = computed(() => this.algorithms()
+    .filter(algorithm => this.instance()?.info.algorithmScatter.includes(algorithm.id)));
+  readonly done = computed(() => ({
+    instance: !!this.instance(),
+    data: Object.keys(this.instance()?.info.dataScatter ?? {}).length > 0,
+    algorithm: this.sentAlgorithms().length > 0
+  }));
+
+  private opened = false;
   private readonly watchedInstances = new Set<string>();
   private readonly loadingResults = new Set<string>();
   private readonly timers = new Set<ReturnType<typeof setTimeout>>();
@@ -70,6 +81,10 @@ export class ExperimentStore implements OnDestroy {
         this.loadStrategies(), this.loadRuns()
       ]);
       this.connected.set(true);
+      if (!this.opened) {
+        this.opened = true;
+        this.section.set(firstUnfinished(this.done()));
+      }
     } catch (e) {
       if (!(e instanceof HttpErrorResponse && e.status === 0)) {
         throw e;

@@ -1,10 +1,13 @@
 .spread {
   gap: .5rem;
-  padding-top: .75rem;
-  border-top: 1px solid var(--line);
+
+  & + & {
+    padding-top: .75rem;
+    border-top: 1px solid var(--line);
+  }
 }
 
-form, .options {
+details form, .options {
   padding-top: .75rem;
 }
 
@@ -26,9 +29,21 @@ form, .options {
   }
 }
 
-.param {
+.columns {
   display: grid;
-  gap: .25rem;
+  grid-template-columns: minmax(0, 3fr) minmax(18rem, 2fr);
+  align-items: start;
+  gap: 1.5rem 3rem;
+}
+
+.narrow {
+  max-width: 28rem;
+}
+
+.part {
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font-size: 1.25rem;
 }
 
 .files {
@@ -40,4 +55,10 @@ form, .options {
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+@media (max-width: 1150px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

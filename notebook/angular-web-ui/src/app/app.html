@@ -19,17 +19,17 @@
 }
 
 <div class="workspace">
-  <section class="steps" aria-label="Experiment setup">
+  <app-step-list/>
+  <main #main>
     <app-instance-step/>
     <app-data-step/>
     <app-algorithm-step/>
     <app-run-step/>
-  </section>
-
-  <main>
-    <app-runs-table/>
-    @if (store.run(); as run) {
-      <app-run-details [run]="run"/>
-    }
+    <app-step-panel section="results" heading="Results">
+      <app-runs-table/>
+      @if (store.run(); as run) {
+        <app-run-details [run]="run"/>
+      }
+    </app-step-panel>
   </main>
 </div>

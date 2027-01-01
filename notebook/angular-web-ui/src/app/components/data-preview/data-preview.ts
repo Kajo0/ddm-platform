@@ -22,10 +22,9 @@ export class DataPreview {
   private readonly rest = inject(RestService);
   private readonly address = inject(CONFIG).coordinatorUrl;
 
-  readonly open = signal(false);
   readonly part = signal<PreviewPart>('head');
   readonly preview = resource({
-    params: () => this.open() ? {data: this.data(), part: this.part()} : undefined,
+    params: () => ({data: this.data(), part: this.part()}),
     loader: ({params}) => firstValueFrom(this.rest.dataPreview(params.data.id, params.part, ROWS))
   });
   readonly shown = computed(() => this.preview.hasValue() ? this.preview.value() : null);

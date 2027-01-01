@@ -6,27 +6,30 @@
 </div>
 
 @if (text() !== null) {
-  <textarea aria-label="Parameters as JSON" rows="10" spellcheck="false"
+  <textarea class="plain" aria-label="Parameters as JSON" rows="10" spellcheck="false"
             [attr.aria-invalid]="!!error()"
             [ngModel]="text()" (ngModelChange)="editText($event)"></textarea>
   @if (error()) {
     <p role="alert">{{ error() }}</p>
   }
 } @else {
-  <div class="rows">
+  <div class="params">
     @for (param of params(); track $index) {
-      <input [attr.aria-label]="'Name of parameter ' + ($index + 1)" placeholder="Name" spellcheck="false"
-             [ngModel]="param.name" (ngModelChange)="change($index, {name: $event})">
-      <input [attr.aria-label]="'Value of ' + (param.name || 'parameter ' + ($index + 1))" placeholder="Value" spellcheck="false"
-             [ngModel]="param.value" (ngModelChange)="change($index, {value: $event})">
-      <span>
-        @if (param.name === 'seed') {
-          <button type="button" (click)="newSeed($index)">New</button>
-        }
-        <button type="button" [attr.aria-label]="'Remove ' + (param.name || 'parameter')" title="Remove" (click)="remove($index)">×</button>
-      </span>
-      @if (help(param.name); as info) {
-        <app-param-help [param]="info" [collapsed]="true"/>
+      @if (help(param); as info) {
+        <app-param-field [param]="info" [value]="param.value" (valueChange)="change($index, {value: $event})">
+          @if (param.name === 'seed') {
+            <button type="button" class="link" (click)="newSeed($index)">New</button>
+          }
+          <button type="button" class="link" [attr.aria-label]="'Remove ' + param.name" title="Remove" (click)="remove($index)">×</button>
+        </app-param-field>
+      } @else {
+        <div class="own">
+          <input [attr.aria-label]="'Name of parameter ' + ($index + 1)" placeholder="Name" spellcheck="false"
+                 [ngModel]="param.name" (ngModelChange)="change($index, {name: $event})">
+          <input [attr.aria-label]="'Value of ' + (param.name || 'parameter ' + ($index + 1))" placeholder="Value" spellcheck="false"
+                 [ngModel]="param.value" (ngModelChange)="change($index, {value: $event})">
+          <button type="button" class="link" [attr.aria-label]="'Remove ' + (param.name || 'parameter')" title="Remove" (click)="remove($index)">×</button>
+        </div>
       }
     } @empty {
       <p class="soft">This algorithm needs no parameters.</p>
@@ -37,7 +40,9 @@
       <button matButton type="button" [matMenuTriggerFor]="menu">Add parameter</button>
       <mat-menu #menu>
         @for (param of optional(); track param.name) {
-          <button mat-menu-item [title]="param.description" (click)="add(param)">{{ param.name }}</button>
+          <button mat-menu-item (click)="add(param)">
+            <strong>{{ param.name }}</strong> <span class="about">{{ param.description }}</span>
+          </button>
         }
         <button mat-menu-item (click)="add()">Other…</button>
       </mat-menu>

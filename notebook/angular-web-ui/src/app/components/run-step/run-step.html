@@ -1,32 +1,34 @@
-<app-step-panel [number]="4" heading="Run" [summary]="running() ? 'Running' : ''" [available]="available()">
+<app-step-panel section="run" heading="Run">
   <form class="stack" (ngSubmit)="start()">
-    <mat-form-field>
-      <mat-label>Algorithm</mat-label>
-      <mat-select name="algorithm" [(ngModel)]="algorithmId">
-        @for (item of algorithms(); track item.id) { <mat-option [value]="item.id">{{ item.algorithmName }}</mat-option> }
-      </mat-select>
-    </mat-form-field>
-    <mat-form-field>
-      <mat-label>Training data</mat-label>
-      <mat-select name="train" [(ngModel)]="trainDataId">
-        @for (item of data(); track item.id) { <mat-option [value]="item.id">{{ item.originalName }}</mat-option> }
-      </mat-select>
-    </mat-form-field>
-    <mat-form-field>
-      <mat-label>Test data</mat-label>
-      <mat-select name="test" canSelectNullableOptions [(ngModel)]="testDataId">
-        <mat-option [value]="null">None</mat-option>
-        @for (item of data(); track item.id) { <mat-option [value]="item.id">{{ item.originalName }}</mat-option> }
-      </mat-select>
-    </mat-form-field>
-    <mat-form-field>
-      <mat-label>Distance function</mat-label>
-      <mat-select name="distance" [(ngModel)]="distance">
-        <mat-option value="euclidean">euclidean</mat-option>
-        <mat-option value="none">None</mat-option>
-        @for (item of distanceFunctions(); track item.id) { <mat-option [value]="item.id">{{ item.functionName }}</mat-option> }
-      </mat-select>
-    </mat-form-field>
+    <div class="fields">
+      <mat-form-field>
+        <mat-label>Algorithm</mat-label>
+        <mat-select name="algorithm" [(ngModel)]="algorithmId">
+          @for (item of algorithms(); track item.id) { <mat-option [value]="item.id">{{ item.algorithmName }}</mat-option> }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Training data</mat-label>
+        <mat-select name="train" [(ngModel)]="trainDataId">
+          @for (item of data(); track item.id) { <mat-option [value]="item.id">{{ item.originalName }}</mat-option> }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Test data</mat-label>
+        <mat-select name="test" canSelectNullableOptions [(ngModel)]="testDataId">
+          <mat-option [value]="null">None</mat-option>
+          @for (item of data(); track item.id) { <mat-option [value]="item.id">{{ item.originalName }}</mat-option> }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Distance function</mat-label>
+        <mat-select name="distance" [(ngModel)]="distance">
+          <mat-option value="euclidean">euclidean</mat-option>
+          <mat-option value="none">None</mat-option>
+          @for (item of distanceFunctions(); track item.id) { <mat-option [value]="item.id">{{ item.functionName }}</mat-option> }
+        </mat-select>
+      </mat-form-field>
+    </div>
     <app-params-editor [(params)]="params" [described]="algorithm()?.parameters ?? null"/>
     <div class="actions">
       <button matButton="filled" [disabled]="!!blocked() || invalid() || !!action.busy()">Start run</button>

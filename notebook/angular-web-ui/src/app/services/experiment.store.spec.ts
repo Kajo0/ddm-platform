@@ -55,6 +55,15 @@ describe('ExperimentStore', () => {
     expect(store.strategy('own')?.strategyName).toBe('own');
   });
 
+  it('opens the first unfinished step once', async () => {
+    await store.load();
+    expect(store.section()).toBe('data');
+
+    store.section.set('results');
+    await store.load();
+    expect(store.section()).toBe('results');
+  });
+
   it('asks for the labels of a dataset once', async () => {
     await store.loadLabels('d');
     await store.loadLabels('d');

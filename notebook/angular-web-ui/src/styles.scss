@@ -47,6 +47,7 @@
   --mat-sys-body-small-tracking: 0;
   --mat-sys-label-large-tracking: 0;
   --mat-sys-title-small-tracking: 0;
+  --mat-menu-item-label-text-font: 'Source Sans 3 Variable';
   --mat-sys-corner-full: 4px;
   --mat-sys-corner-extra-large: 6px;
 }
@@ -109,6 +110,17 @@ summary {
   cursor: pointer;
 }
 
+.mat-mdc-option, .mat-mdc-menu-item {
+  &:has(.about) {
+    padding-block: .4rem;
+  }
+
+  .about {
+    display: block;
+    color: var(--ink-soft);
+  }
+}
+
 .soft {
   color: var(--ink-soft);
 }
@@ -131,6 +143,21 @@ summary {
   flex-wrap: wrap;
   align-items: center;
   gap: .5rem;
+}
+
+.params {
+  container: params / inline-size;
+}
+
+input.plain, textarea.plain, .params input, .params select {
+  width: 100%;
+  min-width: 0;
+  padding: .3rem .5rem;
+  border: 1px solid var(--mat-sys-outline);
+  border-radius: 4px;
+  color: inherit;
+  background: var(--page);
+  font: inherit;
 }
 
 .scroll {

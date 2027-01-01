@@ -1,8 +1,7 @@
-<app-step-panel [number]="2" heading="Data" [summary]="summary()" [complete]="scattered().length > 0"
-                [available]="store.ready()" [keepOpen]="justScattered()">
+<app-step-panel section="data" heading="Data">
   <details [open]="!store.data().length">
     <summary>Add a dataset</summary>
-    <form class="stack" (ngSubmit)="upload()">
+    <form class="stack narrow" (ngSubmit)="upload()">
       <div class="choice" role="radiogroup" aria-label="Source">
         <label><input type="radio" name="source" value="file" [(ngModel)]="source"> File</label>
         <label><input type="radio" name="source" value="url" [(ngModel)]="source"> URL</label>
@@ -59,115 +58,121 @@
   <app-action-note [action]="uploading"/>
 
   @if (store.data().length) {
-    <form class="stack" (ngSubmit)="scatter()">
-      <h3>Partition and scatter</h3>
-      <mat-form-field>
-        <mat-label>Dataset</mat-label>
-        <mat-select name="data" [(ngModel)]="dataId">
-          @for (data of store.data(); track data.id) {
-            <mat-option [value]="data.id">{{ data.originalName }}</mat-option>
-          }
-        </mat-select>
-        @if (chosen(); as data) {
-          <mat-hint>{{ data.numberOfSamples }} samples, {{ data.attributesAmount }} attributes, {{ formatBytes(data.sizeInBytes) }}</mat-hint>
+    <mat-form-field class="narrow">
+      <mat-label>Dataset</mat-label>
+      <mat-select name="data" [(ngModel)]="dataId">
+        @for (data of store.data(); track data.id) {
+          <mat-option [value]="data.id">{{ data.originalName }}</mat-option>
         }
-      </mat-form-field>
-      @if (chosen(); as data) { <app-data-preview [data]="data"/> }
-      <div class="choice" role="radiogroup" aria-label="Use as">
-        <label><input type="radio" name="role" value="train" [(ngModel)]="role"> Training data</label>
-        <label><input type="radio" name="role" value="test" [(ngModel)]="role"> Test data</label>
-      </div>
+      </mat-select>
+      @if (chosen(); as data) {
+        <mat-hint>{{ data.numberOfSamples }} samples, {{ data.attributesAmount }} attributes, {{ formatBytes(data.sizeInBytes) }}</mat-hint>
+      }
+    </mat-form-field>
+    @if (chosen(); as data) { <app-data-preview [data]="data"/> }
 
-      @if (role() === 'test') {
-        <p class="soft">Test data is always split uniformly.</p>
-      } @else {
-        <mat-form-field>
-          <mat-label>Partitioning strategy</mat-label>
-          <mat-select name="strategy" [(ngModel)]="strategy">
-            <mat-optgroup label="Built-in">
-              @for (item of store.builtInStrategies(); track item.strategyName) { <mat-option [value]="item.strategyName">{{ item.strategyName }}</mat-option> }
-            </mat-optgroup>
-            @if (store.strategies().length) {
-              <mat-optgroup label="Uploaded">
-                @for (item of store.strategies(); track item.id) { <mat-option [value]="item.strategyName">{{ item.strategyName }}</mat-option> }
-              </mat-optgroup>
-            }
-          </mat-select>
-        </mat-form-field>
-        @if (chosenStrategy(); as item) {
-          @if (item.description) { <p class="soft">{{ item.description }}</p> }
-          @for (param of item.parameters; track param.name) {
-            <div class="param">
-              <mat-form-field>
-                <mat-label>{{ param.name }}</mat-label>
-                @if (param.startValue === anyLabel && labels(); as known) {
-                  <mat-select [name]="param.name" [ngModel]="strategyParams()[param.name]"
-                              (ngModelChange)="setParam(param.name, $event)">
-                    @for (label of known; track label) { <mat-option [value]="label">{{ label }}</mat-option> }
-                  </mat-select>
-                } @else {
-                  <input matInput [name]="param.name" [ngModel]="strategyParams()[param.name]"
-                         (ngModelChange)="setParam(param.name, $event)">
+    <h3 class="part">Partition and scatter</h3>
+    <div class="columns">
+      <form class="stack" (ngSubmit)="scatter()">
+        <div class="choice" role="radiogroup" aria-label="Use as">
+          <label><input type="radio" name="role" value="train" [(ngModel)]="role"> Training data</label>
+          <label><input type="radio" name="role" value="test" [(ngModel)]="role"> Test data</label>
+        </div>
+
+        @if (role() === 'test') {
+          <p class="soft">Test data is always split uniformly.</p>
+        } @else {
+          <mat-form-field class="narrow">
+            <mat-label>Partitioning strategy</mat-label>
+            <mat-select name="strategy" [(ngModel)]="strategy">
+              <mat-select-trigger>{{ strategy() }}</mat-select-trigger>
+              <mat-optgroup label="Built-in">
+                @for (item of store.builtInStrategies(); track item.strategyName) {
+                  <mat-option [value]="item.strategyName">
+                    <strong>{{ item.strategyName }}</strong> <span class="about">{{ item.description }}</span>
+                  </mat-option>
                 }
+              </mat-optgroup>
+              @if (store.strategies().length) {
+                <mat-optgroup label="Uploaded">
+                  @for (item of store.strategies(); track item.id) {
+                  <mat-option [value]="item.strategyName">
+                    <strong>{{ item.strategyName }}</strong> <span class="about">{{ item.description }}</span>
+                  </mat-option>
+                }
+                </mat-optgroup>
+              }
+            </mat-select>
+          </mat-form-field>
+          @if (chosenStrategy(); as item) {
+            @if (item.description) { <p class="soft">{{ item.description }}</p> }
+            @if (item.parameters?.length) {
+              <div class="params">
+                @for (param of item.parameters; track param.name) {
+                  <app-param-field [param]="param" [dataset]="facts()" [optional]="param.startValue === null || param.defaultValue !== null"
+                                   [value]="strategyParams()[param.name]" (valueChange)="setParam(param.name, $event)"/>
+                }
+              </div>
+            }
+            @if (!item.parameters) {
+              <mat-form-field class="narrow">
+                <mat-label>Strategy parameters</mat-label>
+                <input matInput name="freeParams" [(ngModel)]="freeParams">
+                <mat-hint>This jar does not describe its parameters. Write them in the form it expects</mat-hint>
               </mat-form-field>
-              <app-param-help [param]="param"/>
-            </div>
+            }
           }
-          @if (!item.parameters) {
-            <mat-form-field>
-              <mat-label>Strategy parameters</mat-label>
-              <input matInput name="freeParams" [(ngModel)]="freeParams">
-              <mat-hint>This jar does not describe its parameters. Write them in the form it expects</mat-hint>
+          @if (asksForDistance()) {
+            <mat-form-field class="narrow">
+              <mat-label>Distance function</mat-label>
+              <mat-select name="distance" canSelectNullableOptions [(ngModel)]="distanceFunction">
+                <mat-option [value]="null">None</mat-option>
+                <mat-option value="euclidean">euclidean</mat-option>
+                @for (item of store.distanceFunctions(); track item.id) { <mat-option [value]="item.functionName">{{ item.functionName }}</mat-option> }
+              </mat-select>
             </mat-form-field>
           }
         }
-        @if (asksForDistance()) {
-          <mat-form-field>
-            <mat-label>Distance function</mat-label>
-            <mat-select name="distance" canSelectNullableOptions [(ngModel)]="distanceFunction">
-              <mat-option [value]="null">None</mat-option>
-              <mat-option value="euclidean">euclidean</mat-option>
-              @for (item of store.distanceFunctions(); track item.id) { <mat-option [value]="item.functionName">{{ item.functionName }}</mat-option> }
-            </mat-select>
-          </mat-form-field>
-        }
-      }
-      <mat-form-field>
-        <mat-label>Seed</mat-label>
-        <input matInput type="number" name="seed" [(ngModel)]="seed">
-        <mat-hint>The same seed gives the same partitions</mat-hint>
-      </mat-form-field>
-      <div class="actions">
-        <button matButton="filled" [disabled]="!store.ready() || !dataId() || !!scattering.busy()">Scatter to nodes</button>
-        @if (!store.ready()) { <span class="soft">Needs an instance that is ready.</span> }
-      </div>
-    </form>
-
-    <app-action-note [action]="scattering"/>
-
-    @for (item of scattered(); track item.id) {
-      <section class="stack spread">
-        <div>
-          <h3>{{ item.name }}</h3>
-          <p class="soft">
-            {{ item.scatter.strategyName }}@if (item.scatter.strategyParams) {, {{ readableParams(item.scatter.strategyParams) }}}@if (item.scatter.seed) {, seed {{ item.scatter.seed }}}
-          </p>
+        <mat-form-field class="narrow">
+          <mat-label>Seed</mat-label>
+          <input matInput type="number" name="seed" [(ngModel)]="seed">
+          <mat-hint>The same seed gives the same partitions</mat-hint>
+        </mat-form-field>
+        <div class="actions">
+          <button matButton="filled" [disabled]="!store.ready() || !dataId() || !!scattering.busy()">Scatter to nodes</button>
+          @if (!store.ready()) { <span class="soft">Needs an instance that is ready.</span> }
         </div>
-        @if (item.scatter.labelCounts; as counts) {
-          <app-label-spread [counts]="counts"/>
-          @if (item.changesFeatures) {
-            <p class="soft">This strategy also changes what the samples look like. Label counts show only part of it.</p>
-          }
-        } @else {
-          <p class="soft">Labels are not counted: this dataset has no label column or more than 100 labels.</p>
+        <app-action-note [action]="scattering"/>
+      </form>
+
+      <div class="stack">
+        @for (item of scattered(); track item.id) {
+          <section class="stack spread">
+            <div>
+              <h3>{{ item.name }}</h3>
+              <p class="soft">
+                {{ item.scatter.strategyName }}@if (item.scatter.strategyParams) {, {{ readableParams(item.scatter.strategyParams) }}}@if (item.scatter.seed) {, seed {{ item.scatter.seed }}}
+              </p>
+            </div>
+            @if (item.scatter.labelCounts; as counts) {
+              <app-label-spread [counts]="counts"/>
+              @if (item.changesFeatures) {
+                <p class="soft">This strategy also changes what the samples look like. Label counts show only part of it.</p>
+              }
+            } @else {
+              <p class="soft">Labels are not counted: this dataset has no label column or more than 100 labels.</p>
+            }
+          </section>
+        } @empty {
+          <p class="soft">After scattering, this shows how many samples of each label every node got.</p>
         }
-      </section>
-    }
+      </div>
+    </div>
 
     @if (role() === 'train') {
       <details>
         <summary>Create partition files only</summary>
-        <div class="stack options">
+        <div class="stack options narrow">
           <p class="soft">Uses the settings above, without an instance. The files are saved on the coordinator machine.</p>
           <mat-form-field>
             <mat-label>Partitions</mat-label>
@@ -189,7 +194,7 @@
 
   <details>
     <summary>Own strategies and distance functions</summary>
-    <form class="stack" (ngSubmit)="uploadExtension()">
+    <form class="stack narrow" (ngSubmit)="uploadExtension()">
       <div class="choice" role="radiogroup" aria-label="Kind of jar">
         <label><input type="radio" name="kind" value="strategy" [(ngModel)]="extensionType"> Strategy</label>
         <label><input type="radio" name="kind" value="distance" [(ngModel)]="extensionType"> Distance function</label>

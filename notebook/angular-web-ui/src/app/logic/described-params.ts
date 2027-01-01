@@ -1,4 +1,4 @@
-import {LABEL_COUNT, ParamInfo, RANDOM_SEED} from '../model/param-info';
+import {ANY_LABEL, ATTRIBUTE, LABEL_COUNT, ParamInfo, ParamValue, RANDOM_SEED} from '../model/param-info';
 import {Param} from './params';
 
 export function startingParams(described: ParamInfo[] | null, type: string, labels: number, seed: number): Param[] {
@@ -15,4 +15,34 @@ export function startingParams(described: ParamInfo[] | null, type: string, labe
 
 export function optionalParams(described: ParamInfo[] | null, used: Param[]): ParamInfo[] {
   return (described ?? []).filter(param => !used.some(({name}) => name === param.name));
+}
+
+export interface DatasetFacts {
+  labels: string[] | null;
+  attributes: number | null;
+}
+
+export interface ParamControl {
+  kind: 'list' | 'number' | 'text';
+  values: ParamValue[];
+}
+
+export function datasetValues(param: ParamInfo, dataset: DatasetFacts): string[] | null {
+  switch (param.startValue) {
+    case ANY_LABEL:
+      return dataset.labels;
+    case ATTRIBUTE:
+      return dataset.attributes === null ? null : Array.from({length: dataset.attributes}, (_, i) => String(i));
+    default:
+      return null;
+  }
+}
+
+export function paramField(param: ParamInfo, dataset: DatasetFacts): ParamControl {
+  const known = datasetValues(param, dataset);
+  if (known) {
+    return {kind: 'list', values: known.map(value => ({value, meaning: null}))};
+  }
+  const number = ['Integer', 'Long', 'Double', 'Float'].includes(param.type);
+  return {kind: param.onlyListed ? 'list' : number ? 'number' : 'text', values: param.values};
 }

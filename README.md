@@ -85,14 +85,15 @@ npm install
 npm start
 ```
 
-Open http://localhost:4200. The files below are in `platform/coordinator/scripts/samples/`.
+Open http://localhost:4200. The steps are listed on the left, the selected one opens next to them. The files below
+are in `platform/coordinator/scripts/samples/`.
 
 **1. Instance.** Set *Workers* to 3, choose *Create instance* and wait for "ready".
 
 ![Instance with three workers](./readme-img/1_instance.png)
 
-**2. Data.** Choose `iris_numeric.data`, *Label column* 4, *Load dataset*. *Look at the data* shows some rows and
-the labels. Then select a strategy, which explains its parameters, and choose *Scatter to nodes*. The bars show how many
+**2. Data.** Choose `iris_numeric.data`, *Label column* 4, *Load dataset*. Rows and labels of the
+selected dataset are shown. Then select a strategy, fill in its parameters and choose *Scatter to nodes*. The bars show how many
 samples of each label every node got.
 
 ![Rows of the dataset with the label column](./readme-img/2_data.png)
@@ -101,17 +102,18 @@ samples of each label every node got.
 
 For classification also load `iris_numeric.test` with *Label column* 4 and scatter it as *Test data*.
 
-**3. Algorithm.** Choose `dkmeans.jar`, *Upload algorithm*, then *Send to instance*. *About* explains the
-algorithm and its parameters.
+**3. Algorithm.** Choose `dkmeans.jar`, *Upload algorithm*, then *Send to instance*. The page explains
+the algorithm, its parameters and their values.
 
-![Algorithm on the instance](./readme-img/4_algorithm.png)
+![Algorithm and its parameters](./readme-img/4_algorithm.png)
 
 **4. Run.** Select the algorithm and the training data, change the parameters if needed and choose *Start run*. For
 classification select the test data too.
 
-![Run settings and the finished run](./readme-img/5_run.png)
+![Run settings and parameters](./readme-img/5_run.png)
 
-**5. Results.** Select a run in the table to see its quality, time, transfer, parameters and logs. *Calculate
+**5. Results.** This page opens when a run starts. Select a run in the table to see its quality, time, transfer,
+parameters and logs. *Calculate
 AMI* is a separate button because it can take minutes on large datasets. *Models sent, compared with training data* below 100%
 means that less was sent than by copying all data to one place.
 

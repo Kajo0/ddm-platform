@@ -1,15 +1,16 @@
 import {HttpErrorResponse} from '@angular/common/http';
 import {errorText} from './error-text';
-import {optionalParams, startingParams} from './described-params';
+import {optionalParams, paramField, startingParams} from './described-params';
 import {formatBytes, formatDuration, formatShare} from './format';
 import {labelSpread} from './label-spread';
 import {parseParams, toJson} from './params';
 import {bytesRatio, metricsFor, quality, stageTimes} from './results';
-import {encodeStrategyParams, readableParams, startingStrategyParams, withLabel} from './strategies';
+import {firstUnfinished} from './steps';
+import {encodeStrategyParams, readableParams, startingStrategyParams, withDataset} from './strategies';
 import {ParamInfo} from '../model/param-info';
 
 const param = (name: string, startValue: string | null): ParamInfo =>
-  ({name, type: 'String', defaultValue: null, startValue, description: '', examples: []});
+  ({name, type: 'String', defaultValue: null, startValue, description: '', values: [], onlyListed: false});
 
 describe('strategies', () => {
 
@@ -28,19 +29,23 @@ describe('strategies', () => {
     expect(readableParams('a=1;b=0.5')).toBe('a=1, b=0.5');
   });
 
-  it('takes a label that exists in the dataset', () => {
-    const params = [param('shifts', '1'), param('label', '${any-label}')];
+  it('takes a label and an attribute that exist in the dataset', () => {
+    const params = [param('shifts', '1'), param('label', '${any-label}'), param('attribute', '${attribute}')];
+    const start = startingStrategyParams(params);
 
-    expect(withLabel(params, {shifts: '1', label: '${any-label}'}, ['77', '88'])).toEqual({shifts: '1', label: '77'});
-    expect(withLabel(params, {shifts: '1', label: '88'}, ['77', '88'])).toEqual({shifts: '1', label: '88'});
-    expect(withLabel(params, {shifts: '1', label: '88'}, ['A'])).toEqual({shifts: '1', label: 'A'});
+    expect(withDataset(params, start, {labels: ['77', '88'], attributes: 4}))
+      .toEqual({shifts: '1', label: '77', attribute: '0'});
+    expect(withDataset(params, {...start, label: '88', attribute: '3'}, {labels: ['77', '88'], attributes: 4}))
+      .toEqual({shifts: '1', label: '88', attribute: '3'});
+    expect(withDataset(params, {...start, label: '88', attribute: '3'}, {labels: ['A'], attributes: 2}))
+      .toEqual({shifts: '1', label: 'A', attribute: '0'});
   });
 
   it('keeps a typed label when the labels are not known', () => {
     const params = [param('label', '${any-label}')];
 
-    expect(withLabel(params, {label: 'x'}, null)).toEqual({label: 'x'});
-    expect(withLabel(params, {label: '${any-label}'}, null)).toEqual({label: ''});
+    expect(withDataset(params, {label: 'x'}, {labels: null, attributes: 4})).toEqual({label: 'x'});
+    expect(withDataset(params, {label: '${any-label}'}, {labels: null, attributes: 4})).toEqual({label: ''});
   });
 
 });
@@ -98,6 +103,44 @@ describe('starting params', () => {
     expect(optionalParams(described, [{name: 'b', value: '2'}, {name: 'seed', value: '1'}]).map(p => p.name))
       .toEqual(['groups', 'debug']);
     expect(optionalParams(null, [])).toEqual([]);
+  });
+
+});
+
+describe('param field', () => {
+
+  const none = {labels: null, attributes: null};
+  const values = [{value: 'rbf', meaning: 'curved'}, {value: 'linear', meaning: null}];
+
+  it('is a list when only listed values are allowed', () => {
+    expect(paramField({...param('kernel', 'rbf'), values, onlyListed: true}, none)).toEqual({kind: 'list', values});
+  });
+
+  it('lets other values be typed, as a number when it is one', () => {
+    expect(paramField({...param('options', null), values}, none).kind).toBe('text');
+    expect(paramField({...param('groups', '3'), type: 'Integer'}, none).kind).toBe('number');
+    expect(paramField({...param('share', '3'), type: 'Double'}, none).kind).toBe('number');
+  });
+
+  it('lists the labels and attributes of the dataset when they are known', () => {
+    const label = param('label', '${any-label}');
+    const attribute = {...param('attribute', '${attribute}'), type: 'Integer'};
+
+    expect(paramField(label, {labels: ['A', 'B'], attributes: 2}).values.map(v => v.value)).toEqual(['A', 'B']);
+    expect(paramField(attribute, {labels: ['A'], attributes: 2}).values.map(v => v.value)).toEqual(['0', '1']);
+    expect(paramField(label, none).kind).toBe('text');
+    expect(paramField(attribute, none).kind).toBe('number');
+  });
+
+});
+
+describe('steps', () => {
+
+  it('starts with the first unfinished step', () => {
+    expect(firstUnfinished({instance: false, data: true, algorithm: true})).toBe('instance');
+    expect(firstUnfinished({instance: true, data: false, algorithm: false})).toBe('data');
+    expect(firstUnfinished({instance: true, data: true, algorithm: false})).toBe('algorithm');
+    expect(firstUnfinished({instance: true, data: true, algorithm: true})).toBe('run');
   });
 
 });
